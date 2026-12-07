@@ -1,4 +1,8 @@
 {
+  "1.0.3": {
+    "en": "Fix: new device images in the sizes Homey requires, so the app passes publish validation.",
+    "nl": "Fix: nieuwe apparaatafbeeldingen in de formaten die Homey vereist, zodat de app slaagt voor de publish-validatie."
+  },
   "1.0.2": {
     "en": "Fix: the app now passes Homey publish validation (empty token example on the digital input cards).",
     "nl": "Fix: de app slaagt nu voor de Homey publish-validatie (leeg tokenvoorbeeld bij de kaarten voor digitale ingang)."
