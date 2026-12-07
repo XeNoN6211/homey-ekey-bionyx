@@ -1,72 +1,74 @@
-# ekey bionyx voor Homey
+# ekey bionyx for Homey
 
-Homey-app (SDK 3) die je **ekey bionyx vingerscanner** in Homey Flows brengt via de **lokale Notification API** van ekey. De ekey-bedieningseenheid stuurt bij elke scan een HTTP-bericht rechtstreeks naar Homey: geen cloud, geen OAuth, met gebruiker en vinger erbij.
+🇳🇱 [Nederlandse versie](README.nl.md)
 
-App-ID: `nl.xenon62.ekey` · Werkt op Homey Pro en Homey Self-Hosted Server (platform `local`).
+A Homey app (SDK 3) that brings your **ekey bionyx fingerprint scanner** into Homey Flows through ekey's **local Notification API**. On every scan, the ekey control unit sends an HTTP message straight to Homey: no cloud and no OAuth, and each event includes the user and the finger that was scanned.
 
-## Wat kan de app?
+App ID: `nl.xenon62.ekey` · Runs on Homey Pro and Homey Self-Hosted Server (platform `local`).
 
-**Flow-triggers (app-breed)**
-- Een vinger is herkend (tokens: gebruiker, gebruikers-ID, vinger, scanner-ID, …)
-- Een vinger van *[gebruiker]* is herkend
-- Een vinger is herkend maar geweigerd (tijdschema / uitgeschakelde gebruiker, met reden)
-- Een onbekende vinger is gescand
-- Digitale ingang *[n]* is geactiveerd (0 = elke ingang)
+## Features
 
-**Flow-condities**
-- *[gebruiker]* is (niet) herkend in de afgelopen *[x]* minuten
-- Iemand is (niet) herkend in de afgelopen *[x]* minuten
+**Flow triggers (app-wide)**
+- A finger was recognised (tokens: user, user ID, finger, scanner ID, …)
+- A finger of *[user]* was recognised
+- A finger was recognised but blocked (time schedule or deactivated user, with the reason)
+- An unknown finger was scanned
+- Digital input *[n]* was triggered (0 = any input)
 
-**Apparaat "ekey scanner / bedieningseenheid"**
-- Laatste gebruiker, laatste vinger, laatste resultaat, laatste event
-- Alarm "Onbekende vinger" (30 seconden actief na een onbekende scan)
-- Dezelfde triggers als hierboven, maar per scanner
+**Flow conditions**
+- *[user]* was (not) recognised in the last *[x]* minutes
+- Someone was (not) recognised in the last *[x]* minutes
 
-**Instellingenpagina**
-- Toont de URL die je in de ekey-app invult en of de ontvanger draait
-- Poort en optioneel token
-- Gebruikerslijst: ID's verschijnen automatisch, jij geeft ze een naam
-- Namen importeren uit de JSON-systeemexport van de ekey-app (best effort)
-- **Testknoppen** die een ekey-event simuleren, zodat je Flows kunt bouwen zonder hardware
-- Log van de laatste 25 events
+**Device "ekey scanner / control unit"**
+- Last user, last finger, last result, last event
+- "Unknown finger" alarm (active for 30 seconds after an unknown scan)
+- The same triggers as above, scoped to one scanner
 
-## Installatie
+**Settings page**
+- Shows the URL to enter in the ekey app, and whether the receiver is running
+- Port and optional token
+- User list: IDs appear automatically, you give them a name
+- Import names from the ekey app's JSON system export (best effort)
+- **Test buttons** that simulate an ekey event, so you can build Flows without hardware
+- Log of the last 25 events
+
+## Installation
 
 ```bash
 npm install -g homey
 homey login
-homey select          # kies de Homey (SHS of Pro)
-homey app run         # ontwikkelmodus, of:
+homey select          # choose your Homey (SHS or Pro)
+homey app run         # development mode, or:
 homey app install
 ```
 
-## ekey instellen
+## Setting up ekey
 
-1. Zet het ekey-systeem in **plus-modus** op je netwerk (LAN/WLAN).
-2. Open de **ekey bionyx-app** → Instellingen (gebruikersicoon) → **Smart Home-verbindingen** → **Notification API activeren**.
-3. Vul als basis-URL in wat de instellingenpagina van de Homey-app toont, standaard `http://<homey-ip>:8765`.
-   De ekey-controller post dan naar `/api/notification/finger` en `/api/notification/input`.
-4. Optioneel: stel in de Homey-app een token in en configureer dezelfde authenticatie in de ekey-app (Bearer-token, Basic-wachtwoord, `X-Api-Key`-header of `?token=` in de URL worden geaccepteerd).
-5. Scan een vinger. De gebruiker verschijnt in de instellingenpagina; geef hem een naam.
-6. Voeg via *Apparaat toevoegen → ekey bionyx* de scanner/bedieningseenheid toe (verschijnt na het eerste event).
+1. Put the ekey system in **plus mode** on your network (LAN/WLAN).
+2. Open the **ekey bionyx app** → Settings (user icon) → **Smart home connections** → **Activate Notification API**.
+3. Enter the base URL shown on the settings page of the Homey app, by default `http://<homey-ip>:8765`.
+   The ekey control unit then posts to `/api/notification/finger` and `/api/notification/input`.
+4. Optional: set a token in the Homey app and configure the same authentication in the ekey app. Accepted forms are a Bearer token, a Basic password, an `X-Api-Key` header or `?token=` in the URL.
+5. Scan a finger. The user appears on the settings page; give them a name.
+6. Add the scanner or control unit via *Add device → ekey bionyx* (it appears after the first event).
 
-### Alternatieve URL via de Homey Web API
-Als de ekey-app een basis-URL mét pad accepteert, kun je ook de ingebouwde Homey Web API gebruiken (poort 80, geen extra poort nodig):
-`http://<homey-ip>/api/app/nl.xenon62.ekey` (plus `?token=…` als je een token gebruikt).
+### Alternative URL through the Homey Web API
+If the ekey app accepts a base URL that includes a path, you can also use Homey's built-in Web API (port 80, no extra port needed):
+`http://<homey-ip>/api/app/nl.xenon62.ekey` (plus `?token=…` if you use a token).
 
-## Let op
+## Good to know
 
-- **Homey SHS in Docker:** de app luistert op poort 8765. Draai de container met `--network host` of publiceer de poort (`-p 8765:8765`), anders kan de ekey-controller Homey niet bereiken.
-- **HTTP vs HTTPS:** de app ontvangt plain HTTP op het lokale netwerk. Als je ekey-firmware alleen HTTPS toestaat, gebruik dan een reverse proxy (bijv. Caddy/nginx op je NAS) die doorstuurt naar Homey.
-- De ekey Notification API is **alleen-lezen**: Homey kan de deur niet openen of het ekey-apparaat besturen (beperking van ekey).
-- Gebruikers-ID's en apparaat-ID's komen van ekey; namen moet je zelf koppelen (of importeren uit de systeemexport).
-- De authenticatie-instellingen van de ekey-app zijn niet volledig publiek gedocumenteerd. Werkt de token niet, zet hem dan tijdelijk leeg en kijk in de log welke requests binnenkomen.
+- **Homey SHS in Docker:** the app listens on port 8765. Run the container with `--network host` or publish the port (`-p 8765:8765`), otherwise the ekey control unit cannot reach Homey.
+- **HTTP vs HTTPS:** the app receives plain HTTP on the local network. If your ekey firmware only allows HTTPS, put a reverse proxy in front (for example Caddy or nginx on a NAS) that forwards to Homey.
+- The ekey Notification API is **read-only**: Homey cannot open the door or control the ekey device (an ekey limitation).
+- User IDs and device IDs come from ekey; you link names to them yourself (or import them from the system export).
+- ekey does not fully document its authentication settings publicly. If the token doesn't work, leave it empty for a moment and check the log to see which requests come in.
 
-## Testen zonder hardware
+## Testing without hardware
 
-Op de instellingenpagina staan knoppen *Vinger herkend*, *Herkend, geweigerd*, *Onbekende vinger* en *Digitale ingang*. Ze gebruiken de voorbeeld-ID's uit de ekey-documentatie, zodat je ook het apparaat kunt toevoegen en je Flows kunt proberen.
+The settings page has the buttons *Finger recognised*, *Recognised, blocked*, *Unknown finger* and *Digital input*. They use the example IDs from the ekey documentation, so you can also add the device and try out your Flows.
 
-Of met curl vanaf je netwerk:
+Or with curl from your network:
 
 ```bash
 curl -X POST http://<homey-ip>:8765/api/notification/finger \
@@ -74,11 +76,15 @@ curl -X POST http://<homey-ip>:8765/api/notification/finger \
   -d '{"type":10,"result":10,"detail":null,"time":"2026-12-07T10:22:58Z","ctlDevId":"4500080101000035","acqDevId":"4500070101000025","params":{"userId":"tKlLpvUa","fingerIndex":2}}'
 ```
 
-Unit-tests (zonder Homey): `npm test`.
+Unit tests (no Homey needed): `npm test`.
 
-## Bronnen
+## References
 
-- ekey developer-forum: Notification API-documentatie (developer.ekey.net)
-- Payloadvelden: `type` (10 vinger / 20 ingang), `result` (10 match, 20 gefilterd, 30 geen match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
+- ekey developer forum: Notification API documentation (developer.ekey.net)
+- Payload fields: `type` (10 finger / 20 input), `result` (10 match, 20 filtered, 30 no match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
 
-Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
+## License
+
+MIT © Paul Persoon-van Klooster
+
+This app is an independent project and is not affiliated with ekey biometric systems GmbH.
