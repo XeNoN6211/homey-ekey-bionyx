@@ -84,3 +84,7 @@ Unit-tests (zonder Homey): `npm test`.
 - Payloadvelden: `type` (10 vinger / 20 ingang), `result` (10 match, 20 gefilterd, 30 geen match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
 
 Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
+
+## Releases
+
+Elke merge naar `main` met een nieuw versienummer in `app.json` maakt automatisch een GitHub-release (`vX.Y.Z`) aan, met de changelogtekst en een zip van de broncode (zie `.github/workflows/release.yml`).

@@ -88,3 +88,7 @@ Unit tests (no Homey needed): `npm test`.
 MIT © Paul Persoon-van Klooster
 
 This app is an independent project and is not affiliated with ekey biometric systems GmbH.
+
+## Releases
+
+Every merge to `main` with a new version in `app.json` automatically creates a GitHub release (`vX.Y.Z`) with the changelog text and a source zip (see `.github/workflows/release.yml`).
