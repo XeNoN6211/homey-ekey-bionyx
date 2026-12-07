@@ -1,6 +1,6 @@
 {
   "id": "nl.xenon62.ekey",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -614,7 +614,10 @@
               "en": "Reason",
               "nl": "Reden"
             },
-            "example": ""
+            "example": {
+              "en": "Input disabled",
+              "nl": "Ingang uitgeschakeld"
+            }
           },
           {
             "name": "controller_id",
@@ -1118,7 +1121,10 @@
               "en": "Reason",
               "nl": "Reden"
             },
-            "example": ""
+            "example": {
+              "en": "Input disabled",
+              "nl": "Ingang uitgeschakeld"
+            }
           },
           {
             "name": "controller_id",

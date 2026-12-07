@@ -1,4 +1,8 @@
 {
+  "1.0.2": {
+    "en": "Fix: the app now passes Homey publish validation (empty token example on the digital input cards).",
+    "nl": "Fix: de app slaagt nu voor de Homey publish-validatie (leeg tokenvoorbeeld bij de kaarten voor digitale ingang)."
+  },
   "1.0.1": {
     "en": "Added an App Store description and an English README. No change to how the app works.",
     "nl": "App Store-beschrijving en Engelse README toegevoegd. Geen wijziging in de werking van de app."
