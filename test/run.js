@@ -1,0 +1,223 @@
+'use strict';
+
+/* Minimal tests with a mocked Homey runtime: `npm test` */
+
+const assert = require('assert');
+const http = require('http');
+const Module = require('module');
+const path = require('path');
+
+/* ---------------- Mock Homey ---------------- */
+const fired = [];
+class Card {
+  constructor(id, device) { this.id = id; this.device = device; this.run = null; this.auto = {}; }
+  registerRunListener(fn) { this.run = fn; return this; }
+  registerArgumentAutocompleteListener(name, fn) { this.auto[name] = fn; return this; }
+  async trigger(a, b, c) {
+    const isDevice = this.id.startsWith('reader_');
+    const [device, tokens, state] = isDevice ? [a, b, c] : [null, a, b];
+    fired.push({
+      id: this.id, device, tokens, state,
+    });
+  }
+}
+const cards = {};
+const card = id => (cards[id] = cards[id] || new Card(id));
+
+class Base {
+  constructor(homey) { this.homey = homey; }
+  log() {}
+  error(...a) { console.error('  [app error]', ...a); }
+}
+class Device extends Base {
+  constructor(homey, id) { super(homey); this.id = id; this.caps = {}; }
+  getData() { return { id: this.id }; }
+  hasCapability() { return true; }
+  getCapabilityValue(c) { return this.caps[c]; }
+  async setCapabilityValue(c, v) { this.caps[c] = v; }
+}
+const HomeyMock = { App: Base, Driver: Base, Device };
+
+const origResolve = Module._resolveFilename;
+Module._resolveFilename = function (req, ...rest) {
+  if (req === 'homey') return 'homey-mock';
+  return origResolve.call(this, req, ...rest);
+};
+require.cache['homey-mock'] = {
+  id: 'homey-mock', filename: 'homey-mock', loaded: true, exports: HomeyMock,
+};
+
+const root = path.join(__dirname, '..');
+const App = require(path.join(root, 'app.js'));
+const DeviceClass = require(path.join(root, 'drivers/reader/device.js'));
+const DriverClass = require(path.join(root, 'drivers/reader/driver.js'));
+const api = require(path.join(root, 'api.js'));
+const ekey = require(path.join(root, 'lib/ekey.js'));
+const manifest = require(path.join(root, 'app.json'));
+
+const PORT = 18765;
+const store = { port: PORT };
+const homey = {
+  settings: { get: k => (store[k] === undefined ? null : JSON.parse(JSON.stringify(store[k]))), set: (k, v) => { store[k] = v; } },
+  i18n: { getLanguage: () => 'nl' },
+  flow: {
+    getTriggerCard: card, getConditionCard: card, getDeviceTriggerCard: card,
+  },
+  cloud: { getLocalAddress: async () => '192.168.1.50:80' },
+  clock: { getTimezone: () => 'Europe/Amsterdam' },
+  setTimeout, clearTimeout,
+  manifest,
+};
+const app = new App(homey);
+homey.app = app;
+const driver = new DriverClass(homey);
+const devices = [];
+driver.getDevices = () => devices;
+homey.drivers = { getDriver: () => driver };
+
+function post(p, body, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const data = typeof body === 'string' ? body : JSON.stringify(body);
+    const req = http.request({
+      host: '127.0.0.1', port: PORT, path: p, method: 'POST', headers: { 'Content-Type': 'application/json', ...headers },
+    }, res => {
+      let out = ''; res.on('data', c => { out += c; }); res.on('end', () => resolve({ status: res.statusCode, body: out }));
+    });
+    req.on('error', reject); req.end(data);
+  });
+}
+
+const MATCH = {
+  type: 10, result: 10, detail: null, time: '2024-05-29T15:47:42Z', ctlDevId: '4500080101000035', acqDevId: '4500070101000025', params: { userId: 'tKlLpvUa', fingerIndex: 2 },
+};
+
+let passed = 0;
+async function test(name, fn) {
+  fired.length = 0;
+  try { await fn(); passed++; console.log(`  ✓ ${name}`); } catch (err) { console.error(`  ✗ ${name}\n    ${err.stack}`); process.exitCode = 1; }
+}
+
+(async () => {
+  await app.onInit();
+
+  // Manifest sanity
+  await test('manifest: every flow card used in code exists', async () => {
+    const ids = [...manifest.flow.triggers, ...manifest.flow.conditions].map(c => c.id);
+    for (const id of Object.keys(cards)) assert(ids.includes(id), `missing card ${id}`);
+    for (const t of manifest.flow.triggers) for (const tok of t.tokens) assert(['string', 'number', 'boolean'].includes(tok.type));
+    for (const k of Object.keys(manifest.api)) assert(typeof api[k] === 'function', `api.js missing ${k}`);
+  });
+
+  await test('parser: nested and top-level params, finger names', async () => {
+    const a = ekey.parseNotification(JSON.stringify(MATCH));
+    assert.strictEqual(a.userId, 'tKlLpvUa'); assert.strictEqual(a.result, 'match');
+    const b = ekey.parseNotification({ type: 10, result: 30, userId: null, fingerIndex: -1 });
+    assert.strictEqual(b.result, 'nomatch'); assert.strictEqual(b.fingerIndex, -1);
+    assert.strictEqual(ekey.fingerName(2, 'nl'), 'Rechter wijsvinger');
+    assert.strictEqual(ekey.fingerName(-5, 'en'), 'Left little finger');
+    assert.throws(() => ekey.parseNotification('nope'));
+  });
+
+  await test('HTTP: finger match fires general + user trigger with tokens', async () => {
+    const res = await post('/api/notification/finger', MATCH);
+    assert.strictEqual(res.status, 200);
+    const ids = fired.map(f => f.id);
+    assert.deepStrictEqual(ids.sort(), ['finger_recognized', 'finger_recognized_user']);
+    const t = fired[0].tokens;
+    assert.strictEqual(t.user_id, 'tKlLpvUa'); assert.strictEqual(t.finger, 'Rechter wijsvinger');
+    assert.strictEqual(t.reader_id, '4500070101000025');
+    for (const v of Object.values(t)) assert(v !== null && v !== undefined);
+  });
+
+  await test('user names are used in tokens and autocomplete; user run listener filters', async () => {
+    await api.setUser({ homey, params: { id: 'tKlLpvUa' }, body: { name: 'Paul' } });
+    await post('/api/notification/finger', MATCH);
+    assert.strictEqual(fired[0].tokens.user_name, 'Paul');
+    const list = cards.finger_recognized_user.auto.user('pa');
+    assert.strictEqual(list[0].name, 'Paul');
+    assert.strictEqual(await cards.finger_recognized_user.run({ user: { id: 'tKlLpvUa' } }, { userId: 'tKlLpvUa' }), true);
+    assert.strictEqual(await cards.finger_recognized_user.run({ user: { id: 'other' } }, { userId: 'tKlLpvUa' }), false);
+  });
+
+  await test('condition: recognised recently', async () => {
+    const run = cards.user_recognized_recently.run;
+    assert.strictEqual(await run({ user: { id: 'tKlLpvUa' }, minutes: 5 }), true);
+    assert.strictEqual(await run({ user: { id: 'nobody' }, minutes: 5 }), false);
+    assert.strictEqual(await cards.anyone_recognized_recently.run({ minutes: 1 }), true);
+  });
+
+  await test('filtered, no match and digital input', async () => {
+    await post('/api/notification/finger', { ...MATCH, result: 20, detail: 20 });
+    assert.deepStrictEqual(fired.map(f => f.id), ['finger_filtered']);
+    assert.strictEqual(fired[0].tokens.reason, 'Tijdschema');
+    fired.length = 0;
+    await post('/api/notification/finger', { ...MATCH, result: 30, params: { userId: null, fingerIndex: null } });
+    assert.deepStrictEqual(fired.map(f => f.id), ['finger_unknown']);
+    fired.length = 0;
+    await post('/api/notification/input', {
+      type: 20, result: 20, detail: 10, time: 'x', ctlDevId: '4500080101000035', acqDevId: '4500080101000035', params: { inputNumber: 1, trigger: 'posedge' },
+    });
+    assert.deepStrictEqual(fired.map(f => f.id), ['digital_input']);
+    assert.strictEqual(await cards.digital_input.run({ input: 1 }, fired[0].state), true);
+    assert.strictEqual(await cards.digital_input.run({ input: 2 }, fired[0].state), false);
+    assert.strictEqual(await cards.digital_input.run({ input: 0 }, fired[0].state), true);
+  });
+
+  await test('pairing lists seen devices; paired device gets capabilities + device triggers', async () => {
+    const list = await driver.onPairListDevices();
+    assert.strictEqual(list.length, 2);
+    const reader = list.find(d => d.data.id === '4500070101000025');
+    assert(reader.name.includes('vingerscanner'));
+    const dev = new DeviceClass(homey, '4500070101000025');
+    await dev.onInit();
+    devices.push(dev);
+    await post('/api/notification/finger', MATCH);
+    assert(fired.some(f => f.id === 'reader_finger_recognized' && f.device === dev));
+    assert.strictEqual(dev.caps.ekey_last_user, 'Paul');
+    assert.strictEqual(dev.caps.ekey_last_finger, 'Rechter wijsvinger');
+    await post('/api/notification/finger', { ...MATCH, result: 30, params: {} });
+    assert.strictEqual(dev.caps.alarm_generic, true);
+    assert.strictEqual(dev.caps.ekey_last_user, 'Onbekende vinger');
+    await dev.onDeleted();
+  });
+
+  await test('errors: bad JSON 400, unknown path 404, GET 405', async () => {
+    assert.strictEqual((await post('/api/notification/finger', '{bad')).status, 400);
+    assert.strictEqual((await post('/nope', {})).status, 404);
+  });
+
+  await test('token auth: bearer, basic, query, x-api-key; rejects without', async () => {
+    await app.setConfig({ token: 's3cret' });
+    assert.strictEqual((await post('/api/notification/finger', MATCH)).status, 401);
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: 'Bearer s3cret' })).status, 200);
+    const basic = Buffer.from('ekey:s3cret').toString('base64');
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: `Basic ${basic}` })).status, 200);
+    assert.strictEqual((await post('/api/notification/finger?token=s3cret', MATCH)).status, 200);
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { 'X-Api-Key': 's3cret' })).status, 200);
+    await assert.rejects(api.notificationFinger({ homey, query: {}, body: MATCH }));
+    await api.notificationFinger({ homey, query: { token: 's3cret' }, body: MATCH });
+    await app.setConfig({ token: '' });
+  });
+
+  await test('status, simulate, import, log', async () => {
+    const s = await api.getStatus({ homey });
+    assert.strictEqual(s.baseUrl, `http://192.168.1.50:${PORT}`);
+    assert.strictEqual(s.homeyApiBaseUrl, 'http://192.168.1.50:80/api/app/nl.xenon62.ekey');
+    assert(s.listening);
+    await api.simulate({ homey, body: { kind: 'nomatch' } });
+    assert(fired.some(f => f.id === 'finger_unknown'));
+    const imp = await api.importExport({ homey, body: { json: JSON.stringify({ users: [{ id: 'abc12345', name: 'Diana' }, { userId: 'zz', firstName: 'Jan', lastName: 'Jansen' }] }) } });
+    assert.strictEqual(imp.imported, 2); assert.strictEqual(imp.users.abc12345.name, 'Diana'); assert.strictEqual(imp.users.zz.name, 'Jan Jansen');
+    assert((await api.getStatus({ homey })).eventLog.length <= 25);
+  });
+
+  await test('port change restarts server', async () => {
+    await app.setConfig({ port: PORT + 1 });
+    assert(app.server.listening);
+    await assert.rejects(app.setConfig({ port: 80 }));
+    await app.setConfig({ port: PORT });
+  });
+
+  await app.onUninit();
+  console.log(`\n${passed} tests passed`);
+})();

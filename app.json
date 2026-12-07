@@ -1,0 +1,1268 @@
+{
+  "id": "nl.xenon62.ekey",
+  "version": "1.0.0",
+  "compatibility": ">=5.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "ekey bionyx",
+    "nl": "ekey bionyx"
+  },
+  "description": {
+    "en": "Use your ekey fingerprint scanner in Homey Flows",
+    "nl": "Gebruik je ekey-vingerscanner in Homey Flows"
+  },
+  "category": [
+    "security"
+  ],
+  "permissions": [],
+  "brandColor": "#1F3B57",
+  "tags": {
+    "en": [
+      "ekey",
+      "bionyx",
+      "fingerprint",
+      "access",
+      "door"
+    ],
+    "nl": [
+      "ekey",
+      "bionyx",
+      "vingerafdruk",
+      "toegang",
+      "deur"
+    ]
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Paul Persoon-van Klooster",
+    "email": "paul@paulendiana.nl"
+  },
+  "source": "https://github.com/XeNoN6211/homey-ekey-bionyx",
+  "bugs": {
+    "url": "https://github.com/XeNoN6211/homey-ekey-bionyx/issues"
+  },
+  "api": {
+    "notificationFinger": {
+      "method": "POST",
+      "path": "/api/notification/finger",
+      "public": true
+    },
+    "notificationInput": {
+      "method": "POST",
+      "path": "/api/notification/input",
+      "public": true
+    },
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "setConfig": {
+      "method": "PUT",
+      "path": "/config"
+    },
+    "setUser": {
+      "method": "PUT",
+      "path": "/users/:id"
+    },
+    "deleteUser": {
+      "method": "DELETE",
+      "path": "/users/:id"
+    },
+    "importExport": {
+      "method": "POST",
+      "path": "/import"
+    },
+    "simulate": {
+      "method": "POST",
+      "path": "/simulate"
+    },
+    "clearLog": {
+      "method": "DELETE",
+      "path": "/log"
+    }
+  },
+  "capabilities": {
+    "ekey_last_user": {
+      "type": "string",
+      "title": {
+        "en": "Last user",
+        "nl": "Laatste gebruiker"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/user.svg"
+    },
+    "ekey_last_finger": {
+      "type": "string",
+      "title": {
+        "en": "Last finger",
+        "nl": "Laatste vinger"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/finger.svg"
+    },
+    "ekey_last_result": {
+      "type": "string",
+      "title": {
+        "en": "Last result",
+        "nl": "Laatste resultaat"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/result.svg"
+    },
+    "ekey_last_event": {
+      "type": "string",
+      "title": {
+        "en": "Last event",
+        "nl": "Laatste event"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/clock.svg"
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "finger_recognized",
+        "title": {
+          "en": "A finger was recognised",
+          "nl": "Een vinger is herkend"
+        },
+        "hint": {
+          "en": "Any stored finger was recognised on any ekey scanner.",
+          "nl": "Een opgeslagen vinger is herkend op een willekeurige ekey-scanner."
+        },
+        "tokens": [
+          {
+            "name": "user_name",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "example": {
+              "en": "Paul",
+              "nl": "Paul"
+            }
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "title": {
+              "en": "User ID",
+              "nl": "Gebruikers-ID"
+            },
+            "example": "tKlLpvUa"
+          },
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "finger_recognized_user",
+        "title": {
+          "en": "A finger of a user was recognised",
+          "nl": "Een vinger van een gebruiker is herkend"
+        },
+        "titleFormatted": {
+          "en": "A finger of [[user]] was recognised",
+          "nl": "Een vinger van [[user]] is herkend"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "user",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "placeholder": {
+              "en": "Choose a user",
+              "nl": "Kies een gebruiker"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "user_name",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "example": {
+              "en": "Paul",
+              "nl": "Paul"
+            }
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "title": {
+              "en": "User ID",
+              "nl": "Gebruikers-ID"
+            },
+            "example": "tKlLpvUa"
+          },
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "finger_filtered",
+        "title": {
+          "en": "A finger was recognised but blocked",
+          "nl": "Een vinger is herkend maar geweigerd"
+        },
+        "hint": {
+          "en": "Recognised, but a time schedule or a deactivated user prevented access.",
+          "nl": "Herkend, maar een tijdschema of uitgeschakelde gebruiker verhinderde toegang."
+        },
+        "tokens": [
+          {
+            "name": "user_name",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "example": {
+              "en": "Paul",
+              "nl": "Paul"
+            }
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "title": {
+              "en": "User ID",
+              "nl": "Gebruikers-ID"
+            },
+            "example": "tKlLpvUa"
+          },
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "finger_unknown",
+        "title": {
+          "en": "An unknown finger was scanned",
+          "nl": "Een onbekende vinger is gescand"
+        },
+        "tokens": [
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "digital_input",
+        "title": {
+          "en": "A digital input was triggered",
+          "nl": "Een digitale ingang is geactiveerd"
+        },
+        "titleFormatted": {
+          "en": "Digital input [[input]] was triggered",
+          "nl": "Digitale ingang [[input]] is geactiveerd"
+        },
+        "args": [
+          {
+            "type": "number",
+            "name": "input",
+            "min": 0,
+            "max": 16,
+            "step": 1,
+            "title": {
+              "en": "Input (0 = any)",
+              "nl": "Ingang (0 = elke)"
+            },
+            "placeholder": {
+              "en": "0",
+              "nl": "0"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "input_number",
+            "type": "number",
+            "title": {
+              "en": "Input",
+              "nl": "Ingang"
+            },
+            "example": 1
+          },
+          {
+            "name": "trigger",
+            "type": "string",
+            "title": {
+              "en": "Edge",
+              "nl": "Flank"
+            },
+            "example": "posedge"
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": ""
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "reader_finger_recognized",
+        "title": {
+          "en": "A finger was recognised",
+          "nl": "Een vinger is herkend"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "user_name",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "example": {
+              "en": "Paul",
+              "nl": "Paul"
+            }
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "title": {
+              "en": "User ID",
+              "nl": "Gebruikers-ID"
+            },
+            "example": "tKlLpvUa"
+          },
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "reader_finger_recognized_user",
+        "title": {
+          "en": "A finger of a user was recognised",
+          "nl": "Een vinger van een gebruiker is herkend"
+        },
+        "titleFormatted": {
+          "en": "A finger of [[user]] was recognised",
+          "nl": "Een vinger van [[user]] is herkend"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          },
+          {
+            "type": "autocomplete",
+            "name": "user",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "placeholder": {
+              "en": "Choose a user",
+              "nl": "Kies een gebruiker"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "user_name",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "example": {
+              "en": "Paul",
+              "nl": "Paul"
+            }
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "title": {
+              "en": "User ID",
+              "nl": "Gebruikers-ID"
+            },
+            "example": "tKlLpvUa"
+          },
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "reader_finger_filtered",
+        "title": {
+          "en": "A finger was recognised but blocked",
+          "nl": "Een vinger is herkend maar geweigerd"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "user_name",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "example": {
+              "en": "Paul",
+              "nl": "Paul"
+            }
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "title": {
+              "en": "User ID",
+              "nl": "Gebruikers-ID"
+            },
+            "example": "tKlLpvUa"
+          },
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "reader_finger_unknown",
+        "title": {
+          "en": "An unknown finger was scanned",
+          "nl": "Een onbekende vinger is gescand"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "reader_digital_input",
+        "title": {
+          "en": "A digital input was triggered",
+          "nl": "Een digitale ingang is geactiveerd"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "input_number",
+            "type": "number",
+            "title": {
+              "en": "Input",
+              "nl": "Ingang"
+            },
+            "example": 1
+          },
+          {
+            "name": "trigger",
+            "type": "string",
+            "title": {
+              "en": "Edge",
+              "nl": "Flank"
+            },
+            "example": "posedge"
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": ""
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "user_recognized_recently",
+        "title": {
+          "en": "User was !{{|not }}recognised recently",
+          "nl": "Gebruiker is !{{|niet }}recent herkend"
+        },
+        "titleFormatted": {
+          "en": "[[user]] was !{{|not }}recognised in the last [[minutes]] minutes",
+          "nl": "[[user]] is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
+        },
+        "hint": {
+          "en": "Only counts recognitions since the app was last started (max. 24 hours).",
+          "nl": "Telt alleen herkenningen sinds de app gestart is (max. 24 uur)."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "user",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "placeholder": {
+              "en": "Choose a user",
+              "nl": "Kies een gebruiker"
+            }
+          },
+          {
+            "type": "number",
+            "name": "minutes",
+            "min": 1,
+            "max": 1440,
+            "step": 1,
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten"
+            },
+            "placeholder": {
+              "en": "5",
+              "nl": "5"
+            }
+          }
+        ]
+      },
+      {
+        "id": "anyone_recognized_recently",
+        "title": {
+          "en": "Someone was !{{|not }}recognised recently",
+          "nl": "Iemand is !{{|niet }}recent herkend"
+        },
+        "titleFormatted": {
+          "en": "Someone was !{{|not }}recognised in the last [[minutes]] minutes",
+          "nl": "Iemand is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
+        },
+        "args": [
+          {
+            "type": "number",
+            "name": "minutes",
+            "min": 1,
+            "max": 1440,
+            "step": 1,
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten"
+            },
+            "placeholder": {
+              "en": "5",
+              "nl": "5"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "id": "reader",
+      "name": {
+        "en": "ekey scanner / control unit",
+        "nl": "ekey scanner / bedieningseenheid"
+      },
+      "class": "sensor",
+      "capabilities": [
+        "ekey_last_user",
+        "ekey_last_finger",
+        "ekey_last_result",
+        "ekey_last_event",
+        "alarm_generic"
+      ],
+      "capabilitiesOptions": {
+        "alarm_generic": {
+          "title": {
+            "en": "Unknown finger",
+            "nl": "Onbekende vinger"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "images": {
+        "small": "/drivers/reader/assets/images/small.png",
+        "large": "/drivers/reader/assets/images/large.png",
+        "xlarge": "/drivers/reader/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ]
+    }
+  ]
+}

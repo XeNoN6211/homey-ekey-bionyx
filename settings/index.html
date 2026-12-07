@@ -1,0 +1,215 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row input { flex: 1; }
+    code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    .ok { color: #2e7d32; } .bad { color: #c62828; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(0,0,0,.08); vertical-align: middle; }
+    th { font-weight: 600; }
+    td input { width: 100%; }
+    .muted { opacity: .65; font-size: 12px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    textarea { width: 100%; min-height: 80px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+    #msg { min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title" data-i18n="title">ekey bionyx</h1>
+    <p class="homey-subtitle" id="subtitle"></p>
+  </header>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" id="l-conn"></legend>
+    <p id="status"></p>
+    <p id="urlHelp"></p>
+    <p><code id="baseUrl">-</code></p>
+    <p class="muted" id="altHelp"></p>
+    <p><code id="altUrl">-</code></p>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="port" id="l-port"></label>
+      <input class="homey-form-input" id="port" type="number" min="1024" max="65535">
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="token" id="l-token"></label>
+      <input class="homey-form-input" id="token" type="text" autocomplete="off">
+      <p class="muted" id="tokenHelp"></p>
+    </div>
+    <button class="homey-button-primary-full" id="save"></button>
+    <p id="msg"></p>
+  </fieldset>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" id="l-users"></legend>
+    <p class="muted" id="usersHelp"></p>
+    <table>
+      <thead><tr><th>ID</th><th id="th-name"></th><th id="th-seen"></th><th></th></tr></thead>
+      <tbody id="users"></tbody>
+    </table>
+    <details style="margin-top:10px">
+      <summary id="l-import"></summary>
+      <p class="muted" id="importHelp"></p>
+      <textarea id="importJson"></textarea>
+      <button class="homey-button-secondary-small" id="importBtn"></button>
+    </details>
+  </fieldset>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" id="l-test"></legend>
+    <p class="muted" id="testHelp"></p>
+    <div class="btns">
+      <button class="homey-button-secondary-small" data-sim="match"></button>
+      <button class="homey-button-secondary-small" data-sim="filtered"></button>
+      <button class="homey-button-secondary-small" data-sim="nomatch"></button>
+      <button class="homey-button-secondary-small" data-sim="input"></button>
+    </div>
+  </fieldset>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" id="l-log"></legend>
+    <table>
+      <thead><tr><th id="th-time"></th><th id="th-event"></th><th id="th-who"></th></tr></thead>
+      <tbody id="log"></tbody>
+    </table>
+    <div class="btns"><button class="homey-button-secondary-small" id="clearLog"></button></div>
+  </fieldset>
+
+<script type="text/javascript">
+const I18N = {
+  nl: {
+    subtitle: 'Ontvang vingerevents van je ekey-systeem via de lokale Notification API.',
+    conn: 'Verbinding', port: 'Poort', token: 'Token (optioneel)', save: 'Opslaan',
+    listening: 'Ontvanger actief op poort', notListening: 'Ontvanger draait niet',
+    urlHelp: 'Vul in de ekey bionyx-app bij Instellingen → Smart Home-verbindingen → Notification API deze basis-URL in:',
+    altHelp: 'Alternatief (als de ekey-app een pad in de URL accepteert), via de Homey Web API:',
+    tokenHelp: 'Als je een token instelt, moet de ekey-controller het meesturen als Bearer-token, Basic-wachtwoord, X-Api-Key-header of ?token= in de URL.',
+    saved: 'Opgeslagen', users: 'Gebruikers', name: 'Naam', seen: 'Laatst gezien',
+    usersHelp: 'Gebruikers verschijnen hier automatisch zodra hun vinger herkend is. Geef ze een naam voor in je Flows.',
+    noUsers: 'Nog geen gebruikers ontvangen.', del: 'Verwijder',
+    import: 'Importeer namen uit ekey-systeemexport', importBtn: 'Importeren',
+    importHelp: 'Plak de JSON-systeemexport uit de ekey bionyx-app. Namen worden op basis van gebruikers-ID gekoppeld (best effort).',
+    imported: 'Geïmporteerd:', test: 'Testen',
+    testHelp: 'Simuleer een ekey-event (zonder hardware) om je Flows te testen. Gebruikt de voorbeeld-ID\'s uit de ekey-documentatie.',
+    sim: { match: 'Vinger herkend', filtered: 'Herkend, geweigerd', nomatch: 'Onbekende vinger', input: 'Digitale ingang' },
+    log: 'Laatste events', time: 'Tijd', event: 'Event', who: 'Wie / details', clear: 'Wis log', empty: 'Nog geen events.',
+    result: { match: 'Herkend', filtered: 'Geweigerd', nomatch: 'Onbekend', unknown: '?' }, input: 'Ingang',
+  },
+  en: {
+    subtitle: 'Receive finger events from your ekey system through the local Notification API.',
+    conn: 'Connection', port: 'Port', token: 'Token (optional)', save: 'Save',
+    listening: 'Receiver listening on port', notListening: 'Receiver is not running',
+    urlHelp: 'In the ekey bionyx app, go to Settings → Smart home connections → Notification API and enter this base URL:',
+    altHelp: 'Alternative (if the ekey app accepts a path in the URL), via the Homey Web API:',
+    tokenHelp: 'When a token is set, the ekey control unit must send it as Bearer token, Basic password, X-Api-Key header or ?token= in the URL.',
+    saved: 'Saved', users: 'Users', name: 'Name', seen: 'Last seen',
+    usersHelp: 'Users appear here automatically once their finger is recognised. Give them a name to use in your Flows.',
+    noUsers: 'No users received yet.', del: 'Delete',
+    import: 'Import names from ekey system export', importBtn: 'Import',
+    importHelp: 'Paste the JSON system export from the ekey bionyx app. Names are matched by user ID (best effort).',
+    imported: 'Imported:', test: 'Test',
+    testHelp: 'Simulate an ekey event (no hardware needed) to test your Flows. Uses the example IDs from the ekey documentation.',
+    sim: { match: 'Finger recognised', filtered: 'Recognised, blocked', nomatch: 'Unknown finger', input: 'Digital input' },
+    log: 'Recent events', time: 'Time', event: 'Event', who: 'Who / details', clear: 'Clear log', empty: 'No events yet.',
+    result: { match: 'Recognised', filtered: 'Blocked', nomatch: 'Unknown', unknown: '?' }, input: 'Input',
+  },
+};
+
+let Homey; let L = I18N.en; let state = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = iso => { if (!iso) return '-'; try { return new Date(iso).toLocaleString(); } catch (e) { return iso; } };
+
+function api(method, path, body) {
+  return new Promise((resolve, reject) => {
+    Homey.api(method, path, body || null, (err, res) => (err ? reject(err) : resolve(res)));
+  });
+}
+function msg(text, ok) { const el = $('msg'); el.textContent = text || ''; el.className = ok === false ? 'bad' : 'ok'; }
+
+function applyLabels() {
+  $('subtitle').textContent = L.subtitle; $('l-conn').textContent = L.conn;
+  $('l-port').textContent = L.port; $('l-token').textContent = L.token; $('save').textContent = L.save;
+  $('urlHelp').textContent = L.urlHelp; $('altHelp').textContent = L.altHelp; $('tokenHelp').textContent = L.tokenHelp;
+  $('l-users').textContent = L.users; $('usersHelp').textContent = L.usersHelp;
+  $('th-name').textContent = L.name; $('th-seen').textContent = L.seen;
+  $('l-import').textContent = L.import; $('importHelp').textContent = L.importHelp; $('importBtn').textContent = L.importBtn;
+  $('l-test').textContent = L.test; $('testHelp').textContent = L.testHelp;
+  document.querySelectorAll('[data-sim]').forEach(b => { b.textContent = L.sim[b.dataset.sim]; });
+  $('l-log').textContent = L.log; $('th-time').textContent = L.time; $('th-event').textContent = L.event; $('th-who').textContent = L.who;
+  $('clearLog').textContent = L.clear;
+}
+
+function render(s) {
+  state = s;
+  $('status').innerHTML = s.listening
+    ? `<span class="ok">● ${esc(L.listening)} ${esc(s.port)}</span>`
+    : `<span class="bad">● ${esc(L.notListening)}${s.lastError ? ` – ${esc(s.lastError)}` : ''}</span>`;
+  $('baseUrl').textContent = s.baseUrl || `http://<homey-ip>:${s.port}`;
+  $('altUrl').textContent = (s.homeyApiBaseUrl || 'http://<homey-ip>/api/app/nl.xenon62.ekey') + (s.tokenSet ? '  (+ ?token=…)' : '');
+  if (document.activeElement !== $('port')) $('port').value = s.port;
+  if (document.activeElement !== $('token')) $('token').value = s.token || '';
+
+  const ids = Object.keys(s.users || {});
+  if (!$('users').contains(document.activeElement)) $('users').innerHTML = ids.length ? ids.map(id => {
+    const u = s.users[id];
+    return `<tr><td class="mono">${esc(id)}</td>
+      <td><input class="homey-form-input" data-user="${esc(id)}" value="${esc(u.name || '')}" placeholder="${esc(L.name)}"></td>
+      <td class="muted">${esc(fmt(u.lastSeen))}</td>
+      <td><button class="homey-button-secondary-small" data-del="${esc(id)}">${esc(L.del)}</button></td></tr>`;
+  }).join('') : `<tr><td colspan="4" class="muted">${esc(L.noUsers)}</td></tr>`;
+
+  const log = s.eventLog || [];
+  $('log').innerHTML = log.length ? log.map(e => {
+    const what = e.type === 'input' ? `${L.input} ${e.input}` : (L.result[e.result] || e.result);
+    const who = e.type === 'input' ? '' : [e.user, e.finger, e.reason].filter(Boolean).join(' · ');
+    return `<tr><td class="muted">${esc(fmt(e.at))}</td><td>${esc(what)}</td><td>${esc(who)}</td></tr>`;
+  }).join('') : `<tr><td colspan="3" class="muted">${esc(L.empty)}</td></tr>`;
+}
+
+async function refresh() { try { render(await api('GET', '/status')); } catch (e) { msg(e.message || String(e), false); } }
+
+function onHomeyReady(homey) {
+  Homey = homey;
+  Homey.getLanguage((err, lang) => {
+    L = I18N[lang] || I18N.en; applyLabels(); refresh().then(() => Homey.ready());
+  });
+
+  $('save').addEventListener('click', async () => {
+    try {
+      render(await api('PUT', '/config', { port: Number($('port').value), token: $('token').value }));
+      msg(L.saved, true);
+    } catch (e) { msg(e.message || String(e), false); }
+  });
+
+  $('users').addEventListener('change', async ev => {
+    const id = ev.target.dataset.user; if (!id) return;
+    try { await api('PUT', `/users/${encodeURIComponent(id)}`, { name: ev.target.value }); msg(L.saved, true); } catch (e) { msg(e.message, false); }
+  });
+  $('users').addEventListener('click', async ev => {
+    const id = ev.target.dataset.del; if (!id) return;
+    try { await api('DELETE', `/users/${encodeURIComponent(id)}`); refresh(); } catch (e) { msg(e.message, false); }
+  });
+
+  $('importBtn').addEventListener('click', async () => {
+    try {
+      const res = await api('POST', '/import', { json: $('importJson').value });
+      msg(`${L.imported} ${res.imported}`, true); refresh();
+    } catch (e) { msg(e.message || String(e), false); }
+  });
+
+  document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', async () => {
+    try { render(await api('POST', '/simulate', { kind: b.dataset.sim })); } catch (e) { msg(e.message || String(e), false); }
+  }));
+
+  $('clearLog').addEventListener('click', async () => { try { await api('DELETE', '/log'); refresh(); } catch (e) { msg(e.message, false); } });
+
+  setInterval(refresh, 5000);
+}
+</script>
+</body>
+</html>

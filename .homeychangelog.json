@@ -1,0 +1,6 @@
+{
+  "1.0.0": {
+    "en": "First version: receive ekey bionyx Notification API events locally, Flow triggers per user, unknown finger and digital input, scanner devices and a settings page with test buttons.",
+    "nl": "Eerste versie: ekey bionyx Notification API-events lokaal ontvangen, Flow-triggers per gebruiker, onbekende vinger en digitale ingang, scanner-apparaten en een instellingenpagina met testknoppen."
+  }
+}

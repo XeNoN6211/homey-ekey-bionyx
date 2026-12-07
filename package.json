@@ -1,0 +1,12 @@
+{
+  "name": "nl.xenon62.ekey",
+  "version": "1.0.0",
+  "description": "ekey bionyx fingerprint scanner for Homey (local Notification API)",
+  "main": "app.js",
+  "scripts": {
+    "test": "node test/run.js"
+  },
+  "author": "Paul Persoon-van Klooster <paul@paulendiana.nl>",
+  "license": "MIT",
+  "dependencies": {}
+}
