@@ -1,6 +1,6 @@
 # ekey bionyx voor Homey
 
-🇬🇧 [English version](README.md)
+🇬🇧 [English version](README.md) · 💬 [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191)
 
 Homey-app (SDK 3) die je **ekey bionyx vingerscanner** in Homey Flows brengt via de **lokale Notification API** van ekey. De ekey-bedieningseenheid stuurt bij elke scan een HTTP-bericht rechtstreeks naar Homey: geen cloud, geen OAuth, met gebruiker en vinger erbij.
 
@@ -45,24 +45,36 @@ homey app install
 ## ekey instellen
 
 1. Zet het ekey-systeem in **plus-modus** op je netwerk (LAN/WLAN).
-2. Open de **ekey bionyx-app** → Instellingen (gebruikersicoon) → **Smart Home-verbindingen** → **Notification API activeren**.
-3. Vul als basis-URL in wat de instellingenpagina van de Homey-app toont, standaard `http://<homey-ip>:8765`.
-   De ekey-controller post dan naar `/api/notification/finger` en `/api/notification/input`.
-4. Optioneel: stel in de Homey-app een token in en configureer dezelfde authenticatie in de ekey-app (Bearer-token, Basic-wachtwoord, `X-Api-Key`-header of `?token=` in de URL worden geaccepteerd).
-5. Scan een vinger. De gebruiker verschijnt in de instellingenpagina; geef hem een naam.
-6. Voeg via *Apparaat toevoegen → ekey bionyx* de scanner/bedieningseenheid toe (verschijnt na het eerste event).
+2. Open de **ekey bionyx-app** → Instellingen (gebruikersicoon) → **Smart Home-verbindingen** → **Notification API** → **Configuratie**.
+3. Vul de velden in zoals de instellingenpagina van de Homey-app ze toont. Daar staat een stappenplan met kopieerknoppen:
+
+| Veld in de ekey-app | Veilig (HTTPS) – aanbevolen | Eenvoudig (HTTP) |
+|---|---|---|
+| **URL** | `https://<homey-ip>:8766` | `http://<homey-ip>:8765` |
+| **Time-out** | standaard laten staan (bijv. 6,0 s) | standaard laten staan |
+| **Beveiligingsniveau** | **TlsPinnedCertificate** + het certificaat van de instellingenpagina plakken, of **TlsAllowSelfSigned** | **AllowHttp** |
+| **Verificatie** | **Geen verificatie**, of de optie **OAuth 2.0-toegangstoken** met het token van de instellingenpagina | hetzelfde |
+
+4. Scan een vinger. De gebruiker verschijnt op de instellingenpagina; geef hem een naam.
+5. Voeg via *Apparaat toevoegen → ekey bionyx* de scanner/bedieningseenheid toe (verschijnt na het eerste event).
+
+> ⚠️ **Kies niet TlsWithCACheck** (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-controller stuurt dan niets door.
+
+De ekey-controller post naar `/api/notification/finger` en `/api/notification/input` onder de URL die je invult.
+
+### Certificaat
+De app maakt bij de eerste start zelf een certificaat aan (RSA 2048, 20 jaar geldig) en bewaart het. Een vastgepind certificaat in de ekey-app blijft dus geldig na updates en herstarts. Verandert het IP-adres van je Homey, gebruik dan *Geavanceerd → Nieuw certificaat maken* en plak het nieuwe certificaat opnieuw in de ekey-app.
 
 ### Alternatieve URL via de Homey Web API
-Als de ekey-app een basis-URL mét pad accepteert, kun je ook de ingebouwde Homey Web API gebruiken (poort 80, geen extra poort nodig):
+Als de ekey-app een basis-URL mét pad accepteert, kun je over HTTP ook de ingebouwde Homey Web API gebruiken (poort 80, geen extra poort nodig):
 `http://<homey-ip>/api/app/nl.xenon62.ekey` (plus `?token=…` als je een token gebruikt).
 
 ## Let op
 
-- **Homey SHS in Docker:** de app luistert op poort 8765. Draai de container met `--network host` of publiceer de poort (`-p 8765:8765`), anders kan de ekey-controller Homey niet bereiken.
-- **HTTP vs HTTPS:** de app ontvangt plain HTTP op het lokale netwerk. Als je ekey-firmware alleen HTTPS toestaat, gebruik dan een reverse proxy (bijv. Caddy/nginx op je NAS) die doorstuurt naar Homey.
+- **Homey SHS in Docker:** de app luistert op poort 8765 (HTTP) en 8766 (HTTPS). Draai de container met `--network host` of publiceer de poorten (`-p 8765:8765 -p 8766:8766`), anders kan de ekey-controller Homey niet bereiken.
 - De ekey Notification API is **alleen-lezen**: Homey kan de deur niet openen of het ekey-apparaat besturen (beperking van ekey).
-- Gebruikers-ID's en apparaat-ID's komen van ekey; namen moet je zelf koppelen (of importeren uit de systeemexport).
-- De authenticatie-instellingen van de ekey-app zijn niet volledig publiek gedocumenteerd. Werkt de token niet, zet hem dan tijdelijk leeg en kijk in de log welke requests binnenkomen.
+- Gebruikers-ID's en apparaat-ID's komen van ekey; namen koppel je zelf (of importeer je uit de systeemexport).
+- Komt er niets binnen? Kijk in de eventlog op de instellingenpagina en in de app-log (`homey app run`). Een mislukte TLS-handshake wordt daar gelogd; meestal past het beveiligingsniveau in de ekey-app dan niet.
 
 ## Testen zonder hardware
 
@@ -84,6 +96,10 @@ Unit-tests (zonder Homey): `npm test`.
 - Payloadvelden: `type` (10 vinger / 20 ingang), `result` (10 match, 20 gefilterd, 30 geen match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
 
 Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
+
+## Hulp & feedback
+
+Vragen, foutmeldingen en testresultaten zijn welkom in het [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191) of als [GitHub-issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
 
 ## Releases
 

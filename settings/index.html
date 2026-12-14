@@ -16,32 +16,75 @@
     .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     textarea { width: 100%; min-height: 80px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
     #msg { min-height: 1.2em; }
+    .guide td:first-child { font-weight: 600; width: 34%; }
+    .val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+    .copy { margin-left: 6px; }
+    .modes { display: flex; gap: 6px; margin: 8px 0; }
+    .modes button.active { outline: 2px solid currentColor; }
+    .warn { background: rgba(255,170,0,.12); border-left: 3px solid #f0a000; padding: 6px 8px; font-size: 13px; margin: 8px 0; }
+    textarea.pem { min-height: 140px; }
+    fieldset { min-width: 0; }
+    textarea { box-sizing: border-box; max-width: 100%; }
+    #certInfo, .val { word-break: break-all; overflow-wrap: anywhere; }
+    .guide { table-layout: fixed; }
   </style>
 </head>
 <body>
   <header class="homey-header">
     <h1 class="homey-title" data-i18n="title">ekey bionyx</h1>
     <p class="homey-subtitle" id="subtitle"></p>
+    <p class="muted"><a id="community" href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191" target="_blank" rel="noopener"></a></p>
   </header>
 
   <fieldset class="homey-form-fieldset">
     <legend class="homey-form-legend" id="l-conn"></legend>
     <p id="status"></p>
-    <p id="urlHelp"></p>
-    <p><code id="baseUrl">-</code></p>
-    <p class="muted" id="altHelp"></p>
-    <p><code id="altUrl">-</code></p>
-    <div class="homey-form-group">
-      <label class="homey-form-label" for="port" id="l-port"></label>
-      <input class="homey-form-input" id="port" type="number" min="1024" max="65535">
+    <p id="guideIntro"></p>
+    <div class="modes">
+      <button class="homey-button-secondary-small" data-mode="https"></button>
+      <button class="homey-button-secondary-small" data-mode="http"></button>
     </div>
-    <div class="homey-form-group">
-      <label class="homey-form-label" for="token" id="l-token"></label>
-      <input class="homey-form-input" id="token" type="text" autocomplete="off">
-      <p class="muted" id="tokenHelp"></p>
+    <table class="guide">
+      <tbody>
+        <tr><td id="g-url"></td><td><span class="val" id="v-url">-</span><button class="homey-button-secondary-small copy" data-copy="v-url"></button></td></tr>
+        <tr><td id="g-timeout"></td><td id="v-timeout"></td></tr>
+        <tr><td id="g-sec"></td><td id="v-sec"></td></tr>
+        <tr><td id="g-auth"></td><td id="v-auth"></td></tr>
+      </tbody>
+    </table>
+    <div id="certBox">
+      <p><strong id="g-cert"></strong></p>
+      <p class="muted" id="certHelp"></p>
+      <textarea class="pem" id="cert" readonly></textarea>
+      <div class="btns"><button class="homey-button-secondary-small" data-copy="cert"></button></div>
+      <p class="muted" id="certInfo"></p>
     </div>
-    <button class="homey-button-primary-full" id="save"></button>
+    <div class="warn" id="caWarn"></div>
     <p id="msg"></p>
+
+    <details style="margin-top:10px">
+      <summary id="l-adv"></summary>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="port" id="l-port"></label>
+        <input class="homey-form-input" id="port" type="number" min="1024" max="65535">
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="httpsPort" id="l-httpsPort"></label>
+        <input class="homey-form-input" id="httpsPort" type="number" min="1024" max="65535">
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="token" id="l-token"></label>
+        <input class="homey-form-input" id="token" type="text" autocomplete="off">
+        <p class="muted" id="tokenHelp"></p>
+      </div>
+      <button class="homey-button-primary-full" id="save"></button>
+      <div class="btns" style="margin-top:10px">
+        <button class="homey-button-secondary-small" id="regen"></button>
+      </div>
+      <p class="muted" id="regenHelp"></p>
+      <p class="muted" id="altHelp"></p>
+      <p><code id="altUrl">-</code></p>
+    </details>
   </fieldset>
 
   <fieldset class="homey-form-fieldset">
@@ -83,11 +126,26 @@
 const I18N = {
   nl: {
     subtitle: 'Ontvang vingerevents van je ekey-systeem via de lokale Notification API.',
-    conn: 'Verbinding', port: 'Poort', token: 'Token (optioneel)', save: 'Opslaan',
-    listening: 'Ontvanger actief op poort', notListening: 'Ontvanger draait niet',
-    urlHelp: 'Vul in de ekey bionyx-app bij Instellingen → Smart Home-verbindingen → Notification API deze basis-URL in:',
-    altHelp: 'Alternatief (als de ekey-app een pad in de URL accepteert), via de Homey Web API:',
-    tokenHelp: 'Als je een token instelt, moet de ekey-controller het meesturen als Bearer-token, Basic-wachtwoord, X-Api-Key-header of ?token= in de URL.',
+    community: 'Vragen of feedback? Homey Community-topic →',
+    conn: 'Instellen in de ekey-app', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token (optioneel)', save: 'Opslaan',
+    listening: 'actief op poort', notListening: 'draait niet',
+    guideIntro: 'Open de ekey bionyx-app → Instellingen → Smart Home-verbindingen → Notification API → Configuratie, en vul de velden zo in:',
+    modeHttps: 'Veilig (HTTPS) – aanbevolen', modeHttp: 'Eenvoudig (HTTP)',
+    gUrl: 'URL', gTimeout: 'Time-out', gSec: 'Beveiligingsniveau', gAuth: 'Verificatie', copy: 'Kopieer', copied: 'Gekopieerd',
+    timeout: 'Laat de standaardwaarde staan (bijv. 6,0 s).',
+    secHttps: '<b>TlsPinnedCertificate</b> (veiligst) en plak het certificaat hieronder. Of kies <b>TlsAllowSelfSigned</b>; dan is geen certificaat nodig.',
+    secHttp: '<b>AllowHttp</b>',
+    authNone: '<b>Geen verificatie</b> (er is geen token ingesteld in Homey)',
+    authToken: 'De optie met <b>OAuth 2.0-toegangstoken</b> (Bearer), met als token: ',
+    gCert: 'Certificaat (alleen bij TlsPinnedCertificate)',
+    certHelp: 'Kopieer dit volledige blok, inclusief de BEGIN- en END-regels, naar het certificaatveld in de ekey-app.',
+    certInfo: 'Vingerafdruk (SHA-256): {fp} · gemaakt voor IP {ip} · geldig tot {to}',
+    caWarn: 'Kies niet <b>TlsWithCACheck</b> (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-controller stuurt dan niets door.',
+    adv: 'Geavanceerd', regen: 'Nieuw certificaat maken',
+    regenHelp: 'Alleen nodig als het IP-adres van je Homey is veranderd. Daarna moet je het nieuwe certificaat opnieuw in de ekey-app plakken (bij TlsPinnedCertificate).',
+    regenConfirm: 'Nieuw certificaat gemaakt. Plak het opnieuw in de ekey-app als je TlsPinnedCertificate gebruikt.',
+    altHelp: 'Alternatief voor HTTP (als de ekey-app een pad in de URL accepteert), via de Homey Web API:',
+    tokenHelp: 'Met een token accepteert Homey alleen berichten die dit token meesturen. Kies in de ekey-app bij Verificatie dan de optie met OAuth 2.0-toegangstoken en vul hetzelfde token in.',
     saved: 'Opgeslagen', users: 'Gebruikers', name: 'Naam', seen: 'Laatst gezien',
     usersHelp: 'Gebruikers verschijnen hier automatisch zodra hun vinger herkend is. Geef ze een naam voor in je Flows.',
     noUsers: 'Nog geen gebruikers ontvangen.', del: 'Verwijder',
@@ -101,11 +159,26 @@ const I18N = {
   },
   en: {
     subtitle: 'Receive finger events from your ekey system through the local Notification API.',
-    conn: 'Connection', port: 'Port', token: 'Token (optional)', save: 'Save',
-    listening: 'Receiver listening on port', notListening: 'Receiver is not running',
-    urlHelp: 'In the ekey bionyx app, go to Settings → Smart home connections → Notification API and enter this base URL:',
-    altHelp: 'Alternative (if the ekey app accepts a path in the URL), via the Homey Web API:',
-    tokenHelp: 'When a token is set, the ekey control unit must send it as Bearer token, Basic password, X-Api-Key header or ?token= in the URL.',
+    community: 'Questions or feedback? Homey Community topic →',
+    conn: 'Set up in the ekey app', port: 'HTTP port', httpsPort: 'HTTPS port', token: 'Token (optional)', save: 'Save',
+    listening: 'listening on port', notListening: 'not running',
+    guideIntro: 'Open the ekey bionyx app → Settings → Smart home connections → Notification API → Configuration, and fill in the fields like this:',
+    modeHttps: 'Secure (HTTPS) – recommended', modeHttp: 'Simple (HTTP)',
+    gUrl: 'URL', gTimeout: 'Timeout', gSec: 'Security level', gAuth: 'Verification', copy: 'Copy', copied: 'Copied',
+    timeout: 'Keep the default value (e.g. 6.0 s).',
+    secHttps: '<b>TlsPinnedCertificate</b> (most secure) and paste the certificate below. Or choose <b>TlsAllowSelfSigned</b>; then no certificate is needed.',
+    secHttp: '<b>AllowHttp</b>',
+    authNone: '<b>No verification</b> (no token is set in Homey)',
+    authToken: 'The option with <b>OAuth 2.0 access token</b> (Bearer), with this token: ',
+    gCert: 'Certificate (only for TlsPinnedCertificate)',
+    certHelp: 'Copy this whole block, including the BEGIN and END lines, into the certificate field in the ekey app.',
+    certInfo: 'Fingerprint (SHA-256): {fp} · created for IP {ip} · valid until {to}',
+    caWarn: 'Do not choose <b>TlsWithCACheck</b> (the default in the ekey app). It requires a certificate from an official certificate authority, which a Homey on your local network cannot have. The ekey control unit then sends nothing.',
+    adv: 'Advanced', regen: 'Create new certificate',
+    regenHelp: 'Only needed if your Homey\'s IP address changed. Afterwards, paste the new certificate into the ekey app again (with TlsPinnedCertificate).',
+    regenConfirm: 'New certificate created. Paste it into the ekey app again if you use TlsPinnedCertificate.',
+    altHelp: 'Alternative for HTTP (if the ekey app accepts a path in the URL), via the Homey Web API:',
+    tokenHelp: 'With a token, Homey only accepts messages that carry it. In the ekey app, choose the OAuth 2.0 access token option under Verification and enter the same token.',
     saved: 'Saved', users: 'Users', name: 'Name', seen: 'Last seen',
     usersHelp: 'Users appear here automatically once their finger is recognised. Give them a name to use in your Flows.',
     noUsers: 'No users received yet.', del: 'Delete',
@@ -132,9 +205,15 @@ function api(method, path, body) {
 function msg(text, ok) { const el = $('msg'); el.textContent = text || ''; el.className = ok === false ? 'bad' : 'ok'; }
 
 function applyLabels() {
-  $('subtitle').textContent = L.subtitle; $('l-conn').textContent = L.conn;
-  $('l-port').textContent = L.port; $('l-token').textContent = L.token; $('save').textContent = L.save;
-  $('urlHelp').textContent = L.urlHelp; $('altHelp').textContent = L.altHelp; $('tokenHelp').textContent = L.tokenHelp;
+  $('subtitle').textContent = L.subtitle; $('community').textContent = L.community; $('l-conn').textContent = L.conn;
+  $('l-port').textContent = L.port; $('l-httpsPort').textContent = L.httpsPort; $('l-token').textContent = L.token; $('save').textContent = L.save;
+  $('guideIntro').textContent = L.guideIntro; $('altHelp').textContent = L.altHelp; $('tokenHelp').textContent = L.tokenHelp;
+  document.querySelector('[data-mode="https"]').textContent = L.modeHttps;
+  document.querySelector('[data-mode="http"]').textContent = L.modeHttp;
+  $('g-url').textContent = L.gUrl; $('g-timeout').textContent = L.gTimeout; $('g-sec').textContent = L.gSec; $('g-auth').textContent = L.gAuth;
+  $('v-timeout').textContent = L.timeout; $('g-cert').textContent = L.gCert; $('certHelp').textContent = L.certHelp;
+  $('caWarn').innerHTML = L.caWarn; $('l-adv').textContent = L.adv; $('regen').textContent = L.regen; $('regenHelp').textContent = L.regenHelp;
+  document.querySelectorAll('[data-copy]').forEach(b => { b.textContent = L.copy; });
   $('l-users').textContent = L.users; $('usersHelp').textContent = L.usersHelp;
   $('th-name').textContent = L.name; $('th-seen').textContent = L.seen;
   $('l-import').textContent = L.import; $('importHelp').textContent = L.importHelp; $('importBtn').textContent = L.importBtn;
@@ -146,12 +225,15 @@ function applyLabels() {
 
 function render(s) {
   state = s;
-  $('status').innerHTML = s.listening
-    ? `<span class="ok">● ${esc(L.listening)} ${esc(s.port)}</span>`
-    : `<span class="bad">● ${esc(L.notListening)}${s.lastError ? ` – ${esc(s.lastError)}` : ''}</span>`;
-  $('baseUrl').textContent = s.baseUrl || `http://<homey-ip>:${s.port}`;
+  const dot = (on, label, port) => (on
+    ? `<span class="ok">● ${label} ${esc(L.listening)} ${esc(port)}</span>`
+    : `<span class="bad">● ${label} ${esc(L.notListening)}</span>`);
+  $('status').innerHTML = `${dot(s.httpsListening, 'HTTPS', s.httpsPort)}<br>${dot(s.listening, 'HTTP', s.port)}`
+    + (s.lastError ? `<br><span class="bad">${esc(s.lastError)}</span>` : '');
+  renderGuide();
   $('altUrl').textContent = (s.homeyApiBaseUrl || 'http://<homey-ip>/api/app/nl.xenon62.ekey') + (s.tokenSet ? '  (+ ?token=…)' : '');
   if (document.activeElement !== $('port')) $('port').value = s.port;
+  if (document.activeElement !== $('httpsPort')) $('httpsPort').value = s.httpsPort;
   if (document.activeElement !== $('token')) $('token').value = s.token || '';
 
   const ids = Object.keys(s.users || {});
@@ -171,6 +253,37 @@ function render(s) {
   }).join('') : `<tr><td colspan="3" class="muted">${esc(L.empty)}</td></tr>`;
 }
 
+let mode = 'https';
+function renderGuide() {
+  const s = state; if (!s) return;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const https = mode === 'https';
+  $('v-url').textContent = https
+    ? (s.httpsBaseUrl || `https://<homey-ip>:${s.httpsPort}`)
+    : (s.baseUrl || `http://<homey-ip>:${s.port}`);
+  $('v-sec').innerHTML = https ? L.secHttps : L.secHttp;
+  $('v-auth').innerHTML = s.tokenSet
+    ? `${L.authToken}<span class="val" id="v-token">${esc(s.token)}</span><button class="homey-button-secondary-small copy" data-copy="v-token">${esc(L.copy)}</button>`
+    : L.authNone;
+  $('certBox').style.display = https ? '' : 'none';
+  if ($('cert').value !== (s.certificate || '')) $('cert').value = s.certificate || '';
+  $('certInfo').textContent = s.certificateFingerprint
+    ? L.certInfo.replace('{fp}', s.certificateFingerprint).replace('{ip}', s.certificateIp || '-').replace('{to}', fmt(s.certificateValidTo))
+    : '';
+}
+
+function copyFrom(id, btn) {
+  const el = $(id); if (!el) return;
+  const text = el.value !== undefined && el.tagName === 'TEXTAREA' ? el.value : el.textContent;
+  const done = () => { if (btn) { btn.textContent = L.copied; setTimeout(() => { btn.textContent = L.copy; }, 1500); } };
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ } ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
 async function refresh() { try { render(await api('GET', '/status')); } catch (e) { msg(e.message || String(e), false); } }
 
 function onHomeyReady(homey) {
@@ -181,9 +294,18 @@ function onHomeyReady(homey) {
 
   $('save').addEventListener('click', async () => {
     try {
-      render(await api('PUT', '/config', { port: Number($('port').value), token: $('token').value }));
+      render(await api('PUT', '/config', { port: Number($('port').value), httpsPort: Number($('httpsPort').value), token: $('token').value }));
       msg(L.saved, true);
     } catch (e) { msg(e.message || String(e), false); }
+  });
+
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; renderGuide(); }));
+  document.addEventListener('click', ev => {
+    const id = ev.target && ev.target.dataset && ev.target.dataset.copy;
+    if (id) copyFrom(id, ev.target);
+  });
+  $('regen').addEventListener('click', async () => {
+    try { render(await api('POST', '/certificate')); msg(L.regenConfirm, true); } catch (e) { msg(e.message || String(e), false); }
   });
 
   $('users').addEventListener('change', async ev => {

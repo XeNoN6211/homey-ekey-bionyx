@@ -1,6 +1,6 @@
 # ekey bionyx for Homey
 
-🇳🇱 [Nederlandse versie](README.nl.md)
+🇳🇱 [Nederlandse versie](README.nl.md) · 💬 [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191)
 
 A Homey app (SDK 3) that brings your **ekey bionyx fingerprint scanner** into Homey Flows through ekey's **local Notification API**. On every scan, the ekey control unit sends an HTTP message straight to Homey: no cloud and no OAuth, and each event includes the user and the finger that was scanned.
 
@@ -45,24 +45,36 @@ homey app install
 ## Setting up ekey
 
 1. Put the ekey system in **plus mode** on your network (LAN/WLAN).
-2. Open the **ekey bionyx app** → Settings (user icon) → **Smart home connections** → **Activate Notification API**.
-3. Enter the base URL shown on the settings page of the Homey app, by default `http://<homey-ip>:8765`.
-   The ekey control unit then posts to `/api/notification/finger` and `/api/notification/input`.
-4. Optional: set a token in the Homey app and configure the same authentication in the ekey app. Accepted forms are a Bearer token, a Basic password, an `X-Api-Key` header or `?token=` in the URL.
-5. Scan a finger. The user appears on the settings page; give them a name.
-6. Add the scanner or control unit via *Add device → ekey bionyx* (it appears after the first event).
+2. Open the **ekey bionyx app** → Settings (user icon) → **Smart home connections** → **Notification API** → **Configuration**.
+3. Fill in the fields as the settings page of the Homey app shows them. It has a step-by-step guide with copy buttons:
+
+| ekey field | Secure (HTTPS) – recommended | Simple (HTTP) |
+|---|---|---|
+| **URL** | `https://<homey-ip>:8766` | `http://<homey-ip>:8765` |
+| **Timeout** | keep the default (e.g. 6.0 s) | keep the default |
+| **Security level** | **TlsPinnedCertificate** + paste the certificate from the settings page, or **TlsAllowSelfSigned** | **AllowHttp** |
+| **Verification** | **No verification**, or the **OAuth 2.0 access token** option with the token from the settings page | same |
+
+4. Scan a finger. The user appears on the settings page; give them a name.
+5. Add the scanner or control unit via *Add device → ekey bionyx* (it appears after the first event).
+
+> ⚠️ **Do not use TlsWithCACheck** (the default in the ekey app). It requires a certificate signed by an official certificate authority, which a Homey on your local network cannot have, so the ekey control unit will not send anything.
+
+The ekey control unit posts to `/api/notification/finger` and `/api/notification/input` under the URL you enter.
+
+### Certificate
+The app creates its own certificate (RSA 2048, valid for 20 years) the first time it starts and keeps it, so a pinned certificate in the ekey app stays valid after updates and restarts. If the IP address of your Homey changes, use *Advanced → Create new certificate* and paste the new certificate into the ekey app again.
 
 ### Alternative URL through the Homey Web API
-If the ekey app accepts a base URL that includes a path, you can also use Homey's built-in Web API (port 80, no extra port needed):
+If the ekey app accepts a base URL that includes a path, you can also use Homey's built-in Web API over HTTP (port 80, no extra port needed):
 `http://<homey-ip>/api/app/nl.xenon62.ekey` (plus `?token=…` if you use a token).
 
 ## Good to know
 
-- **Homey SHS in Docker:** the app listens on port 8765. Run the container with `--network host` or publish the port (`-p 8765:8765`), otherwise the ekey control unit cannot reach Homey.
-- **HTTP vs HTTPS:** the app receives plain HTTP on the local network. If your ekey firmware only allows HTTPS, put a reverse proxy in front (for example Caddy or nginx on a NAS) that forwards to Homey.
+- **Homey SHS in Docker:** the app listens on ports 8765 (HTTP) and 8766 (HTTPS). Run the container with `--network host` or publish the ports (`-p 8765:8765 -p 8766:8766`), otherwise the ekey control unit cannot reach Homey.
 - The ekey Notification API is **read-only**: Homey cannot open the door or control the ekey device (an ekey limitation).
 - User IDs and device IDs come from ekey; you link names to them yourself (or import them from the system export).
-- ekey does not fully document its authentication settings publicly. If the token doesn't work, leave it empty for a moment and check the log to see which requests come in.
+- If nothing arrives, check the event log on the settings page and the app log (`homey app run`). A failed TLS handshake is logged there, which usually means the security level in the ekey app doesn't match.
 
 ## Testing without hardware
 
@@ -82,6 +94,10 @@ Unit tests (no Homey needed): `npm test`.
 
 - ekey developer forum: Notification API documentation (developer.ekey.net)
 - Payload fields: `type` (10 finger / 20 input), `result` (10 match, 20 filtered, 30 no match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
+
+## Support & feedback
+
+Questions, bug reports and test results are welcome in the [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191) or as a [GitHub issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
 
 ## License
 

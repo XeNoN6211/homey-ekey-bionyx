@@ -56,4 +56,8 @@ module.exports = {
   async clearLog({ homey }) {
     return homey.app.clearLog();
   },
+
+  async regenerateCertificate({ homey }) {
+    return homey.app.regenerateCertificate();
+  },
 };

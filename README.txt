@@ -11,11 +11,13 @@ FEATURES
 HOW TO SET UP
 1. Put your ekey system in plus mode on your network.
 2. In the ekey bionyx app, go to Settings, then Smart home connections, and activate the Notification API.
-3. Enter the base URL shown on this app's settings page, by default http://<homey-ip>:8765.
+3. Fill in the fields exactly as this app's settings page shows them (URL, security level and verification). Recommended: https://<homey-ip>:8766 with security level TlsPinnedCertificate. Do not choose TlsWithCACheck.
 4. Scan a finger, give the user a name on the settings page, and add the scanner via Add device.
 
 GOOD TO KNOW
 - The ekey Notification API is read-only: Homey cannot open the door.
-- On Homey Self-Hosted Server in Docker, port 8765 must be reachable from your network.
+- On Homey Self-Hosted Server in Docker, ports 8765 and 8766 must be reachable from your network.
 
 This app is an independent project and is not affiliated with ekey biometric systems GmbH.
+
+Questions or feedback? Join the Homey Community topic: https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191
