@@ -48,6 +48,7 @@
   "bugs": {
     "url": "https://github.com/XeNoN6211/homey-ekey-bionyx/issues"
   },
+  "homeyCommunityTopicId": 163191,
   "api": {
     "notificationFinger": {
       "method": "POST",

@@ -1,6 +1,6 @@
 # ekey bionyx voor Homey
 
-🇬🇧 [English version](README.md)
+🇬🇧 [English version](README.md) · 💬 [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191)
 
 Homey-app (SDK 3) die je **ekey bionyx vingerscanner** in Homey Flows brengt via de **lokale Notification API** van ekey. De ekey-bedieningseenheid stuurt bij elke scan een HTTP-bericht rechtstreeks naar Homey: geen cloud, geen OAuth, met gebruiker en vinger erbij.
 
@@ -96,6 +96,10 @@ Unit-tests (zonder Homey): `npm test`.
 - Payloadvelden: `type` (10 vinger / 20 ingang), `result` (10 match, 20 gefilterd, 30 geen match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
 
 Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
+
+## Hulp & feedback
+
+Vragen, foutmeldingen en testresultaten zijn welkom in het [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191) of als [GitHub-issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
 
 ## Releases
 

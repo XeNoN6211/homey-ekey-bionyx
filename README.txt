@@ -19,3 +19,5 @@ GOOD TO KNOW
 - On Homey Self-Hosted Server in Docker, ports 8765 and 8766 must be reachable from your network.
 
 This app is an independent project and is not affiliated with ekey biometric systems GmbH.
+
+Questions or feedback? Join the Homey Community topic: https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191

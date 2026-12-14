@@ -33,6 +33,7 @@
   <header class="homey-header">
     <h1 class="homey-title" data-i18n="title">ekey bionyx</h1>
     <p class="homey-subtitle" id="subtitle"></p>
+    <p class="muted"><a id="community" href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191" target="_blank" rel="noopener"></a></p>
   </header>
 
   <fieldset class="homey-form-fieldset">
@@ -125,6 +126,7 @@
 const I18N = {
   nl: {
     subtitle: 'Ontvang vingerevents van je ekey-systeem via de lokale Notification API.',
+    community: 'Vragen of feedback? Homey Community-topic →',
     conn: 'Instellen in de ekey-app', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token (optioneel)', save: 'Opslaan',
     listening: 'actief op poort', notListening: 'draait niet',
     guideIntro: 'Open de ekey bionyx-app → Instellingen → Smart Home-verbindingen → Notification API → Configuratie, en vul de velden zo in:',
@@ -157,6 +159,7 @@ const I18N = {
   },
   en: {
     subtitle: 'Receive finger events from your ekey system through the local Notification API.',
+    community: 'Questions or feedback? Homey Community topic →',
     conn: 'Set up in the ekey app', port: 'HTTP port', httpsPort: 'HTTPS port', token: 'Token (optional)', save: 'Save',
     listening: 'listening on port', notListening: 'not running',
     guideIntro: 'Open the ekey bionyx app → Settings → Smart home connections → Notification API → Configuration, and fill in the fields like this:',
@@ -202,7 +205,7 @@ function api(method, path, body) {
 function msg(text, ok) { const el = $('msg'); el.textContent = text || ''; el.className = ok === false ? 'bad' : 'ok'; }
 
 function applyLabels() {
-  $('subtitle').textContent = L.subtitle; $('l-conn').textContent = L.conn;
+  $('subtitle').textContent = L.subtitle; $('community').textContent = L.community; $('l-conn').textContent = L.conn;
   $('l-port').textContent = L.port; $('l-httpsPort').textContent = L.httpsPort; $('l-token').textContent = L.token; $('save').textContent = L.save;
   $('guideIntro').textContent = L.guideIntro; $('altHelp').textContent = L.altHelp; $('tokenHelp').textContent = L.tokenHelp;
   document.querySelector('[data-mode="https"]').textContent = L.modeHttps;
