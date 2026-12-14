@@ -2,11 +2,13 @@
 
 const Homey = require('homey');
 const NotificationServer = require('./lib/NotificationServer');
+const { generateSelfSignedCert } = require('./lib/selfSignedCert');
 const {
   parseNotification, fingerName, resultText, detailText, extractUsersFromExport,
 } = require('./lib/ekey');
 
 const DEFAULT_PORT = 8765;
+const DEFAULT_HTTPS_PORT = 8766;
 const MAX_LOG = 25;
 const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -18,12 +20,14 @@ class EkeyBionyxApp extends Homey.App {
 
     this._registerFlowCards();
 
-    this.server = new NotificationServer({
+    const serverOpts = {
       onNotification: (kind, body) => this.handleNotification(kind, body),
       isAuthorized: req => this.isAuthorized(req),
       log: (...args) => this.log(...args),
       error: (...args) => this.error(...args),
-    });
+    };
+    this.server = new NotificationServer(serverOpts); // HTTP
+    this.tlsServer = new NotificationServer(serverOpts); // HTTPS
     await this._startServer();
 
     this.log('ekey bionyx app started');
@@ -31,6 +35,7 @@ class EkeyBionyxApp extends Homey.App {
 
   async onUninit() {
     if (this.server) await this.server.stop();
+    if (this.tlsServer) await this.tlsServer.stop();
   }
 
   /* ------------------------------------------------------------------ */
@@ -40,6 +45,11 @@ class EkeyBionyxApp extends Homey.App {
   getPort() {
     const port = Number(this.homey.settings.get('port'));
     return Number.isInteger(port) && port > 0 && port < 65536 ? port : DEFAULT_PORT;
+  }
+
+  getHttpsPort() {
+    const port = Number(this.homey.settings.get('httpsPort'));
+    return Number.isInteger(port) && port > 0 && port < 65536 ? port : DEFAULT_HTTPS_PORT;
   }
 
   getToken() {
@@ -65,25 +75,73 @@ class EkeyBionyxApp extends Homey.App {
     return (user && user.name) || userId;
   }
 
-  async _startServer() {
-    const port = this.getPort();
+  async _localIp() {
     try {
-      await this.server.start(port);
-      this.lastError = null;
+      const address = await this.homey.cloud.getLocalAddress();
+      return address ? String(address).split(':')[0] : null;
     } catch (err) {
-      this.lastError = `Port ${port}: ${err.message}`;
-      this.error('Could not start notification server:', err.message);
+      return null;
     }
   }
 
-  async setConfig({ port, token }) {
-    if (port !== undefined) {
-      const p = Number(port);
+  /**
+   * Self-signed certificate for the HTTPS receiver. Created once and kept in
+   * the app settings, so a pinned certificate in the ekey app stays valid.
+   */
+  async getTls({ regenerate = false } = {}) {
+    let tls = this.homey.settings.get('tls');
+    if (!regenerate && tls && tls.key && tls.cert) return tls;
+    const ip = await this._localIp();
+    const generated = generateSelfSignedCert({
+      commonName: ip ? `Homey ${ip}` : 'Homey ekey bionyx',
+      ips: ip ? [ip] : [],
+      dnsNames: ['homey.local'],
+    });
+    tls = { ...generated, ip: ip || null, createdAt: new Date().toISOString() };
+    this.homey.settings.set('tls', tls);
+    this.log(`New self-signed certificate created (${generated.fingerprint256})`);
+    return tls;
+  }
+
+  async _startServer() {
+    const errors = [];
+    const port = this.getPort();
+    try {
+      await this.server.start(port);
+    } catch (err) {
+      errors.push(`HTTP port ${port}: ${err.message}`);
+      this.error('Could not start HTTP receiver:', err.message);
+    }
+    const httpsPort = this.getHttpsPort();
+    try {
+      const tls = await this.getTls();
+      await this.tlsServer.start(httpsPort, tls);
+    } catch (err) {
+      errors.push(`HTTPS port ${httpsPort}: ${err.message}`);
+      this.error('Could not start HTTPS receiver:', err.message);
+    }
+    this.lastError = errors.length ? errors.join(' / ') : null;
+  }
+
+  async regenerateCertificate() {
+    await this.getTls({ regenerate: true });
+    await this._startServer();
+    return this.getStatus();
+  }
+
+  async setConfig({ port, httpsPort, token }) {
+    const checkPort = value => {
+      const p = Number(value);
       if (!Number.isInteger(p) || p < 1024 || p > 65535) {
         throw new Error('Port must be a number between 1024 and 65535');
       }
-      this.homey.settings.set('port', p);
-    }
+      return p;
+    };
+    const newPort = port !== undefined ? checkPort(port) : this.getPort();
+    const newHttpsPort = httpsPort !== undefined ? checkPort(httpsPort) : this.getHttpsPort();
+    if (newPort === newHttpsPort) throw new Error('HTTP and HTTPS port must be different');
+    this.homey.settings.set('port', newPort);
+    this.homey.settings.set('httpsPort', newHttpsPort);
     if (token !== undefined) {
       this.homey.settings.set('token', String(token || '').trim());
     }
@@ -94,7 +152,8 @@ class EkeyBionyxApp extends Homey.App {
   /**
    * Optional shared secret. When a token is configured the request must
    * carry it as one of:
-   *   - Authorization: Bearer <token>
+   *   - Authorization: Bearer <token>  (ekey app: Verification = OAuth 2.0
+   *     access token, with the token as access token)
    *   - Authorization: Basic base64(<anything>:<token>) or base64(<token>)
    *   - X-Api-Key: <token>
    *   - ?token=<token> in the URL
@@ -315,13 +374,23 @@ class EkeyBionyxApp extends Homey.App {
     }
     const ip = localAddress ? String(localAddress).split(':')[0] : null;
     const port = this.getPort();
+    const httpsPort = this.getHttpsPort();
+    const tls = this.homey.settings.get('tls') || {};
     return {
       listening: this.server ? this.server.listening : false,
+      httpsListening: this.tlsServer ? this.tlsServer.listening : false,
       port,
+      httpsPort,
       tokenSet: !!this.getToken(),
       token: this.getToken(),
       ip,
       baseUrl: ip ? `http://${ip}:${port}` : null,
+      httpsBaseUrl: ip ? `https://${ip}:${httpsPort}` : null,
+      // Public certificate only; the private key never leaves the app.
+      certificate: tls.cert || null,
+      certificateFingerprint: tls.fingerprint256 || null,
+      certificateIp: tls.ip || null,
+      certificateValidTo: tls.validTo || null,
       homeyApiBaseUrl: localAddress ? `http://${localAddress}/api/app/${this.homey.manifest.id}` : null,
       lastError: this.lastError,
       devices: this.getSeenDevices(),

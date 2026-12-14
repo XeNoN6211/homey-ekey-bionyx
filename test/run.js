@@ -4,6 +4,8 @@
 
 const assert = require('assert');
 const http = require('http');
+const https = require('https');
+const crypto = require('crypto');
 const Module = require('module');
 const path = require('path');
 
@@ -56,7 +58,8 @@ const ekey = require(path.join(root, 'lib/ekey.js'));
 const manifest = require(path.join(root, 'app.json'));
 
 const PORT = 18765;
-const store = { port: PORT };
+const HTTPS_PORT = 18766;
+const store = { port: PORT, httpsPort: HTTPS_PORT };
 const homey = {
   settings: { get: k => (store[k] === undefined ? null : JSON.parse(JSON.stringify(store[k]))), set: (k, v) => { store[k] = v; } },
   i18n: { getLanguage: () => 'nl' },
@@ -212,10 +215,70 @@ async function test(name, fn) {
   });
 
   await test('port change restarts server', async () => {
-    await app.setConfig({ port: PORT + 1 });
+    await app.setConfig({ port: PORT + 2 });
     assert(app.server.listening);
     await assert.rejects(app.setConfig({ port: 80 }));
+    await assert.rejects(app.setConfig({ port: HTTPS_PORT }), /different/);
     await app.setConfig({ port: PORT });
+  });
+
+  // --- HTTPS (v1.1.0) ---
+  const postTls = (body, tlsOpts) => new Promise((resolve, reject) => {
+    const data = JSON.stringify(body);
+    const req = https.request({
+      host: '127.0.0.1', port: HTTPS_PORT, path: '/api/notification/finger', method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, ...tlsOpts,
+    }, res => {
+      let out = ''; res.on('data', c => { out += c; }); res.on('end', () => resolve({ status: res.statusCode, body: out }));
+    });
+    req.on('error', reject); req.end(data);
+  });
+
+  await test('HTTPS: receiver runs with a valid self-signed certificate', async () => {
+    assert(app.tlsServer.listening, 'HTTPS server not listening');
+    const s = await api.getStatus({ homey });
+    assert.strictEqual(s.httpsBaseUrl, `https://192.168.1.50:${HTTPS_PORT}`);
+    assert(s.certificate.startsWith('-----BEGIN CERTIFICATE-----'));
+    const x = new crypto.X509Certificate(s.certificate);
+    assert(x.verify(x.publicKey), 'certificate not self-signed correctly');
+    assert(/IP Address:192\.168\.1\.50/.test(x.subjectAltName));
+    assert.strictEqual(s.certificateFingerprint, x.fingerprint256);
+    assert(!JSON.stringify(s).includes('PRIVATE KEY'), 'private key must not be exposed');
+  });
+
+  await test('HTTPS: TlsPinnedCertificate (pinned cert) delivers events', async () => {
+    const { certificate } = await api.getStatus({ homey });
+    const res = await postTls(MATCH, { ca: certificate, checkServerIdentity: () => undefined });
+    assert.strictEqual(res.status, 200);
+    assert(fired.some(f => f.id === 'finger_recognized'));
+  });
+
+  await test('HTTPS: TlsAllowSelfSigned delivers events', async () => {
+    const res = await postTls(MATCH, { rejectUnauthorized: false });
+    assert.strictEqual(res.status, 200);
+  });
+
+  await test('HTTPS: CA check (TlsWithCACheck) is rejected, as expected locally', async () => {
+    await assert.rejects(postTls(MATCH, {}), /self.signed|certificate/i);
+  });
+
+  await test('HTTPS: Bearer token (ekey OAuth access token option) over TLS', async () => {
+    await app.setConfig({ token: 'tok123' });
+    assert.strictEqual((await postTls(MATCH, { rejectUnauthorized: false })).status, 401);
+    const ok = await postTls(MATCH, { rejectUnauthorized: false, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok123' } });
+    assert.strictEqual(ok.status, 200);
+    await app.setConfig({ token: '' });
+  });
+
+  await test('certificate is kept across restarts and can be regenerated', async () => {
+    const before = (await api.getStatus({ homey })).certificateFingerprint;
+    await app.onUninit(); await app._startServer();
+    assert.strictEqual((await api.getStatus({ homey })).certificateFingerprint, before, 'cert must persist');
+    const after = await api.regenerateCertificate({ homey });
+    assert.notStrictEqual(after.certificateFingerprint, before);
+    assert(after.httpsListening);
+    const res = await postTls(MATCH, { ca: after.certificate, checkServerIdentity: () => undefined });
+    assert.strictEqual(res.status, 200);
   });
 
   await app.onUninit();

@@ -1,4 +1,8 @@
 {
+  "1.1.0": {
+    "en": "HTTPS support: the app now also receives ekey notifications securely on port 8766 with its own certificate (security level TlsAllowSelfSigned or TlsPinnedCertificate). New step-by-step guide on the settings page that matches the ekey app screen.",
+    "nl": "HTTPS-ondersteuning: de app ontvangt ekey-meldingen nu ook versleuteld op poort 8766 met een eigen certificaat (beveiligingsniveau TlsAllowSelfSigned of TlsPinnedCertificate). Nieuw stappenplan op de instellingenpagina dat het scherm van de ekey-app volgt."
+  },
   "1.0.3": {
     "en": "Fix: new device images in the sizes Homey requires, so the app passes publish validation.",
     "nl": "Fix: nieuwe apparaatafbeeldingen in de formaten die Homey vereist, zodat de app slaagt voor de publish-validatie."
