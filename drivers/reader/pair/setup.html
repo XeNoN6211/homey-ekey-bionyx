@@ -1,0 +1,88 @@
+<style>
+  .ek { font-size: 14px; line-height: 1.4; }
+  .ek table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0; }
+  .ek td { padding: 6px 4px; border-bottom: 1px solid rgba(0,0,0,.08); vertical-align: top; word-break: break-word; }
+  .ek td:first-child { font-weight: 600; width: 40%; word-break: normal; hyphens: auto; }
+  .ek .val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .ek .modes { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  .ek .modes button.active { outline: 2px solid currentColor; }
+  .ek textarea { width: 100%; box-sizing: border-box; min-height: 110px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
+  .ek .warn { background: rgba(255,170,0,.12); border-left: 3px solid #f0a000; padding: 6px 8px; font-size: 13px; margin: 8px 0; }
+  .ek .muted { opacity: .7; font-size: 13px; }
+  .ek .ok { color: #2e7d32; }
+</style>
+
+<div class="ek">
+  <p data-t="intro"></p>
+  <div class="modes">
+    <button class="homey-button-secondary-small" data-mode="https" data-t="https"></button>
+    <button class="homey-button-secondary-small" data-mode="http" data-t="http"></button>
+  </div>
+  <table>
+    <tr><td data-t="url"></td><td><span class="val" id="url"></span><br><button class="homey-button-secondary-small" data-copy="url" data-t="copy"></button></td></tr>
+    <tr><td data-t="timeout"></td><td data-t="timeoutValue"></td></tr>
+    <tr><td data-t="security"></td><td id="sec"></td></tr>
+    <tr><td data-t="verification"></td><td><span data-t="verificationValue"></span><br><span class="val" id="token"></span><br><button class="homey-button-secondary-small" data-copy="token" data-t="copy"></button></td></tr>
+  </table>
+  <div id="certBox">
+    <p><strong data-t="certificate"></strong></p>
+    <textarea id="cert" readonly></textarea>
+    <button class="homey-button-secondary-small" data-copy="cert" data-t="copy"></button>
+  </div>
+  <div class="warn" data-t="warning"></div>
+  <p class="muted" id="state"></p>
+</div>
+
+<script type="text/javascript">
+(function () {
+  const t = key => Homey.__(`pair.setup.${key}`);
+  const $ = id => document.getElementById(id);
+  let data = null;
+  let mode = 'https';
+
+  Homey.setTitle(t('title'));
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+
+  function render() {
+    if (!data) return;
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    const https = mode === 'https';
+    $('url').textContent = https
+      ? (data.httpsBaseUrl || `https://<homey-ip>:${data.httpsPort}`)
+      : (data.baseUrl || `http://<homey-ip>:${data.port}`);
+    $('sec').textContent = https ? t('securityHttps') : t('securityHttp');
+    $('token').textContent = data.token || '';
+    $('certBox').style.display = https ? '' : 'none';
+    $('cert').value = data.certificate || '';
+    $('state').innerHTML = data.seenDevices
+      ? `<span class="ok">${t('received').replace('{n}', data.seenDevices)}</span>`
+      : t('waiting');
+  }
+
+  function copy(id, btn) {
+    const el = $(id);
+    const text = el.tagName === 'TEXTAREA' ? el.value : el.textContent;
+    const done = () => { btn.textContent = t('copied'); setTimeout(() => { btn.textContent = t('copy'); }, 1500); };
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ } ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; render(); }));
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy, b)));
+
+  async function load() {
+    try {
+      data = await Homey.emit('getSetup');
+      render();
+    } catch (err) {
+      Homey.alert(err.message || String(err));
+    }
+  }
+  load();
+  setInterval(load, 4000);
+}());
+</script>

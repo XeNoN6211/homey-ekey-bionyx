@@ -1,1 +1,24 @@
-{}
+{
+  "pair": {
+    "setup": {
+      "title": "Set up the ekey app",
+      "intro": "Open the ekey bionyx app → Settings → Smart home connections → Notification API → Configuration, and fill in the fields like this:",
+      "https": "Secure (HTTPS)",
+      "http": "Simple (HTTP, less secure)",
+      "url": "URL",
+      "timeout": "Timeout",
+      "timeoutValue": "Keep the default (e.g. 6.0 s).",
+      "security": "Security level",
+      "securityHttps": "TlsPinnedCertificate (paste the certificate below), or TlsAllowSelfSigned",
+      "securityHttp": "AllowHttp",
+      "verification": "Verification",
+      "verificationValue": "OAuth 2.0 access token, with this token:",
+      "certificate": "Certificate (only for TlsPinnedCertificate)",
+      "warning": "Do not choose TlsWithCACheck. A Homey on your local network cannot have a certificate from an official authority, so nothing would arrive.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "waiting": "Save the settings in the ekey app and scan a finger. The scanner appears in the next step after the first message.",
+      "received": "Messages from {n} ekey device(s) received. Press Next to add them."
+    }
+  }
+}

@@ -1,4 +1,8 @@
 {
+  "1.2.0": {
+    "en": "Better security: every message must carry a secret token and come from your ekey control unit, and repeated failed attempts are blocked. The setup steps are now shown when you add the scanner. New photos, a scanner icon and a clearer settings page.",
+    "nl": "Betere beveiliging: elk bericht moet een geheim token meesturen en van je ekey-bedieningseenheid komen, en herhaalde mislukte pogingen worden geblokkeerd. De installatiestappen staan nu in het koppelscherm. Nieuwe foto's, een scannericoon en een overzichtelijkere instellingenpagina."
+  },
   "1.1.0": {
     "en": "HTTPS support: the app now also receives ekey notifications securely on port 8766 with its own certificate (security level TlsAllowSelfSigned or TlsPinnedCertificate). New step-by-step guide on the settings page that matches the ekey app screen.",
     "nl": "HTTPS-ondersteuning: de app ontvangt ekey-meldingen nu ook versleuteld op poort 8766 met een eigen certificaat (beveiligingsniveau TlsAllowSelfSigned of TlsPinnedCertificate). Nieuw stappenplan op de instellingenpagina dat het scherm van de ekey-app volgt."

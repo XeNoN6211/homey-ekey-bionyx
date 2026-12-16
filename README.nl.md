@@ -26,7 +26,7 @@ App-ID: `nl.xenon62.ekey` · Werkt op Homey Pro en Homey Self-Hosted Server (pla
 
 **Instellingenpagina**
 - Toont de URL die je in de ekey-app invult en of de ontvanger draait
-- Poort en optioneel token
+- Beveiliging: geheim token, toegestane ekey-bedieningseenheden en een log van geweigerde verzoeken
 - Gebruikerslijst: ID's verschijnen automatisch, jij geeft ze een naam
 - Namen importeren uit de JSON-systeemexport van de ekey-app (best effort)
 - **Testknoppen** die een ekey-event simuleren, zodat je Flows kunt bouwen zonder hardware
@@ -46,14 +46,14 @@ homey app install
 
 1. Zet het ekey-systeem in **plus-modus** op je netwerk (LAN/WLAN).
 2. Open de **ekey bionyx-app** → Instellingen (gebruikersicoon) → **Smart Home-verbindingen** → **Notification API** → **Configuratie**.
-3. Vul de velden in zoals de instellingenpagina van de Homey-app ze toont. Daar staat een stappenplan met kopieerknoppen:
+3. Vul de velden in zoals de Homey-app ze toont bij het toevoegen van de scanner (*Apparaat toevoegen → ekey bionyx*), of op de instellingenpagina. Beide hebben kopieerknoppen:
 
 | Veld in de ekey-app | Veilig (HTTPS) – aanbevolen | Eenvoudig (HTTP) |
 |---|---|---|
 | **URL** | `https://<homey-ip>:8766` | `http://<homey-ip>:8765` |
 | **Time-out** | standaard laten staan (bijv. 6,0 s) | standaard laten staan |
 | **Beveiligingsniveau** | **TlsPinnedCertificate** + het certificaat van de instellingenpagina plakken, of **TlsAllowSelfSigned** | **AllowHttp** |
-| **Verificatie** | **Geen verificatie**, of de optie **OAuth 2.0-toegangstoken** met het token van de instellingenpagina | hetzelfde |
+| **Verificatie** | **OAuth 2.0-toegangstoken**, met het token dat de app toont (verplicht) | hetzelfde |
 
 4. Scan een vinger. De gebruiker verschijnt op de instellingenpagina; geef hem een naam.
 5. Voeg via *Apparaat toevoegen → ekey bionyx* de scanner/bedieningseenheid toe (verschijnt na het eerste event).
@@ -65,9 +65,16 @@ De ekey-controller post naar `/api/notification/finger` en `/api/notification/in
 ### Certificaat
 De app maakt bij de eerste start zelf een certificaat aan (RSA 2048, 20 jaar geldig) en bewaart het. Een vastgepind certificaat in de ekey-app blijft dus geldig na updates en herstarts. Verandert het IP-adres van je Homey, gebruik dan *Geavanceerd → Nieuw certificaat maken* en plak het nieuwe certificaat opnieuw in de ekey-app.
 
-### Alternatieve URL via de Homey Web API
-Als de ekey-app een basis-URL mét pad accepteert, kun je over HTTP ook de ingebouwde Homey Web API gebruiken (poort 80, geen extra poort nodig):
-`http://<homey-ip>/api/app/nl.xenon62.ekey` (plus `?token=…` als je een token gebruikt).
+## Beveiliging
+
+Een scan kan Flows starten die een deur openen of een alarm uitschakelen. De ontvanger is daarom op meerdere manieren beveiligd:
+
+- **Geheim token, altijd verplicht.** De app maakt bij de eerste start een willekeurig token aan. De ekey-bedieningseenheid stuurt het bij elk bericht mee (*Verificatie → OAuth 2.0-toegangstoken*, als `Authorization: Bearer`). Berichten zonder het juiste token worden geweigerd; de vergelijking gebeurt in constante tijd.
+- **Alleen jouw ekey-bedieningseenheid.** Het eerste adres dat een geldig bericht stuurt, wordt onthouden; berichten van andere adressen worden geweigerd. Een nieuwe bedieningseenheid kun je 10 minuten toestaan via de instellingenpagina.
+- **Bescherming tegen raden.** Maximaal 20 verzoeken per 10 seconden per adres, en na 10 foute pogingen wordt een adres 10 minuten geblokkeerd.
+- **Versleuteling.** Met de aanbevolen HTTPS-instelling en *TlsPinnedCertificate* zijn berichten en token versleuteld en praat de bedieningseenheid alleen met jouw Homey. Bij gewoon HTTP (*AllowHttp*) gaat het token onversleuteld over je lokale netwerk; gebruik dat alleen op een vertrouwd netwerk.
+- **Geen andere ingangen.** De app heeft geen openbare Homey Web API-endpoints voor meldingen; de instellingenpagina en het koppelscherm vereisen een Homey-login.
+- Geweigerde verzoeken zie je op de instellingenpagina en in de app-log.
 
 ## Let op
 
@@ -84,6 +91,7 @@ Of met curl vanaf je netwerk:
 
 ```bash
 curl -X POST http://<homey-ip>:8765/api/notification/finger \
+  -H "Authorization: Bearer <token-van-instellingenpagina>" \
   -H 'Content-Type: application/json' \
   -d '{"type":10,"result":10,"detail":null,"time":"2026-12-07T10:22:58Z","ctlDevId":"4500080101000035","acqDevId":"4500070101000025","params":{"userId":"tKlLpvUa","fingerIndex":2}}'
 ```
