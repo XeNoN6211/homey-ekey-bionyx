@@ -26,7 +26,7 @@ App ID: `nl.xenon62.ekey` · Runs on Homey Pro and Homey Self-Hosted Server (pla
 
 **Settings page**
 - Shows the URL to enter in the ekey app, and whether the receiver is running
-- Port and optional token
+- Security: secret token, allowed ekey control units and a log of rejected requests
 - User list: IDs appear automatically, you give them a name
 - Import names from the ekey app's JSON system export (best effort)
 - **Test buttons** that simulate an ekey event, so you can build Flows without hardware
@@ -46,14 +46,14 @@ homey app install
 
 1. Put the ekey system in **plus mode** on your network (LAN/WLAN).
 2. Open the **ekey bionyx app** → Settings (user icon) → **Smart home connections** → **Notification API** → **Configuration**.
-3. Fill in the fields as the settings page of the Homey app shows them. It has a step-by-step guide with copy buttons:
+3. Fill in the fields as the Homey app shows them when you add the scanner (*Add device → ekey bionyx*), or on the settings page. Both have copy buttons:
 
 | ekey field | Secure (HTTPS) – recommended | Simple (HTTP) |
 |---|---|---|
 | **URL** | `https://<homey-ip>:8766` | `http://<homey-ip>:8765` |
 | **Timeout** | keep the default (e.g. 6.0 s) | keep the default |
 | **Security level** | **TlsPinnedCertificate** + paste the certificate from the settings page, or **TlsAllowSelfSigned** | **AllowHttp** |
-| **Verification** | **No verification**, or the **OAuth 2.0 access token** option with the token from the settings page | same |
+| **Verification** | **OAuth 2.0 access token**, with the token shown by the app (required) | same |
 
 4. Scan a finger. The user appears on the settings page; give them a name.
 5. Add the scanner or control unit via *Add device → ekey bionyx* (it appears after the first event).
@@ -65,9 +65,16 @@ The ekey control unit posts to `/api/notification/finger` and `/api/notification
 ### Certificate
 The app creates its own certificate (RSA 2048, valid for 20 years) the first time it starts and keeps it, so a pinned certificate in the ekey app stays valid after updates and restarts. If the IP address of your Homey changes, use *Advanced → Create new certificate* and paste the new certificate into the ekey app again.
 
-### Alternative URL through the Homey Web API
-If the ekey app accepts a base URL that includes a path, you can also use Homey's built-in Web API over HTTP (port 80, no extra port needed):
-`http://<homey-ip>/api/app/nl.xenon62.ekey` (plus `?token=…` if you use a token).
+## Security
+
+The scans can start Flows that open a door or disarm an alarm, so the receiver is protected in several layers:
+
+- **Secret token, always required.** The app creates a random token on first start. The ekey control unit sends it with every message (*Verification → OAuth 2.0 access token*, sent as `Authorization: Bearer`). Messages without the right token are rejected; the comparison is done in constant time.
+- **Only your ekey control unit.** The first address that sends a valid message is remembered; messages from any other address are rejected. A new control unit can be allowed for 10 minutes from the settings page.
+- **Brute-force protection.** At most 20 requests per 10 seconds per address, and an address is blocked for 10 minutes after 10 wrong attempts.
+- **Encryption.** With the recommended HTTPS setting and *TlsPinnedCertificate*, messages and token are encrypted and the control unit only talks to your own Homey. With plain HTTP (*AllowHttp*) the token travels unencrypted on your local network, so use that only on a trusted network.
+- **No other entry points.** The app has no public Homey Web API endpoints for notifications; the settings page and pairing screen require a Homey login.
+- Rejected requests are shown on the settings page and in the app log.
 
 ## Good to know
 
@@ -84,6 +91,7 @@ Or with curl from your network:
 
 ```bash
 curl -X POST http://<homey-ip>:8765/api/notification/finger \
+  -H "Authorization: Bearer <token-from-settings-page>" \
   -H 'Content-Type: application/json' \
   -d '{"type":10,"result":10,"detail":null,"time":"2026-12-07T10:22:58Z","ctlDevId":"4500080101000035","acqDevId":"4500070101000025","params":{"userId":"tKlLpvUa","fingerIndex":2}}'
 ```

@@ -16,7 +16,7 @@
     .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     textarea { width: 100%; min-height: 80px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
     #msg { min-height: 1.2em; }
-    .guide td:first-child { font-weight: 600; width: 34%; }
+    .guide td:first-child { font-weight: 600; width: 40%; word-break: normal; hyphens: auto; }
     .val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
     .copy { margin-left: 6px; }
     .modes { display: flex; gap: 6px; margin: 8px 0; }
@@ -82,9 +82,21 @@
         <button class="homey-button-secondary-small" id="regen"></button>
       </div>
       <p class="muted" id="regenHelp"></p>
-      <p class="muted" id="altHelp"></p>
-      <p><code id="altUrl">-</code></p>
     </details>
+  </fieldset>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" id="l-sec"></legend>
+    <p class="muted" id="secHelp"></p>
+    <p><strong id="l-ips"></strong></p>
+    <table><tbody id="ips"></tbody></table>
+    <p id="learnState" class="muted"></p>
+    <div class="btns">
+      <button class="homey-button-secondary-small" id="learn"></button>
+      <button class="homey-button-secondary-small" id="newToken"></button>
+    </div>
+    <p style="margin-top:10px"><strong id="l-rej"></strong></p>
+    <table><tbody id="rej"></tbody></table>
   </fieldset>
 
   <fieldset class="homey-form-fieldset">
@@ -127,6 +139,12 @@ const I18N = {
   nl: {
     subtitle: 'Ontvang vingerevents van je ekey-systeem via de lokale Notification API.',
     community: 'Vragen of feedback? Homey Community-topic →',
+    sec: 'Beveiliging',
+    secHelp: 'Homey accepteert alleen meldingen met het geheime token én van het adres van je ekey-bedieningseenheid. Het eerste adres dat een geldige melding stuurt, wordt automatisch onthouden. Na 10 mislukte pogingen wordt een adres 10 minuten geblokkeerd.',
+    ips: 'Toegestane ekey-bedieningseenheden', noIps: 'Nog geen. Het eerste geldige bericht wordt automatisch toegestaan.',
+    learn: 'Nieuwe bedieningseenheid toestaan (10 min)', learning: 'Er mag nu 10 minuten lang een nieuwe bedieningseenheid verbinden.',
+    newToken: 'Nieuw token maken', newTokenConfirm: 'Nieuw token gemaakt. Vul het ook in de ekey-app in.',
+    rej: 'Geweigerde verzoeken', noRej: 'Geen.', remove: 'Verwijder',
     conn: 'Instellen in de ekey-app', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token (optioneel)', save: 'Opslaan',
     listening: 'actief op poort', notListening: 'draait niet',
     guideIntro: 'Open de ekey bionyx-app → Instellingen → Smart Home-verbindingen → Notification API → Configuratie, en vul de velden zo in:',
@@ -136,7 +154,7 @@ const I18N = {
     secHttps: '<b>TlsPinnedCertificate</b> (veiligst) en plak het certificaat hieronder. Of kies <b>TlsAllowSelfSigned</b>; dan is geen certificaat nodig.',
     secHttp: '<b>AllowHttp</b>',
     authNone: '<b>Geen verificatie</b> (er is geen token ingesteld in Homey)',
-    authToken: 'De optie met <b>OAuth 2.0-toegangstoken</b> (Bearer), met als token: ',
+    authToken: 'De optie met <b>OAuth 2.0-toegangstoken</b> (Bearer), met als token (verplicht): ',
     gCert: 'Certificaat (alleen bij TlsPinnedCertificate)',
     certHelp: 'Kopieer dit volledige blok, inclusief de BEGIN- en END-regels, naar het certificaatveld in de ekey-app.',
     certInfo: 'Vingerafdruk (SHA-256): {fp} · gemaakt voor IP {ip} · geldig tot {to}',
@@ -144,8 +162,7 @@ const I18N = {
     adv: 'Geavanceerd', regen: 'Nieuw certificaat maken',
     regenHelp: 'Alleen nodig als het IP-adres van je Homey is veranderd. Daarna moet je het nieuwe certificaat opnieuw in de ekey-app plakken (bij TlsPinnedCertificate).',
     regenConfirm: 'Nieuw certificaat gemaakt. Plak het opnieuw in de ekey-app als je TlsPinnedCertificate gebruikt.',
-    altHelp: 'Alternatief voor HTTP (als de ekey-app een pad in de URL accepteert), via de Homey Web API:',
-    tokenHelp: 'Met een token accepteert Homey alleen berichten die dit token meesturen. Kies in de ekey-app bij Verificatie dan de optie met OAuth 2.0-toegangstoken en vul hetzelfde token in.',
+    tokenHelp: 'Homey accepteert alleen berichten met dit token (minimaal 16 tekens). Kies in de ekey-app bij Verificatie de optie met OAuth 2.0-toegangstoken en vul hetzelfde token in.',
     saved: 'Opgeslagen', users: 'Gebruikers', name: 'Naam', seen: 'Laatst gezien',
     usersHelp: 'Gebruikers verschijnen hier automatisch zodra hun vinger herkend is. Geef ze een naam voor in je Flows.',
     noUsers: 'Nog geen gebruikers ontvangen.', del: 'Verwijder',
@@ -160,6 +177,12 @@ const I18N = {
   en: {
     subtitle: 'Receive finger events from your ekey system through the local Notification API.',
     community: 'Questions or feedback? Homey Community topic →',
+    sec: 'Security',
+    secHelp: 'Homey only accepts messages that carry the secret token and come from the address of your ekey control unit. The first address that sends a valid message is remembered automatically. After 10 failed attempts an address is blocked for 10 minutes.',
+    ips: 'Allowed ekey control units', noIps: 'None yet. The first valid message is allowed automatically.',
+    learn: 'Allow a new control unit (10 min)', learning: 'A new control unit may connect during the next 10 minutes.',
+    newToken: 'Create new token', newTokenConfirm: 'New token created. Enter it in the ekey app as well.',
+    rej: 'Rejected requests', noRej: 'None.', remove: 'Remove',
     conn: 'Set up in the ekey app', port: 'HTTP port', httpsPort: 'HTTPS port', token: 'Token (optional)', save: 'Save',
     listening: 'listening on port', notListening: 'not running',
     guideIntro: 'Open the ekey bionyx app → Settings → Smart home connections → Notification API → Configuration, and fill in the fields like this:',
@@ -169,7 +192,7 @@ const I18N = {
     secHttps: '<b>TlsPinnedCertificate</b> (most secure) and paste the certificate below. Or choose <b>TlsAllowSelfSigned</b>; then no certificate is needed.',
     secHttp: '<b>AllowHttp</b>',
     authNone: '<b>No verification</b> (no token is set in Homey)',
-    authToken: 'The option with <b>OAuth 2.0 access token</b> (Bearer), with this token: ',
+    authToken: 'The option with <b>OAuth 2.0 access token</b> (Bearer), with this token (required): ',
     gCert: 'Certificate (only for TlsPinnedCertificate)',
     certHelp: 'Copy this whole block, including the BEGIN and END lines, into the certificate field in the ekey app.',
     certInfo: 'Fingerprint (SHA-256): {fp} · created for IP {ip} · valid until {to}',
@@ -177,8 +200,7 @@ const I18N = {
     adv: 'Advanced', regen: 'Create new certificate',
     regenHelp: 'Only needed if your Homey\'s IP address changed. Afterwards, paste the new certificate into the ekey app again (with TlsPinnedCertificate).',
     regenConfirm: 'New certificate created. Paste it into the ekey app again if you use TlsPinnedCertificate.',
-    altHelp: 'Alternative for HTTP (if the ekey app accepts a path in the URL), via the Homey Web API:',
-    tokenHelp: 'With a token, Homey only accepts messages that carry it. In the ekey app, choose the OAuth 2.0 access token option under Verification and enter the same token.',
+    tokenHelp: 'Homey only accepts messages that carry this token (at least 16 characters). In the ekey app, choose the OAuth 2.0 access token option under Verification and enter the same token.',
     saved: 'Saved', users: 'Users', name: 'Name', seen: 'Last seen',
     usersHelp: 'Users appear here automatically once their finger is recognised. Give them a name to use in your Flows.',
     noUsers: 'No users received yet.', del: 'Delete',
@@ -207,7 +229,9 @@ function msg(text, ok) { const el = $('msg'); el.textContent = text || ''; el.cl
 function applyLabels() {
   $('subtitle').textContent = L.subtitle; $('community').textContent = L.community; $('l-conn').textContent = L.conn;
   $('l-port').textContent = L.port; $('l-httpsPort').textContent = L.httpsPort; $('l-token').textContent = L.token; $('save').textContent = L.save;
-  $('guideIntro').textContent = L.guideIntro; $('altHelp').textContent = L.altHelp; $('tokenHelp').textContent = L.tokenHelp;
+  $('guideIntro').textContent = L.guideIntro; $('tokenHelp').textContent = L.tokenHelp;
+  $('l-sec').textContent = L.sec; $('secHelp').textContent = L.secHelp; $('l-ips').textContent = L.ips;
+  $('learn').textContent = L.learn; $('newToken').textContent = L.newToken; $('l-rej').textContent = L.rej;
   document.querySelector('[data-mode="https"]').textContent = L.modeHttps;
   document.querySelector('[data-mode="http"]').textContent = L.modeHttp;
   $('g-url').textContent = L.gUrl; $('g-timeout').textContent = L.gTimeout; $('g-sec').textContent = L.gSec; $('g-auth').textContent = L.gAuth;
@@ -231,7 +255,13 @@ function render(s) {
   $('status').innerHTML = `${dot(s.httpsListening, 'HTTPS', s.httpsPort)}<br>${dot(s.listening, 'HTTP', s.port)}`
     + (s.lastError ? `<br><span class="bad">${esc(s.lastError)}</span>` : '');
   renderGuide();
-  $('altUrl').textContent = (s.homeyApiBaseUrl || 'http://<homey-ip>/api/app/nl.xenon62.ekey') + (s.tokenSet ? '  (+ ?token=…)' : '');
+  const ips = s.allowedIps || [];
+  $('ips').innerHTML = ips.length ? ips.map(ip => `<tr><td class="mono">${esc(ip)}</td><td><button class="homey-button-secondary-small" data-rmip="${esc(ip)}">${esc(L.remove)}</button></td></tr>`).join('')
+    : `<tr><td class="muted">${esc(L.noIps)}</td></tr>`;
+  $('learnState').textContent = s.learning ? L.learning : '';
+  const rej = (s.security && s.security.rejected) || [];
+  $('rej').innerHTML = rej.length ? rej.map(r => `<tr><td class="muted">${esc(fmt(r.at))}</td><td class="mono">${esc(r.ip)}</td><td>${esc(r.reason)}</td></tr>`).join('')
+    : `<tr><td class="muted">${esc(L.noRej)}</td></tr>`;
   if (document.activeElement !== $('port')) $('port').value = s.port;
   if (document.activeElement !== $('httpsPort')) $('httpsPort').value = s.httpsPort;
   if (document.activeElement !== $('token')) $('token').value = s.token || '';
@@ -303,6 +333,12 @@ function onHomeyReady(homey) {
   document.addEventListener('click', ev => {
     const id = ev.target && ev.target.dataset && ev.target.dataset.copy;
     if (id) copyFrom(id, ev.target);
+  });
+  $('learn').addEventListener('click', async () => { try { render(await api('POST', '/controllers/learn')); } catch (e) { msg(e.message, false); } });
+  $('newToken').addEventListener('click', async () => { try { render(await api('POST', '/token')); msg(L.newTokenConfirm, true); } catch (e) { msg(e.message, false); } });
+  $('ips').addEventListener('click', async ev => {
+    const ip = ev.target.dataset.rmip; if (!ip) return;
+    try { render(await api('DELETE', `/controllers/${encodeURIComponent(ip)}`)); } catch (e) { msg(e.message, false); }
   });
   $('regen').addEventListener('click', async () => {
     try { render(await api('POST', '/certificate')); msg(L.regenConfirm, true); } catch (e) { msg(e.message || String(e), false); }

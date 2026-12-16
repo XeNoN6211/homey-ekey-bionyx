@@ -1,34 +1,12 @@
 'use strict';
 
 /**
- * Homey Web API endpoints, reachable at
- *   http://<homey-ip>/api/app/nl.xenon62.ekey/<path>
- *
- * The two /api/notification/* routes are public, so the ekey control unit
- * can also use http://<homey-ip>/api/app/nl.xenon62.ekey as its base URL
- * (if the ekey app accepts a base URL with a path). Protect them with a
- * token: ?token=<token>.
- *
- * The other routes are used by the settings page and require a Homey session.
+ * Homey Web API endpoints for the settings page and pairing screen. They all
+ * require a Homey session. The ekey control unit itself talks to the app's
+ * own receiver (see lib/NotificationServer.js and lib/Guard.js).
  */
 
-async function notify({ homey, query, body }, kind) {
-  if (!homey.app.isAuthorized({ headers: {}, query: query || {} })) {
-    throw new Error('Unauthorized');
-  }
-  await homey.app.handleNotification(kind, body);
-  return { ok: true };
-}
-
 module.exports = {
-  async notificationFinger(ctx) {
-    return notify(ctx, 'finger');
-  },
-
-  async notificationInput(ctx) {
-    return notify(ctx, 'input');
-  },
-
   async getStatus({ homey }) {
     return homey.app.getStatus();
   },
@@ -59,5 +37,17 @@ module.exports = {
 
   async regenerateCertificate({ homey }) {
     return homey.app.regenerateCertificate();
+  },
+
+  async newToken({ homey }) {
+    return homey.app.newToken();
+  },
+
+  async allowNewController({ homey }) {
+    return homey.app.allowNewController();
+  },
+
+  async removeAllowedIp({ homey, params }) {
+    return homey.app.removeAllowedIp(decodeURIComponent(params.ip));
   },
 };

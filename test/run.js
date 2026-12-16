@@ -78,7 +78,9 @@ const devices = [];
 driver.getDevices = () => devices;
 homey.drivers = { getDriver: () => driver };
 
-function post(p, body, headers = {}) {
+const authHeaders = () => ({ Authorization: `Bearer ${store.token}` });
+
+function post(p, body, headers = authHeaders()) {
   return new Promise((resolve, reject) => {
     const data = typeof body === 'string' ? body : JSON.stringify(body);
     const req = http.request({
@@ -102,6 +104,7 @@ async function test(name, fn) {
 
 (async () => {
   await app.onInit();
+  app.guard.maxPerWindow = 10000; // the suite sends many requests quickly
 
   // Manifest sanity
   await test('manifest: every flow card used in code exists', async () => {
@@ -189,23 +192,53 @@ async function test(name, fn) {
     assert.strictEqual((await post('/nope', {})).status, 404);
   });
 
-  await test('token auth: bearer, basic, query, x-api-key; rejects without', async () => {
-    await app.setConfig({ token: 's3cret' });
-    assert.strictEqual((await post('/api/notification/finger', MATCH)).status, 401);
-    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: 'Bearer s3cret' })).status, 200);
-    const basic = Buffer.from('ekey:s3cret').toString('base64');
-    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: `Basic ${basic}` })).status, 200);
-    assert.strictEqual((await post('/api/notification/finger?token=s3cret', MATCH)).status, 200);
-    assert.strictEqual((await post('/api/notification/finger', MATCH, { 'X-Api-Key': 's3cret' })).status, 200);
-    await assert.rejects(api.notificationFinger({ homey, query: {}, body: MATCH }));
-    await api.notificationFinger({ homey, query: { token: 's3cret' }, body: MATCH });
-    await app.setConfig({ token: '' });
+  await test('security: token is generated on first start and always required', async () => {
+    assert(typeof store.token === 'string' && store.token.length >= 24, 'token not generated');
+    assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 401);
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: 'Bearer wrong-token-xxxxxxxxx' })).status, 401);
+    assert.strictEqual((await post(`/api/notification/finger?token=${store.token}`, MATCH, {})).status, 401, 'query token must not be accepted');
+    const basic = Buffer.from(`ekey:${store.token}`).toString('base64');
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: `Basic ${basic}` })).status, 401, 'basic must not be accepted');
+    assert.strictEqual((await post('/api/notification/finger', MATCH)).status, 200);
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { 'X-Api-Key': store.token })).status, 200);
+    await assert.rejects(app.setConfig({ token: '' }), /16/);
+    await assert.rejects(app.setConfig({ token: 'short' }), /16/);
+    assert(!api.notificationFinger && !manifest.api.notificationFinger, 'public Web API endpoint must be gone');
+    const s = await api.getStatus({ homey });
+    assert(s.security.rejectedCount >= 4);
+  });
+
+  await test('security: only the learned ekey control unit address is accepted', async () => {
+    assert.deepStrictEqual(store.allowedIps, ['127.0.0.1'], 'first valid sender must be learned');
+    store.allowedIps = ['10.0.0.9'];
+    assert.strictEqual((await post('/api/notification/finger', MATCH)).status, 403);
+    await api.allowNewController({ homey });
+    assert.strictEqual((await post('/api/notification/finger', MATCH)).status, 200);
+    assert.deepStrictEqual(store.allowedIps, ['10.0.0.9', '127.0.0.1']);
+    await api.removeAllowedIp({ homey, params: { ip: '10.0.0.9' } });
+    assert.deepStrictEqual(store.allowedIps, ['127.0.0.1']);
+    app.learnUntil = 0;
+  });
+
+  await test('security: brute force is blocked and rate limited (Guard unit)', async () => {
+    const { Guard } = require(path.join(root, 'lib/Guard.js'));
+    let ips = ['192.168.1.20'];
+    const g = new Guard({
+      getToken: () => 'correct-token-123456', getAllowedIps: () => ips, setAllowedIps: v => { ips = v; }, isLearning: () => false, log: () => {},
+    });
+    for (let i = 0; i < 10; i++) assert.strictEqual(g.check({ ip: '192.168.1.66', headers: { authorization: 'Bearer nope' } }).status, 401);
+    const blocked = g.check({ ip: '192.168.1.66', headers: { authorization: 'Bearer correct-token-123456' } });
+    assert.strictEqual(blocked.status, 429, 'attacker must be blocked even with the right token');
+    assert(g.check({ ip: '::ffff:192.168.1.20', headers: { authorization: 'Bearer correct-token-123456' } }).ok, 'IPv4-mapped address must match');
+    assert.strictEqual(g.check({ ip: '192.168.1.21', headers: { authorization: 'Bearer correct-token-123456' } }).status, 403);
+    let last;
+    for (let i = 0; i < 25; i++) last = g.check({ ip: '192.168.1.20', headers: { authorization: 'Bearer correct-token-123456' } });
+    assert.strictEqual(last.status, 429, 'rate limit');
   });
 
   await test('status, simulate, import, log', async () => {
     const s = await api.getStatus({ homey });
     assert.strictEqual(s.baseUrl, `http://192.168.1.50:${PORT}`);
-    assert.strictEqual(s.homeyApiBaseUrl, 'http://192.168.1.50:80/api/app/nl.xenon62.ekey');
     assert(s.listening);
     await api.simulate({ homey, body: { kind: 'nomatch' } });
     assert(fired.some(f => f.id === 'finger_unknown'));
@@ -227,7 +260,7 @@ async function test(name, fn) {
     const data = JSON.stringify(body);
     const req = https.request({
       host: '127.0.0.1', port: HTTPS_PORT, path: '/api/notification/finger', method: 'POST',
-      headers: { 'Content-Type': 'application/json' }, ...tlsOpts,
+      headers: { 'Content-Type': 'application/json', ...authHeaders() }, ...tlsOpts,
     }, res => {
       let out = ''; res.on('data', c => { out += c; }); res.on('end', () => resolve({ status: res.statusCode, body: out }));
     });
@@ -263,11 +296,43 @@ async function test(name, fn) {
   });
 
   await test('HTTPS: Bearer token (ekey OAuth access token option) over TLS', async () => {
-    await app.setConfig({ token: 'tok123' });
-    assert.strictEqual((await postTls(MATCH, { rejectUnauthorized: false })).status, 401);
-    const ok = await postTls(MATCH, { rejectUnauthorized: false, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok123' } });
+    assert.strictEqual((await postTls(MATCH, { rejectUnauthorized: false, headers: { 'Content-Type': 'application/json' } })).status, 401);
+    const ok = await postTls(MATCH, { rejectUnauthorized: false });
     assert.strictEqual(ok.status, 200);
-    await app.setConfig({ token: '' });
+    await app.setConfig({ token: 'my-own-token-1234567' });
+    assert.strictEqual((await postTls(MATCH, { rejectUnauthorized: false })).status, 200);
+    const newer = await api.newToken({ homey });
+    assert.notStrictEqual(newer.token, 'my-own-token-1234567');
+  });
+
+  await test('pairing: setup view gets URLs, token and certificate', async () => {
+    const handlers = {};
+    await driver.onPair({ setHandler: (n, fn) => { handlers[n] = fn; } });
+    const setup = await handlers.getSetup();
+    assert.strictEqual(setup.httpsBaseUrl, `https://192.168.1.50:${HTTPS_PORT}`);
+    assert.strictEqual(setup.token, store.token);
+    assert(setup.certificate.includes('BEGIN CERTIFICATE'));
+    assert(Array.isArray(await handlers.list_devices()));
+    const pair = manifest.drivers[0].pair.map(v => v.id);
+    assert.deepStrictEqual(pair, ['setup', 'list_devices', 'add_devices']);
+  });
+
+  await test('store texts follow the App Store guidelines', async () => {
+    const fs = require('fs');
+    for (const f of ['README.txt', 'README.nl.txt']) {
+      const t = fs.readFileSync(path.join(root, f), 'utf8');
+      assert(!/https?:\/\//.test(t), `${f}: no web addresses`);
+      assert(!/^\s*([-*•]|\d+\.)\s/m.test(t), `${f}: no lists`);
+      assert(!/^[A-Z ]{4,}$/m.test(t), `${f}: no capital headings`);
+      assert(t.trim().split(/\n\s*\n/).length <= 2, `${f}: one or two paragraphs`);
+    }
+    for (const lang of ['en', 'nl']) {
+      const d = manifest.description[lang];
+      assert(!/homey|ekey/i.test(d), `description ${lang} must not name the brand or Homey`);
+    }
+    const a = fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8');
+    const b = fs.readFileSync(path.join(root, 'drivers/reader/assets/icon.svg'), 'utf8');
+    assert.notStrictEqual(a, b, 'driver icon must differ from app icon');
   });
 
   await test('certificate is kept across restarts and can be regenerated', async () => {

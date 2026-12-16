@@ -9,6 +9,29 @@ class ReaderDriver extends Homey.Driver {
   }
 
   /**
+   * Pairing starts with a setup view that shows exactly what to fill in on
+   * the ekey app's Configuration screen, then lists the devices that have
+   * sent a valid notification.
+   */
+  async onPair(session) {
+    session.setHandler('getSetup', async () => {
+      const s = await this.homey.app.getStatus();
+      return {
+        httpsBaseUrl: s.httpsBaseUrl,
+        baseUrl: s.baseUrl,
+        httpsPort: s.httpsPort,
+        port: s.port,
+        token: s.token,
+        certificate: s.certificate,
+        httpsListening: s.httpsListening,
+        listening: s.listening,
+        seenDevices: Object.keys(s.devices || {}).length,
+      };
+    });
+    session.setHandler('list_devices', async () => this.onPairListDevices());
+  }
+
+  /**
    * ekey devices cannot be discovered actively. Every device id that has sent
    * a notification to Homey is remembered by the app and offered here.
    */

@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const NotificationServer = require('./lib/NotificationServer');
 const { generateSelfSignedCert } = require('./lib/selfSignedCert');
+const { Guard, generateToken, normaliseIp } = require('./lib/Guard');
 const {
   parseNotification, fingerName, resultText, detailText, extractUsersFromExport,
 } = require('./lib/ekey');
@@ -20,9 +21,19 @@ class EkeyBionyxApp extends Homey.App {
 
     this._registerFlowCards();
 
+    this._ensureToken();
+    this.learnUntil = 0;
+    this.guard = new Guard({
+      getToken: () => this.getToken(),
+      getAllowedIps: () => this.getAllowedIps(),
+      setAllowedIps: ips => this.homey.settings.set('allowedIps', ips),
+      isLearning: () => Date.now() < this.learnUntil,
+      log: (...args) => this.log(...args),
+    });
+
     const serverOpts = {
       onNotification: (kind, body) => this.handleNotification(kind, body),
-      isAuthorized: req => this.isAuthorized(req),
+      isAuthorized: req => this.guard.check(req),
       log: (...args) => this.log(...args),
       error: (...args) => this.error(...args),
     };
@@ -50,6 +61,19 @@ class EkeyBionyxApp extends Homey.App {
   getHttpsPort() {
     const port = Number(this.homey.settings.get('httpsPort'));
     return Number.isInteger(port) && port > 0 && port < 65536 ? port : DEFAULT_HTTPS_PORT;
+  }
+
+  getAllowedIps() {
+    const ips = this.homey.settings.get('allowedIps');
+    return Array.isArray(ips) ? ips : [];
+  }
+
+  /** A secret token is always required. Create one on first start. */
+  _ensureToken() {
+    if (!this.getToken()) {
+      this.homey.settings.set('token', generateToken());
+      this.log('Generated a new access token');
+    }
   }
 
   getToken() {
@@ -123,6 +147,11 @@ class EkeyBionyxApp extends Homey.App {
     this.lastError = errors.length ? errors.join(' / ') : null;
   }
 
+  async newToken() {
+    this.homey.settings.set('token', generateToken());
+    return this.getStatus();
+  }
+
   async regenerateCertificate() {
     await this.getTls({ regenerate: true });
     await this._startServer();
@@ -143,43 +172,24 @@ class EkeyBionyxApp extends Homey.App {
     this.homey.settings.set('port', newPort);
     this.homey.settings.set('httpsPort', newHttpsPort);
     if (token !== undefined) {
-      this.homey.settings.set('token', String(token || '').trim());
+      const t = String(token || '').trim();
+      if (t.length < 16) throw new Error('The token must be at least 16 characters');
+      this.homey.settings.set('token', t);
     }
     await this._startServer();
     return this.getStatus();
   }
 
-  /**
-   * Optional shared secret. When a token is configured the request must
-   * carry it as one of:
-   *   - Authorization: Bearer <token>  (ekey app: Verification = OAuth 2.0
-   *     access token, with the token as access token)
-   *   - Authorization: Basic base64(<anything>:<token>) or base64(<token>)
-   *   - X-Api-Key: <token>
-   *   - ?token=<token> in the URL
-   */
-  isAuthorized({ headers = {}, query = {} }) {
-    const token = this.getToken();
-    if (!token) return true;
+  /** Allow one new ekey control unit address to be learned for 10 minutes. */
+  async allowNewController() {
+    this.learnUntil = Date.now() + 10 * 60 * 1000;
+    return this.getStatus();
+  }
 
-    if (query.token && query.token === token) return true;
-
-    const apiKey = headers['x-api-key'] || headers['x-auth-token'];
-    if (apiKey && apiKey === token) return true;
-
-    const auth = headers.authorization || '';
-    const [scheme, value = ''] = auth.split(' ');
-    if (/^bearer$/i.test(scheme) && value.trim() === token) return true;
-    if (/^basic$/i.test(scheme)) {
-      try {
-        const decoded = Buffer.from(value.trim(), 'base64').toString('utf8');
-        const password = decoded.includes(':') ? decoded.slice(decoded.indexOf(':') + 1) : decoded;
-        if (password === token || decoded === token) return true;
-      } catch (err) {
-        return false;
-      }
-    }
-    return false;
+  async removeAllowedIp(ip) {
+    const target = normaliseIp(ip);
+    this.homey.settings.set('allowedIps', this.getAllowedIps().filter(x => x !== target));
+    return this.getStatus();
   }
 
   /* ------------------------------------------------------------------ */
@@ -382,6 +392,10 @@ class EkeyBionyxApp extends Homey.App {
       port,
       httpsPort,
       tokenSet: !!this.getToken(),
+      allowedIps: this.getAllowedIps(),
+      learning: Date.now() < this.learnUntil,
+      learnUntil: this.learnUntil ? new Date(this.learnUntil).toISOString() : null,
+      security: this.guard ? this.guard.status() : { rejectedCount: 0, rejected: [] },
       token: this.getToken(),
       ip,
       baseUrl: ip ? `http://${ip}:${port}` : null,
@@ -391,7 +405,6 @@ class EkeyBionyxApp extends Homey.App {
       certificateFingerprint: tls.fingerprint256 || null,
       certificateIp: tls.ip || null,
       certificateValidTo: tls.validTo || null,
-      homeyApiBaseUrl: localAddress ? `http://${localAddress}/api/app/${this.homey.manifest.id}` : null,
       lastError: this.lastError,
       devices: this.getSeenDevices(),
       users: this.getUsers(),
