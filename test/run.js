@@ -317,6 +317,13 @@ async function test(name, fn) {
     assert.deepStrictEqual(pair, ['setup', 'list_devices', 'add_devices']);
   });
 
+  await test('settings: cloud tab stays hidden until ekey approves', async () => {
+    const s = await api.getStatus({ homey });
+    assert.strictEqual(s.cloudAvailable, false);
+    const html = require('fs').readFileSync(path.join(root, 'settings/index.html'), 'utf8');
+    assert(/id="t-cloud" hidden/.test(html) && /id="tab-cloud" hidden/.test(html));
+  });
+
   await test('store texts follow the App Store guidelines', async () => {
     const fs = require('fs');
     for (const f of ['README.txt', 'README.nl.txt']) {

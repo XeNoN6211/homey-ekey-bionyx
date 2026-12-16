@@ -10,6 +10,9 @@ const {
 
 const DEFAULT_PORT = 8765;
 const DEFAULT_HTTPS_PORT = 8766;
+// The cloud connection (ekey Third-Party API) needs an OAuth client from ekey.
+// Until that is available, the Cloud tab on the settings page stays hidden.
+const CLOUD_AVAILABLE = false;
 const MAX_LOG = 25;
 const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -405,6 +408,7 @@ class EkeyBionyxApp extends Homey.App {
       certificateFingerprint: tls.fingerprint256 || null,
       certificateIp: tls.ip || null,
       certificateValidTo: tls.validTo || null,
+      cloudAvailable: CLOUD_AVAILABLE,
       lastError: this.lastError,
       devices: this.getSeenDevices(),
       users: this.getUsers(),

@@ -24,6 +24,10 @@
     .warn { background: rgba(255,170,0,.12); border-left: 3px solid #f0a000; padding: 6px 8px; font-size: 13px; margin: 8px 0; }
     textarea.pem { min-height: 140px; }
     fieldset { min-width: 0; }
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid rgba(0,0,0,.15); margin: 8px 0 12px; }
+    .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; font-size: 15px; cursor: pointer; color: inherit; opacity: .65; }
+    .tabs button.active { border-bottom-color: currentColor; opacity: 1; font-weight: 600; }
+    .tab[hidden], .tabs button[hidden] { display: none; }
     textarea { box-sizing: border-box; max-width: 100%; }
     #certInfo, .val { word-break: break-all; overflow-wrap: anywhere; }
     .guide { table-layout: fixed; }
@@ -36,6 +40,12 @@
     <p class="muted"><a id="community" href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191" target="_blank" rel="noopener"></a></p>
   </header>
 
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="local" class="active" id="t-local"></button>
+    <button role="tab" data-tab="cloud" id="t-cloud" hidden></button>
+  </nav>
+
+  <div class="tab" id="tab-local">
   <fieldset class="homey-form-fieldset">
     <legend class="homey-form-legend" id="l-conn"></legend>
     <p id="status"></p>
@@ -99,6 +109,15 @@
     <table><tbody id="rej"></tbody></table>
   </fieldset>
 
+  </div>
+
+  <div class="tab" id="tab-cloud" hidden>
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend" id="l-cloud"></legend>
+      <p id="cloudText"></p>
+    </fieldset>
+  </div>
+
   <fieldset class="homey-form-fieldset">
     <legend class="homey-form-legend" id="l-users"></legend>
     <p class="muted" id="usersHelp"></p>
@@ -139,6 +158,9 @@ const I18N = {
   nl: {
     subtitle: 'Ontvang vingerevents van je ekey-systeem via de lokale Notification API.',
     community: 'Vragen of feedback? Homey Community-topic →',
+    tabLocal: 'Lokaal', tabCloud: 'Cloud',
+    cloud: 'Verbinding via de ekey-cloud',
+    cloudText: 'Hier kun je straks inloggen met je ekey-account, zodat Homey ook zonder lokale netwerkinstellingen meldingen ontvangt. Dit komt beschikbaar zodra ekey de koppeling heeft goedgekeurd.',
     sec: 'Beveiliging',
     secHelp: 'Homey accepteert alleen meldingen met het geheime token én van het adres van je ekey-bedieningseenheid. Het eerste adres dat een geldige melding stuurt, wordt automatisch onthouden. Na 10 mislukte pogingen wordt een adres 10 minuten geblokkeerd.',
     ips: 'Toegestane ekey-bedieningseenheden', noIps: 'Nog geen. Het eerste geldige bericht wordt automatisch toegestaan.',
@@ -148,7 +170,7 @@ const I18N = {
     conn: 'Instellen in de ekey-app', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token (optioneel)', save: 'Opslaan',
     listening: 'actief op poort', notListening: 'draait niet',
     guideIntro: 'Open de ekey bionyx-app → Instellingen → Smart Home-verbindingen → Notification API → Configuratie, en vul de velden zo in:',
-    modeHttps: 'Veilig (HTTPS) – aanbevolen', modeHttp: 'Eenvoudig (HTTP)',
+    modeHttps: 'Veilig (HTTPS) – aanbevolen', modeHttp: 'Eenvoudig (HTTP, minder veilig)',
     gUrl: 'URL', gTimeout: 'Time-out', gSec: 'Beveiligingsniveau', gAuth: 'Verificatie', copy: 'Kopieer', copied: 'Gekopieerd',
     timeout: 'Laat de standaardwaarde staan (bijv. 6,0 s).',
     secHttps: '<b>TlsPinnedCertificate</b> (veiligst) en plak het certificaat hieronder. Of kies <b>TlsAllowSelfSigned</b>; dan is geen certificaat nodig.',
@@ -177,6 +199,9 @@ const I18N = {
   en: {
     subtitle: 'Receive finger events from your ekey system through the local Notification API.',
     community: 'Questions or feedback? Homey Community topic →',
+    tabLocal: 'Local', tabCloud: 'Cloud',
+    cloud: 'Connection through the ekey cloud',
+    cloudText: 'Here you will be able to sign in with your ekey account, so Homey receives messages without any local network settings. This becomes available once ekey has approved the connection.',
     sec: 'Security',
     secHelp: 'Homey only accepts messages that carry the secret token and come from the address of your ekey control unit. The first address that sends a valid message is remembered automatically. After 10 failed attempts an address is blocked for 10 minutes.',
     ips: 'Allowed ekey control units', noIps: 'None yet. The first valid message is allowed automatically.',
@@ -186,7 +211,7 @@ const I18N = {
     conn: 'Set up in the ekey app', port: 'HTTP port', httpsPort: 'HTTPS port', token: 'Token (optional)', save: 'Save',
     listening: 'listening on port', notListening: 'not running',
     guideIntro: 'Open the ekey bionyx app → Settings → Smart home connections → Notification API → Configuration, and fill in the fields like this:',
-    modeHttps: 'Secure (HTTPS) – recommended', modeHttp: 'Simple (HTTP)',
+    modeHttps: 'Secure (HTTPS) – recommended', modeHttp: 'Simple (HTTP, less secure)',
     gUrl: 'URL', gTimeout: 'Timeout', gSec: 'Security level', gAuth: 'Verification', copy: 'Copy', copied: 'Copied',
     timeout: 'Keep the default value (e.g. 6.0 s).',
     secHttps: '<b>TlsPinnedCertificate</b> (most secure) and paste the certificate below. Or choose <b>TlsAllowSelfSigned</b>; then no certificate is needed.',
@@ -230,6 +255,8 @@ function applyLabels() {
   $('subtitle').textContent = L.subtitle; $('community').textContent = L.community; $('l-conn').textContent = L.conn;
   $('l-port').textContent = L.port; $('l-httpsPort').textContent = L.httpsPort; $('l-token').textContent = L.token; $('save').textContent = L.save;
   $('guideIntro').textContent = L.guideIntro; $('tokenHelp').textContent = L.tokenHelp;
+  $('t-local').textContent = L.tabLocal; $('t-cloud').textContent = L.tabCloud;
+  $('l-cloud').textContent = L.cloud; $('cloudText').textContent = L.cloudText;
   $('l-sec').textContent = L.sec; $('secHelp').textContent = L.secHelp; $('l-ips').textContent = L.ips;
   $('learn').textContent = L.learn; $('newToken').textContent = L.newToken; $('l-rej').textContent = L.rej;
   document.querySelector('[data-mode="https"]').textContent = L.modeHttps;
@@ -255,6 +282,8 @@ function render(s) {
   $('status').innerHTML = `${dot(s.httpsListening, 'HTTPS', s.httpsPort)}<br>${dot(s.listening, 'HTTP', s.port)}`
     + (s.lastError ? `<br><span class="bad">${esc(s.lastError)}</span>` : '');
   renderGuide();
+  $('t-cloud').hidden = !s.cloudAvailable;
+  if (!s.cloudAvailable && activeTab === 'cloud') showTab('local');
   const ips = s.allowedIps || [];
   $('ips').innerHTML = ips.length ? ips.map(ip => `<tr><td class="mono">${esc(ip)}</td><td><button class="homey-button-secondary-small" data-rmip="${esc(ip)}">${esc(L.remove)}</button></td></tr>`).join('')
     : `<tr><td class="muted">${esc(L.noIps)}</td></tr>`;
@@ -281,6 +310,17 @@ function render(s) {
     const who = e.type === 'input' ? '' : [e.user, e.finger, e.reason].filter(Boolean).join(' · ');
     return `<tr><td class="muted">${esc(fmt(e.at))}</td><td>${esc(what)}</td><td>${esc(who)}</td></tr>`;
   }).join('') : `<tr><td colspan="3" class="muted">${esc(L.empty)}</td></tr>`;
+}
+
+let activeTab = 'local';
+function showTab(name) {
+  activeTab = name;
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('tab-local').hidden = name !== 'local';
+  $('tab-cloud').hidden = name !== 'cloud';
 }
 
 let mode = 'https';
@@ -329,6 +369,7 @@ function onHomeyReady(homey) {
     } catch (e) { msg(e.message || String(e), false); }
   });
 
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; renderGuide(); }));
   document.addEventListener('click', ev => {
     const id = ev.target && ev.target.dataset && ev.target.dataset.copy;
