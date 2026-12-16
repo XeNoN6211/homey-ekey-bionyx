@@ -317,6 +317,35 @@ async function test(name, fn) {
     assert.deepStrictEqual(pair, ['setup', 'list_devices', 'add_devices']);
   });
 
+  await test('cleanup: invalid config is rejected without saving anything', async () => {
+    const before = { port: store.port, httpsPort: store.httpsPort, token: store.token };
+    await assert.rejects(app.setConfig({ port: PORT + 7, token: 'short' }), /16/);
+    assert.deepStrictEqual({ port: store.port, httpsPort: store.httpsPort, token: store.token }, before);
+  });
+
+  await test('cleanup: learning a new control unit stops after one address', async () => {
+    const { Guard } = require(path.join(root, 'lib/Guard.js'));
+    let ips = ['10.0.0.1']; let learning = true;
+    const g = new Guard({
+      getToken: () => 'correct-token-123456', getAllowedIps: () => ips,
+      setAllowedIps: v => { ips = v; learning = false; }, isLearning: () => learning, log: () => {},
+    });
+    const h = { authorization: 'Bearer correct-token-123456' };
+    assert(g.check({ ip: '10.0.0.2', headers: h }).ok);
+    assert.strictEqual(g.check({ ip: '10.0.0.3', headers: h }).status, 403);
+    assert.deepStrictEqual(ips, ['10.0.0.1', '10.0.0.2']);
+  });
+
+  await test('cleanup: simulated scans show up as test devices when pairing', async () => {
+    store.devices = {};
+    await api.simulate({ homey, body: { kind: 'match' } });
+    const list = await driver.onPairListDevices();
+    assert(list.length && list.every(d => d.name.endsWith('(test)')), JSON.stringify(list));
+    await post('/api/notification/finger', MATCH);
+    const real = await driver.onPairListDevices();
+    assert(real.some(d => !d.name.endsWith('(test)')), 'a real message makes it a real device');
+  });
+
   await test('settings: cloud tab stays hidden until ekey approves', async () => {
     const s = await api.getStatus({ homey });
     assert.strictEqual(s.cloudAvailable, false);

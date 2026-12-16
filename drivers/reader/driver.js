@@ -47,8 +47,9 @@ class ReaderDriver extends Homey.Driver {
         const label = isReader
           ? (lang === 'nl' ? 'ekey vingerscanner' : 'ekey finger scanner')
           : (lang === 'nl' ? 'ekey bedieningseenheid' : 'ekey control unit');
+        const test = info.simulated ? (lang === 'nl' ? ' (test)' : ' (test)') : '';
         return {
-          name: `${label} ${id.slice(-4)}`,
+          name: `${label} ${id.slice(-4)}${test}`,
           data: { id },
           store: { roles: info.roles || [] },
         };

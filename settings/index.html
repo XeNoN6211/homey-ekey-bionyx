@@ -167,7 +167,7 @@ const I18N = {
     learn: 'Nieuwe bedieningseenheid toestaan (10 min)', learning: 'Er mag nu 10 minuten lang een nieuwe bedieningseenheid verbinden.',
     newToken: 'Nieuw token maken', newTokenConfirm: 'Nieuw token gemaakt. Vul het ook in de ekey-app in.',
     rej: 'Geweigerde verzoeken', noRej: 'Geen.', remove: 'Verwijder',
-    conn: 'Instellen in de ekey-app', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token (optioneel)', save: 'Opslaan',
+    conn: 'Instellen in de ekey-app', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token', save: 'Opslaan',
     listening: 'actief op poort', notListening: 'draait niet',
     guideIntro: 'Open de ekey bionyx-app → Instellingen → Smart Home-verbindingen → Notification API → Configuratie, en vul de velden zo in:',
     modeHttps: 'Veilig (HTTPS) – aanbevolen', modeHttp: 'Eenvoudig (HTTP, minder veilig)',
@@ -175,7 +175,6 @@ const I18N = {
     timeout: 'Laat de standaardwaarde staan (bijv. 6,0 s).',
     secHttps: '<b>TlsPinnedCertificate</b> (veiligst) en plak het certificaat hieronder. Of kies <b>TlsAllowSelfSigned</b>; dan is geen certificaat nodig.',
     secHttp: '<b>AllowHttp</b>',
-    authNone: '<b>Geen verificatie</b> (er is geen token ingesteld in Homey)',
     authToken: 'De optie met <b>OAuth 2.0-toegangstoken</b> (Bearer), met als token (verplicht): ',
     gCert: 'Certificaat (alleen bij TlsPinnedCertificate)',
     certHelp: 'Kopieer dit volledige blok, inclusief de BEGIN- en END-regels, naar het certificaatveld in de ekey-app.',
@@ -216,7 +215,6 @@ const I18N = {
     timeout: 'Keep the default value (e.g. 6.0 s).',
     secHttps: '<b>TlsPinnedCertificate</b> (most secure) and paste the certificate below. Or choose <b>TlsAllowSelfSigned</b>; then no certificate is needed.',
     secHttp: '<b>AllowHttp</b>',
-    authNone: '<b>No verification</b> (no token is set in Homey)',
     authToken: 'The option with <b>OAuth 2.0 access token</b> (Bearer), with this token (required): ',
     gCert: 'Certificate (only for TlsPinnedCertificate)',
     certHelp: 'Copy this whole block, including the BEGIN and END lines, into the certificate field in the ekey app.',
@@ -332,9 +330,7 @@ function renderGuide() {
     ? (s.httpsBaseUrl || `https://<homey-ip>:${s.httpsPort}`)
     : (s.baseUrl || `http://<homey-ip>:${s.port}`);
   $('v-sec').innerHTML = https ? L.secHttps : L.secHttp;
-  $('v-auth').innerHTML = s.tokenSet
-    ? `${L.authToken}<span class="val" id="v-token">${esc(s.token)}</span><button class="homey-button-secondary-small copy" data-copy="v-token">${esc(L.copy)}</button>`
-    : L.authNone;
+  $('v-auth').innerHTML = `${L.authToken}<span class="val" id="v-token">${esc(s.token)}</span><button class="homey-button-secondary-small copy" data-copy="v-token">${esc(L.copy)}</button>`;
   $('certBox').style.display = https ? '' : 'none';
   if ($('cert').value !== (s.certificate || '')) $('cert').value = s.certificate || '';
   $('certInfo').textContent = s.certificateFingerprint

@@ -29,7 +29,10 @@ class EkeyBionyxApp extends Homey.App {
     this.guard = new Guard({
       getToken: () => this.getToken(),
       getAllowedIps: () => this.getAllowedIps(),
-      setAllowedIps: ips => this.homey.settings.set('allowedIps', ips),
+      setAllowedIps: ips => {
+        this.homey.settings.set('allowedIps', ips);
+        this.learnUntil = 0; // one new control unit per "allow" click
+      },
       isLearning: () => Date.now() < this.learnUntil,
       log: (...args) => this.log(...args),
     });
@@ -169,17 +172,21 @@ class EkeyBionyxApp extends Homey.App {
       }
       return p;
     };
+    // Validate everything first, so an invalid value never leaves a half-saved config.
     const newPort = port !== undefined ? checkPort(port) : this.getPort();
     const newHttpsPort = httpsPort !== undefined ? checkPort(httpsPort) : this.getHttpsPort();
     if (newPort === newHttpsPort) throw new Error('HTTP and HTTPS port must be different');
+    let newToken = null;
+    if (token !== undefined) {
+      newToken = String(token || '').trim();
+      if (newToken.length < 16) throw new Error('The token must be at least 16 characters');
+    }
+
+    const portsChanged = newPort !== this.getPort() || newHttpsPort !== this.getHttpsPort();
     this.homey.settings.set('port', newPort);
     this.homey.settings.set('httpsPort', newHttpsPort);
-    if (token !== undefined) {
-      const t = String(token || '').trim();
-      if (t.length < 16) throw new Error('The token must be at least 16 characters');
-      this.homey.settings.set('token', t);
-    }
-    await this._startServer();
+    if (newToken !== null) this.homey.settings.set('token', newToken);
+    if (portsChanged) await this._startServer();
     return this.getStatus();
   }
 
@@ -199,12 +206,17 @@ class EkeyBionyxApp extends Homey.App {
   /* Notification handling                                               */
   /* ------------------------------------------------------------------ */
 
-  async handleNotification(kind, body) {
+  /**
+   * @param {'finger'|'input'} kind
+   * @param {string|object} body
+   * @param {{simulated?: boolean}} [opts]
+   */
+  async handleNotification(kind, body, { simulated = false } = {}) {
     const evt = parseNotification(body, kind);
     const lang = this.homey.i18n.getLanguage();
     const nowIso = new Date().toISOString();
 
-    this._rememberDevices(evt, nowIso);
+    this._rememberDevices(evt, nowIso, simulated);
     if (evt.type === 'finger' && evt.userId) this._rememberUser(evt, nowIso);
 
     const tokens = this._buildTokens(evt, lang);
@@ -280,11 +292,12 @@ class EkeyBionyxApp extends Homey.App {
     };
   }
 
-  _rememberDevices(evt, nowIso) {
+  _rememberDevices(evt, nowIso, simulated) {
     const devices = this.getSeenDevices();
     const touch = (id, role) => {
       if (!id) return;
-      const entry = devices[id] || { roles: [] };
+      const entry = devices[id] || { roles: [], simulated };
+      if (!simulated) entry.simulated = false; // a real message makes it a real device
       if (!entry.roles.includes(role)) entry.roles.push(role);
       entry.lastSeen = nowIso;
       devices[id] = entry;
@@ -379,13 +392,7 @@ class EkeyBionyxApp extends Homey.App {
   /* ------------------------------------------------------------------ */
 
   async getStatus() {
-    let localAddress = null;
-    try {
-      localAddress = await this.homey.cloud.getLocalAddress();
-    } catch (err) {
-      // not available on every platform
-    }
-    const ip = localAddress ? String(localAddress).split(':')[0] : null;
+    const ip = await this._localIp();
     const port = this.getPort();
     const httpsPort = this.getHttpsPort();
     const tls = this.homey.settings.get('tls') || {};
@@ -394,7 +401,6 @@ class EkeyBionyxApp extends Homey.App {
       httpsListening: this.tlsServer ? this.tlsServer.listening : false,
       port,
       httpsPort,
-      tokenSet: !!this.getToken(),
       allowedIps: this.getAllowedIps(),
       learning: Date.now() < this.learnUntil,
       learnUntil: this.learnUntil ? new Date(this.learnUntil).toISOString() : null,
@@ -473,7 +479,7 @@ class EkeyBionyxApp extends Homey.App {
     };
     const body = bodies[kind];
     if (!body) throw new Error(`Unknown simulation "${kind}"`);
-    await this.handleNotification(kind === 'input' ? 'input' : 'finger', JSON.stringify(body));
+    await this.handleNotification(kind === 'input' ? 'input' : 'finger', JSON.stringify(body), { simulated: true });
     return this.getStatus();
   }
 

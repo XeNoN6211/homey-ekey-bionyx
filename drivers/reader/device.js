@@ -65,7 +65,8 @@ class ReaderDevice extends Homey.Device {
   _clock() {
     const tz = this.homey.clock.getTimezone();
     try {
-      return new Date().toLocaleString('nl-NL', {
+      const locale = this.homey.i18n.getLanguage() === 'nl' ? 'nl-NL' : 'en-GB';
+      return new Date().toLocaleString(locale, {
         timeZone: tz, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
       });
     } catch (err) {
