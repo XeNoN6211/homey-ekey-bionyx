@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Last finger",
+    "nl": "Laatste vinger"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/finger.svg"
+}

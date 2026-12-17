@@ -1,0 +1,105 @@
+{
+  "title": {
+    "en": "A finger was recognised",
+    "nl": "Een vinger is herkend"
+  },
+  "hint": {
+    "en": "Any stored finger was recognised on any ekey scanner.",
+    "nl": "Een opgeslagen vinger is herkend op een willekeurige ekey-scanner."
+  },
+  "tokens": [
+    {
+      "name": "user_name",
+      "type": "string",
+      "title": {
+        "en": "User",
+        "nl": "Gebruiker"
+      },
+      "example": {
+        "en": "Paul",
+        "nl": "Paul"
+      }
+    },
+    {
+      "name": "user_id",
+      "type": "string",
+      "title": {
+        "en": "User ID",
+        "nl": "Gebruikers-ID"
+      },
+      "example": "tKlLpvUa"
+    },
+    {
+      "name": "finger",
+      "type": "string",
+      "title": {
+        "en": "Finger",
+        "nl": "Vinger"
+      },
+      "example": {
+        "en": "Right index finger",
+        "nl": "Rechter wijsvinger"
+      }
+    },
+    {
+      "name": "finger_index",
+      "type": "number",
+      "title": {
+        "en": "Finger index",
+        "nl": "Vingernummer"
+      },
+      "example": 2
+    },
+    {
+      "name": "result",
+      "type": "string",
+      "title": {
+        "en": "Result",
+        "nl": "Resultaat"
+      },
+      "example": {
+        "en": "Recognised",
+        "nl": "Herkend"
+      }
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "title": {
+        "en": "Reason",
+        "nl": "Reden"
+      },
+      "example": {
+        "en": "Time schedule",
+        "nl": "Tijdschema"
+      }
+    },
+    {
+      "name": "reader_id",
+      "type": "string",
+      "title": {
+        "en": "Scanner ID",
+        "nl": "Scanner-ID"
+      },
+      "example": "4500070101000025"
+    },
+    {
+      "name": "controller_id",
+      "type": "string",
+      "title": {
+        "en": "Control unit ID",
+        "nl": "Bedieningseenheid-ID"
+      },
+      "example": "4500080101000035"
+    },
+    {
+      "name": "time",
+      "type": "string",
+      "title": {
+        "en": "Time (UTC)",
+        "nl": "Tijd (UTC)"
+      },
+      "example": "2026-12-07T10:22:58Z"
+    }
+  ]
+}

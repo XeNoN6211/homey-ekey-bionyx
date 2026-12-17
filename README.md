@@ -98,6 +98,8 @@ curl -X POST http://<homey-ip>:8765/api/notification/finger \
 
 Unit tests (no Homey needed): `npm test`.
 
+The manifest is built from `.homeycompose/` and `drivers/reader/driver*.compose.json` (the scanner's own Flow cards live in `driver.flow.compose.json`). `homey app build` regenerates `app.json`; without the CLI you can run `node test/compose.js`. Bump the version in `.homeycompose/app.json` and `package.json`.
+
 ## References
 
 - ekey developer forum: Notification API documentation (developer.ekey.net)

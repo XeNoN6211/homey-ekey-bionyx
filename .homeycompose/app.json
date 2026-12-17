@@ -1,0 +1,105 @@
+{
+  "id": "nl.xenon62.ekey",
+  "version": "1.2.2",
+  "compatibility": ">=5.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "ekey bionyx",
+    "nl": "ekey bionyx"
+  },
+  "description": {
+    "en": "Know who is at the door with every fingerprint",
+    "nl": "Weet wie er thuiskomt, bij elke vingerafdruk"
+  },
+  "category": [
+    "security"
+  ],
+  "permissions": [],
+  "brandColor": "#1F3B57",
+  "tags": {
+    "en": [
+      "ekey",
+      "bionyx",
+      "fingerprint",
+      "access",
+      "door"
+    ],
+    "nl": [
+      "ekey",
+      "bionyx",
+      "vingerafdruk",
+      "toegang",
+      "deur"
+    ]
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Paul Persoon-van Klooster",
+    "email": "paul@paulendiana.nl"
+  },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Stefan Schouten"
+      }
+    ]
+  },
+  "source": "https://github.com/XeNoN6211/homey-ekey-bionyx",
+  "bugs": {
+    "url": "https://github.com/XeNoN6211/homey-ekey-bionyx/issues"
+  },
+  "homeyCommunityTopicId": 163191,
+  "api": {
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "setConfig": {
+      "method": "PUT",
+      "path": "/config"
+    },
+    "setUser": {
+      "method": "PUT",
+      "path": "/users/:id"
+    },
+    "deleteUser": {
+      "method": "DELETE",
+      "path": "/users/:id"
+    },
+    "importExport": {
+      "method": "POST",
+      "path": "/import"
+    },
+    "simulate": {
+      "method": "POST",
+      "path": "/simulate"
+    },
+    "clearLog": {
+      "method": "DELETE",
+      "path": "/log"
+    },
+    "regenerateCertificate": {
+      "method": "POST",
+      "path": "/certificate"
+    },
+    "newToken": {
+      "method": "POST",
+      "path": "/token"
+    },
+    "allowNewController": {
+      "method": "POST",
+      "path": "/controllers/learn"
+    },
+    "removeAllowedIp": {
+      "method": "DELETE",
+      "path": "/controllers/:ip"
+    }
+  }
+}

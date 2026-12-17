@@ -1,0 +1,89 @@
+{
+  "title": {
+    "en": "A digital input was triggered",
+    "nl": "Een digitale ingang is geactiveerd"
+  },
+  "titleFormatted": {
+    "en": "Digital input [[input]] was triggered",
+    "nl": "Digitale ingang [[input]] is geactiveerd"
+  },
+  "args": [
+    {
+      "type": "number",
+      "name": "input",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "title": {
+        "en": "Input (0 = any)",
+        "nl": "Ingang (0 = elke)"
+      },
+      "placeholder": {
+        "en": "0",
+        "nl": "0"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "input_number",
+      "type": "number",
+      "title": {
+        "en": "Input",
+        "nl": "Ingang"
+      },
+      "example": 1
+    },
+    {
+      "name": "trigger",
+      "type": "string",
+      "title": {
+        "en": "Edge",
+        "nl": "Flank"
+      },
+      "example": "posedge"
+    },
+    {
+      "name": "result",
+      "type": "string",
+      "title": {
+        "en": "Result",
+        "nl": "Resultaat"
+      },
+      "example": {
+        "en": "Recognised",
+        "nl": "Herkend"
+      }
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "title": {
+        "en": "Reason",
+        "nl": "Reden"
+      },
+      "example": {
+        "en": "Input disabled",
+        "nl": "Ingang uitgeschakeld"
+      }
+    },
+    {
+      "name": "controller_id",
+      "type": "string",
+      "title": {
+        "en": "Control unit ID",
+        "nl": "Bedieningseenheid-ID"
+      },
+      "example": "4500080101000035"
+    },
+    {
+      "name": "time",
+      "type": "string",
+      "title": {
+        "en": "Time (UTC)",
+        "nl": "Tijd (UTC)"
+      },
+      "example": "2026-12-07T10:22:58Z"
+    }
+  ]
+}

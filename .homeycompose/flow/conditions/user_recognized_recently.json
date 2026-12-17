@@ -1,0 +1,43 @@
+{
+  "title": {
+    "en": "User was !{{|not }}recognised recently",
+    "nl": "Gebruiker is !{{|niet }}recent herkend"
+  },
+  "titleFormatted": {
+    "en": "[[user]] was !{{|not }}recognised in the last [[minutes]] minutes",
+    "nl": "[[user]] is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
+  },
+  "hint": {
+    "en": "Only counts recognitions since the app was last started (max. 24 hours).",
+    "nl": "Telt alleen herkenningen sinds de app gestart is (max. 24 uur)."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "user",
+      "title": {
+        "en": "User",
+        "nl": "Gebruiker"
+      },
+      "placeholder": {
+        "en": "Choose a user",
+        "nl": "Kies een gebruiker"
+      }
+    },
+    {
+      "type": "number",
+      "name": "minutes",
+      "min": 1,
+      "max": 1440,
+      "step": 1,
+      "title": {
+        "en": "Minutes",
+        "nl": "Minuten"
+      },
+      "placeholder": {
+        "en": "5",
+        "nl": "5"
+      }
+    }
+  ]
+}

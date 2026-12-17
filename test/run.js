@@ -351,6 +351,21 @@ async function test(name, fn) {
     assert(real.some(d => !d.name.endsWith('(test)')), 'a real message makes it a real device');
   });
 
+  await test('compose: app.json matches .homeycompose and driver compose files', async () => {
+    const { compose } = require('./compose');
+    const fs = require('fs');
+    const composed = compose(root);
+    const committed = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
+    assert.deepStrictEqual(committed, composed, 'run `node test/compose.js` after changing compose files');
+    const flowFile = JSON.parse(fs.readFileSync(path.join(root, 'drivers/reader/driver.flow.compose.json'), 'utf8'));
+    const ids = flowFile.triggers.map(c => c.id);
+    assert.deepStrictEqual(ids.sort(), ['reader_digital_input', 'reader_finger_filtered', 'reader_finger_recognized', 'reader_finger_recognized_user', 'reader_finger_unknown']);
+    assert(flowFile.triggers.every(c => !(c.args || []).some(a => a.type === 'device')), 'device arg is added by the CLI');
+    const base = JSON.parse(fs.readFileSync(path.join(root, '.homeycompose/app.json'), 'utf8'));
+    assert.strictEqual(base.version, require(path.join(root, 'package.json')).version);
+    assert.strictEqual(base.version, committed.version);
+  });
+
   await test('settings: cloud tab stays hidden until ekey approves', async () => {
     const s = await api.getStatus({ homey });
     assert.strictEqual(s.cloudAvailable, false);

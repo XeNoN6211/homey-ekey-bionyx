@@ -1,0 +1,27 @@
+{
+  "title": {
+    "en": "Someone was !{{|not }}recognised recently",
+    "nl": "Iemand is !{{|niet }}recent herkend"
+  },
+  "titleFormatted": {
+    "en": "Someone was !{{|not }}recognised in the last [[minutes]] minutes",
+    "nl": "Iemand is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
+  },
+  "args": [
+    {
+      "type": "number",
+      "name": "minutes",
+      "min": 1,
+      "max": 1440,
+      "step": 1,
+      "title": {
+        "en": "Minutes",
+        "nl": "Minuten"
+      },
+      "placeholder": {
+        "en": "5",
+        "nl": "5"
+      }
+    }
+  ]
+}

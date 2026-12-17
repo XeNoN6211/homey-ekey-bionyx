@@ -24,8 +24,9 @@ jobs:
         run: |
           VERSION=$(node -p "require('./app.json').version")
           PKG=$(node -p "require('./package.json').version")
-          if [ "$VERSION" != "$PKG" ]; then
-            echo "::error::Version mismatch: app.json=$VERSION, package.json=$PKG"
+          COMPOSE=$(node -p "require('./.homeycompose/app.json').version")
+          if [ "$VERSION" != "$PKG" ] || [ "$VERSION" != "$COMPOSE" ]; then
+            echo "::error::Version mismatch: app.json=$VERSION, package.json=$PKG, .homeycompose/app.json=$COMPOSE"
             exit 1
           fi
           node -e "
