@@ -44,6 +44,13 @@
     "name": "Paul Persoon-van Klooster",
     "email": "paul@paulendiana.nl"
   },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Stefan Schouten"
+      }
+    ]
+  },
   "source": "https://github.com/XeNoN6211/homey-ekey-bionyx",
   "bugs": {
     "url": "https://github.com/XeNoN6211/homey-ekey-bionyx/issues"
