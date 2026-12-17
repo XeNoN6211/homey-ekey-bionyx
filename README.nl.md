@@ -103,6 +103,8 @@ Unit-tests (zonder Homey): `npm test`.
 - ekey developer-forum: Notification API-documentatie (developer.ekey.net)
 - Payloadvelden: `type` (10 vinger / 20 ingang), `result` (10 match, 20 gefilterd, 30 geen match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
 
+Foto app: Stefan Schouten.
+
 Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
 
 ## Hulp & feedback

@@ -1,7 +1,7 @@
 {
   "1.2.1": {
-    "en": "Clearer setup: choose security level TlsAllowSelfSigned and verification \"Access token\" in the ekey app. The token is also accepted without the \"Bearer\" prefix.",
-    "nl": "Duidelijkere uitleg: kies in de ekey-app beveiligingsniveau TlsAllowSelfSigned en bij verificatie \"Access token\". Het token wordt nu ook zonder het voorvoegsel \"Bearer\" geaccepteerd."
+    "en": "Clearer setup: choose security level TlsAllowSelfSigned and verification \"Access token\" in the ekey app. The token is also accepted without the \"Bearer\" prefix. Fixed the settings page that kept loading. New app photo.",
+    "nl": "Duidelijkere uitleg: kies in de ekey-app beveiligingsniveau TlsAllowSelfSigned en bij verificatie \"Access token\". Het token wordt nu ook zonder het voorvoegsel \"Bearer\" geaccepteerd. De instellingenpagina bleef laden; opgelost. Nieuwe app-foto."
   },
   "1.2.0": {
     "en": "Better security: every message must carry a secret token and come from your ekey control unit, and repeated failed attempts are blocked. The setup steps are now shown when you add the scanner. New photos, a scanner icon and a clearer settings page.",

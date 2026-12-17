@@ -351,11 +351,29 @@ function copyFrom(id, btn) {
 
 async function refresh() { try { render(await api('GET', '/status')); } catch (e) { msg(e.message || String(e), false); } }
 
+function detectLanguage() {
+  // The settings view has no getLanguage(); the app's locales tell us which
+  // language Homey uses. Fall back to the browser language.
+  try {
+    const lang = Homey.__('settings.language');
+    if (lang && I18N[lang]) return lang;
+  } catch (e) { /* ignore */ }
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  return I18N[nav] ? nav : 'en';
+}
+
 function onHomeyReady(homey) {
   Homey = homey;
-  Homey.getLanguage((err, lang) => {
-    L = I18N[lang] || I18N.en; applyLabels(); refresh().then(() => Homey.ready());
-  });
+  // Always tell Homey the page is ready, even if something below fails,
+  // otherwise the settings screen keeps showing a spinner.
+  try {
+    L = I18N[detectLanguage()] || I18N.en;
+    applyLabels();
+  } catch (e) {
+    console.error(e);
+  }
+  Homey.ready();
+  refresh();
 
   $('save').addEventListener('click', async () => {
     try {

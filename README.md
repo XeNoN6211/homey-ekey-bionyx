@@ -111,6 +111,8 @@ Questions, bug reports and test results are welcome in the [Homey Community topi
 
 MIT © Paul Persoon-van Klooster
 
+App photo: Stefan Schouten.
+
 This app is an independent project and is not affiliated with ekey biometric systems GmbH.
 
 ## Releases

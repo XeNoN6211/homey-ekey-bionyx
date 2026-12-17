@@ -19,5 +19,8 @@
       "waiting": "Sla de instellingen op in de ekey-app en scan een vinger. Na het eerste bericht verschijnt de scanner in de volgende stap.",
       "received": "Berichten van {n} ekey-apparaat/apparaten ontvangen. Druk op Volgende om ze toe te voegen."
     }
+  },
+  "settings": {
+    "language": "nl"
   }
 }

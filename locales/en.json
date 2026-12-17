@@ -19,5 +19,8 @@
       "waiting": "Save the settings in the ekey app and scan a finger. The scanner appears in the next step after the first message.",
       "received": "Messages from {n} ekey device(s) received. Press Next to add them."
     }
+  },
+  "settings": {
+    "language": "en"
   }
 }
