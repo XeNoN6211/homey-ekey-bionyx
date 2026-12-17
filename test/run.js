@@ -201,6 +201,8 @@ async function test(name, fn) {
     assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: `Basic ${basic}` })).status, 401, 'basic must not be accepted');
     assert.strictEqual((await post('/api/notification/finger', MATCH)).status, 200);
     assert.strictEqual((await post('/api/notification/finger', MATCH, { 'X-Api-Key': store.token })).status, 200);
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: store.token })).status, 200, 'token without Bearer');
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: `Token ${store.token}` })).status, 401);
     await assert.rejects(app.setConfig({ token: '' }), /16/);
     await assert.rejects(app.setConfig({ token: 'short' }), /16/);
     assert(!api.notificationFinger && !manifest.api.notificationFinger, 'public Web API endpoint must be gone');
@@ -312,6 +314,9 @@ async function test(name, fn) {
     assert.strictEqual(setup.httpsBaseUrl, `https://192.168.1.50:${HTTPS_PORT}`);
     assert.strictEqual(setup.token, store.token);
     assert(setup.certificate.includes('BEGIN CERTIFICATE'));
+    const nl = JSON.parse(require('fs').readFileSync(path.join(root, 'locales/nl.json'), 'utf8')).pair.setup;
+    assert(/Access token/.test(nl.verificationValue) && !/OAuth/.test(nl.verificationValue), 'guide must say Access token');
+    assert.strictEqual(nl.securityHttps, 'TlsAllowSelfSigned');
     assert(Array.isArray(await handlers.list_devices()));
     const pair = manifest.drivers[0].pair.map(v => v.id);
     assert.deepStrictEqual(pair, ['setup', 'list_devices', 'add_devices']);
