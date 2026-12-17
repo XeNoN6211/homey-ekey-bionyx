@@ -9,16 +9,18 @@
       "timeout": "Time-out",
       "timeoutValue": "Standaard laten staan (bijv. 6,0 s).",
       "security": "Beveiligingsniveau",
-      "securityHttps": "TlsPinnedCertificate (plak het certificaat hieronder), of TlsAllowSelfSigned",
+      "securityHttps": "TlsAllowSelfSigned",
       "securityHttp": "AllowHttp",
       "verification": "Verificatie",
-      "verificationValue": "OAuth 2.0-toegangstoken, met dit token:",
-      "certificate": "Certificaat (alleen bij TlsPinnedCertificate)",
-      "warning": "Kies niet TlsWithCACheck. Een Homey op je lokale netwerk kan geen certificaat van een officiële instantie hebben, dus er komt dan niets binnen.",
+      "verificationValue": "Access token, en plak dit token:",
+      "warning": "Kies niet TlsWithCACheck, en bij Verificatie niet OAuth-verificatie (dat vraagt om een Client-ID). Dan komt er niets binnen.",
       "copy": "Kopieer",
       "copied": "Gekopieerd",
       "waiting": "Sla de instellingen op in de ekey-app en scan een vinger. Na het eerste bericht verschijnt de scanner in de volgende stap.",
       "received": "Berichten van {n} ekey-apparaat/apparaten ontvangen. Druk op Volgende om ze toe te voegen."
     }
+  },
+  "settings": {
+    "language": "nl"
   }
 }

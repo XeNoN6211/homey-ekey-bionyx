@@ -24,11 +24,6 @@
     <tr><td data-t="security"></td><td id="sec"></td></tr>
     <tr><td data-t="verification"></td><td><span data-t="verificationValue"></span><br><span class="val" id="token"></span><br><button class="homey-button-secondary-small" data-copy="token" data-t="copy"></button></td></tr>
   </table>
-  <div id="certBox">
-    <p><strong data-t="certificate"></strong></p>
-    <textarea id="cert" readonly></textarea>
-    <button class="homey-button-secondary-small" data-copy="cert" data-t="copy"></button>
-  </div>
   <div class="warn" data-t="warning"></div>
   <p class="muted" id="state"></p>
 </div>
@@ -52,8 +47,6 @@
       : (data.baseUrl || `http://<homey-ip>:${data.port}`);
     $('sec').textContent = https ? t('securityHttps') : t('securityHttp');
     $('token').textContent = data.token || '';
-    $('certBox').style.display = https ? '' : 'none';
-    $('cert').value = data.certificate || '';
     $('state').innerHTML = data.seenDevices
       ? `<span class="ok">${t('received').replace('{n}', data.seenDevices)}</span>`
       : t('waiting');

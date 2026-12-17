@@ -62,13 +62,6 @@
         <tr><td id="g-auth"></td><td id="v-auth"></td></tr>
       </tbody>
     </table>
-    <div id="certBox">
-      <p><strong id="g-cert"></strong></p>
-      <p class="muted" id="certHelp"></p>
-      <textarea class="pem" id="cert" readonly></textarea>
-      <div class="btns"><button class="homey-button-secondary-small" data-copy="cert"></button></div>
-      <p class="muted" id="certInfo"></p>
-    </div>
     <div class="warn" id="caWarn"></div>
     <p id="msg"></p>
 
@@ -88,6 +81,13 @@
         <p class="muted" id="tokenHelp"></p>
       </div>
       <button class="homey-button-primary-full" id="save"></button>
+      <div id="certBox">
+      <p><strong id="g-cert"></strong></p>
+      <p class="muted" id="certHelp"></p>
+      <textarea class="pem" id="cert" readonly></textarea>
+      <div class="btns"><button class="homey-button-secondary-small" data-copy="cert"></button></div>
+      <p class="muted" id="certInfo"></p>
+    </div>
       <div class="btns" style="margin-top:10px">
         <button class="homey-button-secondary-small" id="regen"></button>
       </div>
@@ -173,17 +173,17 @@ const I18N = {
     modeHttps: 'Veilig (HTTPS) – aanbevolen', modeHttp: 'Eenvoudig (HTTP, minder veilig)',
     gUrl: 'URL', gTimeout: 'Time-out', gSec: 'Beveiligingsniveau', gAuth: 'Verificatie', copy: 'Kopieer', copied: 'Gekopieerd',
     timeout: 'Laat de standaardwaarde staan (bijv. 6,0 s).',
-    secHttps: '<b>TlsPinnedCertificate</b> (veiligst) en plak het certificaat hieronder. Of kies <b>TlsAllowSelfSigned</b>; dan is geen certificaat nodig.',
+    secHttps: '<b>TlsAllowSelfSigned</b>',
     secHttp: '<b>AllowHttp</b>',
-    authToken: 'De optie met <b>OAuth 2.0-toegangstoken</b> (Bearer), met als token (verplicht): ',
-    gCert: 'Certificaat (alleen bij TlsPinnedCertificate)',
-    certHelp: 'Kopieer dit volledige blok, inclusief de BEGIN- en END-regels, naar het certificaatveld in de ekey-app.',
+    authToken: '<b>Access token</b> (niet OAuth-verificatie), en plak dit token (verplicht): ',
+    gCert: 'Certificaat voor TlsPinnedCertificate',
+    certHelp: 'Alleen nodig als je ekey-app bij TlsPinnedCertificate om een certificaat vraagt. Kopieer dan dit volledige blok, inclusief de BEGIN- en END-regels.',
     certInfo: 'Vingerafdruk (SHA-256): {fp} · gemaakt voor IP {ip} · geldig tot {to}',
-    caWarn: 'Kies niet <b>TlsWithCACheck</b> (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-controller stuurt dan niets door.',
+    caWarn: 'Kies niet <b>TlsWithCACheck</b> (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-controller stuurt dan niets door. Kies bij Verificatie ook niet <b>OAuth-verificatie</b>; dat vraagt om een Client-ID en is niet bedoeld voor Homey.',
     adv: 'Geavanceerd', regen: 'Nieuw certificaat maken',
     regenHelp: 'Alleen nodig als het IP-adres van je Homey is veranderd. Daarna moet je het nieuwe certificaat opnieuw in de ekey-app plakken (bij TlsPinnedCertificate).',
     regenConfirm: 'Nieuw certificaat gemaakt. Plak het opnieuw in de ekey-app als je TlsPinnedCertificate gebruikt.',
-    tokenHelp: 'Homey accepteert alleen berichten met dit token (minimaal 16 tekens). Kies in de ekey-app bij Verificatie de optie met OAuth 2.0-toegangstoken en vul hetzelfde token in.',
+    tokenHelp: 'Homey accepteert alleen berichten met dit token (minimaal 16 tekens). Kies in de ekey-app bij Verificatie <b>Access token</b> en plak hetzelfde token.',
     saved: 'Opgeslagen', users: 'Gebruikers', name: 'Naam', seen: 'Laatst gezien',
     usersHelp: 'Gebruikers verschijnen hier automatisch zodra hun vinger herkend is. Geef ze een naam voor in je Flows.',
     noUsers: 'Nog geen gebruikers ontvangen.', del: 'Verwijder',
@@ -213,17 +213,17 @@ const I18N = {
     modeHttps: 'Secure (HTTPS) – recommended', modeHttp: 'Simple (HTTP, less secure)',
     gUrl: 'URL', gTimeout: 'Timeout', gSec: 'Security level', gAuth: 'Verification', copy: 'Copy', copied: 'Copied',
     timeout: 'Keep the default value (e.g. 6.0 s).',
-    secHttps: '<b>TlsPinnedCertificate</b> (most secure) and paste the certificate below. Or choose <b>TlsAllowSelfSigned</b>; then no certificate is needed.',
+    secHttps: '<b>TlsAllowSelfSigned</b>',
     secHttp: '<b>AllowHttp</b>',
-    authToken: 'The option with <b>OAuth 2.0 access token</b> (Bearer), with this token (required): ',
-    gCert: 'Certificate (only for TlsPinnedCertificate)',
-    certHelp: 'Copy this whole block, including the BEGIN and END lines, into the certificate field in the ekey app.',
+    authToken: '<b>Access token</b> (not OAuth verification), and paste this token (required): ',
+    gCert: 'Certificate for TlsPinnedCertificate',
+    certHelp: 'Only needed if your ekey app asks for a certificate with TlsPinnedCertificate. Then copy this whole block, including the BEGIN and END lines.',
     certInfo: 'Fingerprint (SHA-256): {fp} · created for IP {ip} · valid until {to}',
-    caWarn: 'Do not choose <b>TlsWithCACheck</b> (the default in the ekey app). It requires a certificate from an official certificate authority, which a Homey on your local network cannot have. The ekey control unit then sends nothing.',
+    caWarn: 'Do not choose <b>TlsWithCACheck</b> (the default in the ekey app). It requires a certificate from an official certificate authority, which a Homey on your local network cannot have. The ekey control unit then sends nothing. Also do not choose <b>OAuth verification</b> under Verification; it asks for a Client ID and is not meant for Homey.',
     adv: 'Advanced', regen: 'Create new certificate',
     regenHelp: 'Only needed if your Homey\'s IP address changed. Afterwards, paste the new certificate into the ekey app again (with TlsPinnedCertificate).',
     regenConfirm: 'New certificate created. Paste it into the ekey app again if you use TlsPinnedCertificate.',
-    tokenHelp: 'Homey only accepts messages that carry this token (at least 16 characters). In the ekey app, choose the OAuth 2.0 access token option under Verification and enter the same token.',
+    tokenHelp: 'Homey only accepts messages that carry this token (at least 16 characters). In the ekey app, choose <b>Access token</b> under Verification and paste the same token.',
     saved: 'Saved', users: 'Users', name: 'Name', seen: 'Last seen',
     usersHelp: 'Users appear here automatically once their finger is recognised. Give them a name to use in your Flows.',
     noUsers: 'No users received yet.', del: 'Delete',
@@ -252,7 +252,7 @@ function msg(text, ok) { const el = $('msg'); el.textContent = text || ''; el.cl
 function applyLabels() {
   $('subtitle').textContent = L.subtitle; $('community').textContent = L.community; $('l-conn').textContent = L.conn;
   $('l-port').textContent = L.port; $('l-httpsPort').textContent = L.httpsPort; $('l-token').textContent = L.token; $('save').textContent = L.save;
-  $('guideIntro').textContent = L.guideIntro; $('tokenHelp').textContent = L.tokenHelp;
+  $('guideIntro').textContent = L.guideIntro; $('tokenHelp').innerHTML = L.tokenHelp;
   $('t-local').textContent = L.tabLocal; $('t-cloud').textContent = L.tabCloud;
   $('l-cloud').textContent = L.cloud; $('cloudText').textContent = L.cloudText;
   $('l-sec').textContent = L.sec; $('secHelp').textContent = L.secHelp; $('l-ips').textContent = L.ips;
@@ -331,7 +331,6 @@ function renderGuide() {
     : (s.baseUrl || `http://<homey-ip>:${s.port}`);
   $('v-sec').innerHTML = https ? L.secHttps : L.secHttp;
   $('v-auth').innerHTML = `${L.authToken}<span class="val" id="v-token">${esc(s.token)}</span><button class="homey-button-secondary-small copy" data-copy="v-token">${esc(L.copy)}</button>`;
-  $('certBox').style.display = https ? '' : 'none';
   if ($('cert').value !== (s.certificate || '')) $('cert').value = s.certificate || '';
   $('certInfo').textContent = s.certificateFingerprint
     ? L.certInfo.replace('{fp}', s.certificateFingerprint).replace('{ip}', s.certificateIp || '-').replace('{to}', fmt(s.certificateValidTo))
@@ -352,11 +351,29 @@ function copyFrom(id, btn) {
 
 async function refresh() { try { render(await api('GET', '/status')); } catch (e) { msg(e.message || String(e), false); } }
 
+function detectLanguage() {
+  // The settings view has no getLanguage(); the app's locales tell us which
+  // language Homey uses. Fall back to the browser language.
+  try {
+    const lang = Homey.__('settings.language');
+    if (lang && I18N[lang]) return lang;
+  } catch (e) { /* ignore */ }
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  return I18N[nav] ? nav : 'en';
+}
+
 function onHomeyReady(homey) {
   Homey = homey;
-  Homey.getLanguage((err, lang) => {
-    L = I18N[lang] || I18N.en; applyLabels(); refresh().then(() => Homey.ready());
-  });
+  // Always tell Homey the page is ready, even if something below fails,
+  // otherwise the settings screen keeps showing a spinner.
+  try {
+    L = I18N[detectLanguage()] || I18N.en;
+    applyLabels();
+  } catch (e) {
+    console.error(e);
+  }
+  Homey.ready();
+  refresh();
 
   $('save').addEventListener('click', async () => {
     try {

@@ -1,6 +1,6 @@
 {
   "id": "nl.xenon62.ekey",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -43,6 +43,13 @@
   "author": {
     "name": "Paul Persoon-van Klooster",
     "email": "paul@paulendiana.nl"
+  },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Stefan Schouten"
+      }
+    ]
   },
   "source": "https://github.com/XeNoN6211/homey-ekey-bionyx",
   "bugs": {

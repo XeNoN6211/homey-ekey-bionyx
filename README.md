@@ -52,8 +52,8 @@ homey app install
 |---|---|---|
 | **URL** | `https://<homey-ip>:8766` | `http://<homey-ip>:8765` |
 | **Timeout** | keep the default (e.g. 6.0 s) | keep the default |
-| **Security level** | **TlsPinnedCertificate** + paste the certificate from the settings page, or **TlsAllowSelfSigned** | **AllowHttp** |
-| **Verification** | **OAuth 2.0 access token**, with the token shown by the app (required) | same |
+| **Security level** | **TlsAllowSelfSigned** | **AllowHttp** |
+| **Verification** | **Access token**, and paste the token shown by the app (required). Not *OAuth verification*. | same |
 
 4. Scan a finger. The user appears on the settings page; give them a name.
 5. Add the scanner or control unit via *Add device → ekey bionyx* (it appears after the first event).
@@ -69,10 +69,10 @@ The app creates its own certificate (RSA 2048, valid for 20 years) the first tim
 
 The scans can start Flows that open a door or disarm an alarm, so the receiver is protected in several layers:
 
-- **Secret token, always required.** The app creates a random token on first start. The ekey control unit sends it with every message (*Verification → OAuth 2.0 access token*, sent as `Authorization: Bearer`). Messages without the right token are rejected; the comparison is done in constant time.
+- **Secret token, always required.** The app creates a random token on first start. The ekey control unit sends it with every message (*Verification → Access token*, sent in the `Authorization` header). Messages without the right token are rejected; the comparison is done in constant time.
 - **Only your ekey control unit.** The first address that sends a valid message is remembered; messages from any other address are rejected. A new control unit can be allowed for 10 minutes from the settings page.
 - **Brute-force protection.** At most 20 requests per 10 seconds per address, and an address is blocked for 10 minutes after 10 wrong attempts.
-- **Encryption.** With the recommended HTTPS setting and *TlsPinnedCertificate*, messages and token are encrypted and the control unit only talks to your own Homey. With plain HTTP (*AllowHttp*) the token travels unencrypted on your local network, so use that only on a trusted network.
+- **Encryption.** With the recommended HTTPS setting (*TlsAllowSelfSigned*), messages and token are encrypted. If your ekey app offers a certificate field with *TlsPinnedCertificate*, you can pin the certificate from *Advanced* on the settings page, so the control unit only talks to your own Homey. With plain HTTP (*AllowHttp*) the token travels unencrypted on your local network, so use that only on a trusted network.
 - **No other entry points.** The app has no public Homey Web API endpoints for notifications; the settings page and pairing screen require a Homey login.
 - Rejected requests are shown on the settings page and in the app log.
 
@@ -110,6 +110,11 @@ Questions, bug reports and test results are welcome in the [Homey Community topi
 ## License
 
 MIT © Paul Persoon-van Klooster
+
+## Credits
+
+- **Paul Persoon-van Klooster**: author
+- **Stefan Schouten**: co-developer and tester; app photo
 
 This app is an independent project and is not affiliated with ekey biometric systems GmbH.
 

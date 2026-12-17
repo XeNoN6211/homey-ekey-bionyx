@@ -52,8 +52,8 @@ homey app install
 |---|---|---|
 | **URL** | `https://<homey-ip>:8766` | `http://<homey-ip>:8765` |
 | **Time-out** | standaard laten staan (bijv. 6,0 s) | standaard laten staan |
-| **Beveiligingsniveau** | **TlsPinnedCertificate** + het certificaat van de instellingenpagina plakken, of **TlsAllowSelfSigned** | **AllowHttp** |
-| **Verificatie** | **OAuth 2.0-toegangstoken**, met het token dat de app toont (verplicht) | hetzelfde |
+| **Beveiligingsniveau** | **TlsAllowSelfSigned** | **AllowHttp** |
+| **Verificatie** | **Access token**, en plak het token dat de app toont (verplicht). Niet *OAuth-verificatie*. | hetzelfde |
 
 4. Scan een vinger. De gebruiker verschijnt op de instellingenpagina; geef hem een naam.
 5. Voeg via *Apparaat toevoegen → ekey bionyx* de scanner/bedieningseenheid toe (verschijnt na het eerste event).
@@ -69,10 +69,10 @@ De app maakt bij de eerste start zelf een certificaat aan (RSA 2048, 20 jaar gel
 
 Een scan kan Flows starten die een deur openen of een alarm uitschakelen. De ontvanger is daarom op meerdere manieren beveiligd:
 
-- **Geheim token, altijd verplicht.** De app maakt bij de eerste start een willekeurig token aan. De ekey-bedieningseenheid stuurt het bij elk bericht mee (*Verificatie → OAuth 2.0-toegangstoken*, als `Authorization: Bearer`). Berichten zonder het juiste token worden geweigerd; de vergelijking gebeurt in constante tijd.
+- **Geheim token, altijd verplicht.** De app maakt bij de eerste start een willekeurig token aan. De ekey-bedieningseenheid stuurt het bij elk bericht mee (*Verificatie → Access token*, in de `Authorization`-header). Berichten zonder het juiste token worden geweigerd; de vergelijking gebeurt in constante tijd.
 - **Alleen jouw ekey-bedieningseenheid.** Het eerste adres dat een geldig bericht stuurt, wordt onthouden; berichten van andere adressen worden geweigerd. Een nieuwe bedieningseenheid kun je 10 minuten toestaan via de instellingenpagina.
 - **Bescherming tegen raden.** Maximaal 20 verzoeken per 10 seconden per adres, en na 10 foute pogingen wordt een adres 10 minuten geblokkeerd.
-- **Versleuteling.** Met de aanbevolen HTTPS-instelling en *TlsPinnedCertificate* zijn berichten en token versleuteld en praat de bedieningseenheid alleen met jouw Homey. Bij gewoon HTTP (*AllowHttp*) gaat het token onversleuteld over je lokale netwerk; gebruik dat alleen op een vertrouwd netwerk.
+- **Versleuteling.** Met de aanbevolen HTTPS-instelling (*TlsAllowSelfSigned*) zijn berichten en token versleuteld. Biedt je ekey-app bij *TlsPinnedCertificate* een certificaatveld, dan kun je het certificaat uit *Geavanceerd* op de instellingenpagina vastpinnen, zodat de bedieningseenheid alleen met jouw Homey praat. Bij gewoon HTTP (*AllowHttp*) gaat het token onversleuteld over je lokale netwerk; gebruik dat alleen op een vertrouwd netwerk.
 - **Geen andere ingangen.** De app heeft geen openbare Homey Web API-endpoints voor meldingen; de instellingenpagina en het koppelscherm vereisen een Homey-login.
 - Geweigerde verzoeken zie je op de instellingenpagina en in de app-log.
 
@@ -102,6 +102,11 @@ Unit-tests (zonder Homey): `npm test`.
 
 - ekey developer-forum: Notification API-documentatie (developer.ekey.net)
 - Payloadvelden: `type` (10 vinger / 20 ingang), `result` (10 match, 20 gefilterd, 30 geen match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
+
+## Credits
+
+- **Paul Persoon-van Klooster**: auteur
+- **Stefan Schouten**: mede-ontwikkelaar en tester; foto van de app
 
 Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
 
