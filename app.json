@@ -1,6 +1,6 @@
 {
   "id": "nl.xenon62.ekey",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -103,16 +103,16 @@
     }
   },
   "capabilities": {
-    "ekey_last_user": {
+    "ekey_last_event": {
       "type": "string",
       "title": {
-        "en": "Last user",
-        "nl": "Laatste gebruiker"
+        "en": "Last event",
+        "nl": "Laatste event"
       },
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "icon": "/assets/capabilities/user.svg"
+      "icon": "/assets/capabilities/clock.svg"
     },
     "ekey_last_finger": {
       "type": "string",
@@ -136,20 +136,216 @@
       "uiComponent": "sensor",
       "icon": "/assets/capabilities/result.svg"
     },
-    "ekey_last_event": {
+    "ekey_last_user": {
       "type": "string",
       "title": {
-        "en": "Last event",
-        "nl": "Laatste event"
+        "en": "Last user",
+        "nl": "Laatste gebruiker"
       },
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "icon": "/assets/capabilities/clock.svg"
+      "icon": "/assets/capabilities/user.svg"
     }
   },
   "flow": {
     "triggers": [
+      {
+        "id": "digital_input",
+        "title": {
+          "en": "A digital input was triggered",
+          "nl": "Een digitale ingang is geactiveerd"
+        },
+        "titleFormatted": {
+          "en": "Digital input [[input]] was triggered",
+          "nl": "Digitale ingang [[input]] is geactiveerd"
+        },
+        "args": [
+          {
+            "type": "number",
+            "name": "input",
+            "min": 0,
+            "max": 16,
+            "step": 1,
+            "title": {
+              "en": "Input (0 = any)",
+              "nl": "Ingang (0 = elke)"
+            },
+            "placeholder": {
+              "en": "0",
+              "nl": "0"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "input_number",
+            "type": "number",
+            "title": {
+              "en": "Input",
+              "nl": "Ingang"
+            },
+            "example": 1
+          },
+          {
+            "name": "trigger",
+            "type": "string",
+            "title": {
+              "en": "Edge",
+              "nl": "Flank"
+            },
+            "example": "posedge"
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Input disabled",
+              "nl": "Ingang uitgeschakeld"
+            }
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
+      {
+        "id": "finger_filtered",
+        "title": {
+          "en": "A finger was recognised but blocked",
+          "nl": "Een vinger is herkend maar geweigerd"
+        },
+        "hint": {
+          "en": "Recognised, but a time schedule or a deactivated user prevented access.",
+          "nl": "Herkend, maar een tijdschema of uitgeschakelde gebruiker verhinderde toegang."
+        },
+        "tokens": [
+          {
+            "name": "user_name",
+            "type": "string",
+            "title": {
+              "en": "User",
+              "nl": "Gebruiker"
+            },
+            "example": {
+              "en": "Paul",
+              "nl": "Paul"
+            }
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "title": {
+              "en": "User ID",
+              "nl": "Gebruikers-ID"
+            },
+            "example": "tKlLpvUa"
+          },
+          {
+            "name": "finger",
+            "type": "string",
+            "title": {
+              "en": "Finger",
+              "nl": "Vinger"
+            },
+            "example": {
+              "en": "Right index finger",
+              "nl": "Rechter wijsvinger"
+            }
+          },
+          {
+            "name": "finger_index",
+            "type": "number",
+            "title": {
+              "en": "Finger index",
+              "nl": "Vingernummer"
+            },
+            "example": 2
+          },
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result",
+              "nl": "Resultaat"
+            },
+            "example": {
+              "en": "Recognised",
+              "nl": "Herkend"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden"
+            },
+            "example": {
+              "en": "Time schedule",
+              "nl": "Tijdschema"
+            }
+          },
+          {
+            "name": "reader_id",
+            "type": "string",
+            "title": {
+              "en": "Scanner ID",
+              "nl": "Scanner-ID"
+            },
+            "example": "4500070101000025"
+          },
+          {
+            "name": "controller_id",
+            "type": "string",
+            "title": {
+              "en": "Control unit ID",
+              "nl": "Bedieningseenheid-ID"
+            },
+            "example": "4500080101000035"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "title": {
+              "en": "Time (UTC)",
+              "nl": "Tijd (UTC)"
+            },
+            "example": "2026-12-07T10:22:58Z"
+          }
+        ]
+      },
       {
         "id": "finger_recognized",
         "title": {
@@ -377,112 +573,6 @@
         ]
       },
       {
-        "id": "finger_filtered",
-        "title": {
-          "en": "A finger was recognised but blocked",
-          "nl": "Een vinger is herkend maar geweigerd"
-        },
-        "hint": {
-          "en": "Recognised, but a time schedule or a deactivated user prevented access.",
-          "nl": "Herkend, maar een tijdschema of uitgeschakelde gebruiker verhinderde toegang."
-        },
-        "tokens": [
-          {
-            "name": "user_name",
-            "type": "string",
-            "title": {
-              "en": "User",
-              "nl": "Gebruiker"
-            },
-            "example": {
-              "en": "Paul",
-              "nl": "Paul"
-            }
-          },
-          {
-            "name": "user_id",
-            "type": "string",
-            "title": {
-              "en": "User ID",
-              "nl": "Gebruikers-ID"
-            },
-            "example": "tKlLpvUa"
-          },
-          {
-            "name": "finger",
-            "type": "string",
-            "title": {
-              "en": "Finger",
-              "nl": "Vinger"
-            },
-            "example": {
-              "en": "Right index finger",
-              "nl": "Rechter wijsvinger"
-            }
-          },
-          {
-            "name": "finger_index",
-            "type": "number",
-            "title": {
-              "en": "Finger index",
-              "nl": "Vingernummer"
-            },
-            "example": 2
-          },
-          {
-            "name": "result",
-            "type": "string",
-            "title": {
-              "en": "Result",
-              "nl": "Resultaat"
-            },
-            "example": {
-              "en": "Recognised",
-              "nl": "Herkend"
-            }
-          },
-          {
-            "name": "reason",
-            "type": "string",
-            "title": {
-              "en": "Reason",
-              "nl": "Reden"
-            },
-            "example": {
-              "en": "Time schedule",
-              "nl": "Tijdschema"
-            }
-          },
-          {
-            "name": "reader_id",
-            "type": "string",
-            "title": {
-              "en": "Scanner ID",
-              "nl": "Scanner-ID"
-            },
-            "example": "4500070101000025"
-          },
-          {
-            "name": "controller_id",
-            "type": "string",
-            "title": {
-              "en": "Control unit ID",
-              "nl": "Bedieningseenheid-ID"
-            },
-            "example": "4500080101000035"
-          },
-          {
-            "name": "time",
-            "type": "string",
-            "title": {
-              "en": "Time (UTC)",
-              "nl": "Tijd (UTC)"
-            },
-            "example": "2026-12-07T10:22:58Z"
-          }
-        ]
-      },
-      {
         "id": "finger_unknown",
         "title": {
           "en": "An unknown finger was scanned",
@@ -564,108 +654,11 @@
         ]
       },
       {
-        "id": "digital_input",
-        "title": {
-          "en": "A digital input was triggered",
-          "nl": "Een digitale ingang is geactiveerd"
-        },
-        "titleFormatted": {
-          "en": "Digital input [[input]] was triggered",
-          "nl": "Digitale ingang [[input]] is geactiveerd"
-        },
-        "args": [
-          {
-            "type": "number",
-            "name": "input",
-            "min": 0,
-            "max": 16,
-            "step": 1,
-            "title": {
-              "en": "Input (0 = any)",
-              "nl": "Ingang (0 = elke)"
-            },
-            "placeholder": {
-              "en": "0",
-              "nl": "0"
-            }
-          }
-        ],
-        "tokens": [
-          {
-            "name": "input_number",
-            "type": "number",
-            "title": {
-              "en": "Input",
-              "nl": "Ingang"
-            },
-            "example": 1
-          },
-          {
-            "name": "trigger",
-            "type": "string",
-            "title": {
-              "en": "Edge",
-              "nl": "Flank"
-            },
-            "example": "posedge"
-          },
-          {
-            "name": "result",
-            "type": "string",
-            "title": {
-              "en": "Result",
-              "nl": "Resultaat"
-            },
-            "example": {
-              "en": "Recognised",
-              "nl": "Herkend"
-            }
-          },
-          {
-            "name": "reason",
-            "type": "string",
-            "title": {
-              "en": "Reason",
-              "nl": "Reden"
-            },
-            "example": {
-              "en": "Input disabled",
-              "nl": "Ingang uitgeschakeld"
-            }
-          },
-          {
-            "name": "controller_id",
-            "type": "string",
-            "title": {
-              "en": "Control unit ID",
-              "nl": "Bedieningseenheid-ID"
-            },
-            "example": "4500080101000035"
-          },
-          {
-            "name": "time",
-            "type": "string",
-            "title": {
-              "en": "Time (UTC)",
-              "nl": "Tijd (UTC)"
-            },
-            "example": "2026-12-07T10:22:58Z"
-          }
-        ]
-      },
-      {
         "id": "reader_finger_recognized",
         "title": {
           "en": "A finger was recognised",
           "nl": "Een vinger is herkend"
         },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=reader"
-          }
-        ],
         "tokens": [
           {
             "name": "user_name",
@@ -759,6 +752,13 @@
               "nl": "Tijd (UTC)"
             },
             "example": "2026-12-07T10:22:58Z"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
           }
         ]
       },
@@ -893,13 +893,6 @@
           "en": "A finger was recognised but blocked",
           "nl": "Een vinger is herkend maar geweigerd"
         },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=reader"
-          }
-        ],
         "tokens": [
           {
             "name": "user_name",
@@ -994,6 +987,13 @@
             },
             "example": "2026-12-07T10:22:58Z"
           }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          }
         ]
       },
       {
@@ -1002,13 +1002,6 @@
           "en": "An unknown finger was scanned",
           "nl": "Een onbekende vinger is gescand"
         },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=reader"
-          }
-        ],
         "tokens": [
           {
             "name": "finger",
@@ -1082,6 +1075,13 @@
             },
             "example": "2026-12-07T10:22:58Z"
           }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          }
         ]
       },
       {
@@ -1090,13 +1090,6 @@
           "en": "A digital input was triggered",
           "nl": "Een digitale ingang is geactiveerd"
         },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=reader"
-          }
-        ],
         "tokens": [
           {
             "name": "input_number",
@@ -1158,10 +1151,45 @@
             },
             "example": "2026-12-07T10:22:58Z"
           }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=reader"
+          }
         ]
       }
     ],
     "conditions": [
+      {
+        "id": "anyone_recognized_recently",
+        "title": {
+          "en": "Someone was !{{|not }}recognised recently",
+          "nl": "Iemand is !{{|niet }}recent herkend"
+        },
+        "titleFormatted": {
+          "en": "Someone was !{{|not }}recognised in the last [[minutes]] minutes",
+          "nl": "Iemand is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
+        },
+        "args": [
+          {
+            "type": "number",
+            "name": "minutes",
+            "min": 1,
+            "max": 1440,
+            "step": 1,
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten"
+            },
+            "placeholder": {
+              "en": "5",
+              "nl": "5"
+            }
+          }
+        ]
+      },
       {
         "id": "user_recognized_recently",
         "title": {
@@ -1189,34 +1217,6 @@
               "nl": "Kies een gebruiker"
             }
           },
-          {
-            "type": "number",
-            "name": "minutes",
-            "min": 1,
-            "max": 1440,
-            "step": 1,
-            "title": {
-              "en": "Minutes",
-              "nl": "Minuten"
-            },
-            "placeholder": {
-              "en": "5",
-              "nl": "5"
-            }
-          }
-        ]
-      },
-      {
-        "id": "anyone_recognized_recently",
-        "title": {
-          "en": "Someone was !{{|not }}recognised recently",
-          "nl": "Iemand is !{{|niet }}recent herkend"
-        },
-        "titleFormatted": {
-          "en": "Someone was !{{|not }}recognised in the last [[minutes]] minutes",
-          "nl": "Iemand is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
-        },
-        "args": [
           {
             "type": "number",
             "name": "minutes",

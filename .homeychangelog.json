@@ -1,4 +1,8 @@
 {
+  "1.2.2": {
+    "en": "Internal clean-up: the scanner's Flow cards are now defined the standard way. Your Flows keep working.",
+    "nl": "Interne opschoning: de Flow-kaarten van de scanner zijn nu op de standaardmanier gedefinieerd. Je Flows blijven werken."
+  },
   "1.2.1": {
     "en": "Clearer setup: choose security level TlsAllowSelfSigned and verification \"Access token\" in the ekey app. The token is also accepted without the \"Bearer\" prefix. Fixed the settings page that kept loading. New app photo.",
     "nl": "Duidelijkere uitleg: kies in de ekey-app beveiligingsniveau TlsAllowSelfSigned en bij verificatie \"Access token\". Het token wordt nu ook zonder het voorvoegsel \"Bearer\" geaccepteerd. De instellingenpagina bleef laden; opgelost. Nieuwe app-foto."

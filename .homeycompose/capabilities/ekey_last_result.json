@@ -1,0 +1,11 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Last result",
+    "nl": "Laatste resultaat"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/result.svg"
+}

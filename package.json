@@ -1,6 +1,6 @@
 {
   "name": "nl.xenon62.ekey",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "ekey bionyx fingerprint scanner for Homey (local Notification API)",
   "main": "app.js",
   "scripts": {

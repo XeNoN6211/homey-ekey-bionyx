@@ -1,0 +1,53 @@
+{
+  "name": {
+    "en": "ekey scanner / control unit",
+    "nl": "ekey scanner / bedieningseenheid"
+  },
+  "class": "sensor",
+  "capabilities": [
+    "ekey_last_user",
+    "ekey_last_finger",
+    "ekey_last_result",
+    "ekey_last_event",
+    "alarm_generic"
+  ],
+  "capabilitiesOptions": {
+    "alarm_generic": {
+      "title": {
+        "en": "Unknown finger",
+        "nl": "Onbekende vinger"
+      }
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "lan"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "setup",
+      "navigation": {
+        "next": "list_devices"
+      }
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "prev": "setup",
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}
