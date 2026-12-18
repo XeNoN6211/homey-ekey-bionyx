@@ -100,6 +100,8 @@ Unit tests (no Homey needed): `npm test`.
 
 The manifest is built from `.homeycompose/` and `drivers/reader/driver*.compose.json` (the scanner's own Flow cards live in `driver.flow.compose.json`). `homey app build` regenerates `app.json`; without the CLI you can run `node test/compose.js`. Bump the version in `.homeycompose/app.json` and `package.json`.
 
+**Publishing without the CLI** (e.g. from an iPad): add your Personal Access Token from the Homey Developer Tools as the repository secret `HOMEY_PAT`, then run *Actions → Publish to Homey → Run workflow* on `main`. Afterwards, submit the version for certification in the Developer Tools.
+
 ## References
 
 - ekey developer forum: Notification API documentation (developer.ekey.net)

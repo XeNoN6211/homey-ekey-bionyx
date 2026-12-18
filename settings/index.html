@@ -4,321 +4,548 @@
   <meta charset="utf-8">
   <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
   <style>
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row input { flex: 1; }
-    code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
-    .ok { color: #2e7d32; } .bad { color: #c62828; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(0,0,0,.08); vertical-align: middle; }
-    th { font-weight: 600; }
-    td input { width: 100%; }
-    .muted { opacity: .65; font-size: 12px; }
-    .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    textarea { width: 100%; min-height: 80px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
-    #msg { min-height: 1.2em; }
-    .guide td:first-child { font-weight: 600; width: 40%; word-break: normal; hyphens: auto; }
-    .val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
-    .copy { margin-left: 6px; }
-    .modes { display: flex; gap: 6px; margin: 8px 0; }
-    .modes button.active { outline: 2px solid currentColor; }
-    .warn { background: rgba(255,170,0,.12); border-left: 3px solid #f0a000; padding: 6px 8px; font-size: 13px; margin: 8px 0; }
-    textarea.pem { min-height: 140px; }
-    fieldset { min-width: 0; }
-    .tabs { display: flex; gap: 4px; border-bottom: 1px solid rgba(0,0,0,.15); margin: 8px 0 12px; }
-    .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; font-size: 15px; cursor: pointer; color: inherit; opacity: .65; }
-    .tabs button.active { border-bottom-color: currentColor; opacity: 1; font-weight: 600; }
+    :root {
+      --ek-accent: #1673ff; --ek-accent2: #00a5c8;
+      --ek-ok: #1f9d55; --ek-warn: #e08a00; --ek-bad: #d93a3a; --ek-info: #7b61ff;
+      --ek-card: rgba(0,0,0,.035); --ek-line: rgba(0,0,0,.09); --ek-soft: rgba(22,115,255,.10);
+      --ek-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ek-card: rgba(255,255,255,.06); --ek-line: rgba(255,255,255,.12); --ek-soft: rgba(80,150,255,.18); --ek-shadow: none; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { -webkit-tap-highlight-color: transparent; }
+    .muted { opacity: .68; font-size: 13px; }
+    .mono, code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; overflow-wrap: anywhere; }
+    a { color: var(--ek-accent); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; font: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.1;
+      transition: transform .08s ease, box-shadow .15s ease, background-color .15s ease, filter .15s ease;
+      user-select: none; -webkit-user-select: none; white-space: nowrap;
+    }
+    .btn:active { transform: scale(.95); }
+    .btn:focus-visible { outline: 3px solid var(--ek-soft); outline-offset: 2px; }
+    .btn[disabled] { opacity: .5; pointer-events: none; }
+    .btn .i { font-size: 15px; line-height: 1; }
+    .btn-primary { color: #fff; background: linear-gradient(135deg, var(--ek-accent), var(--ek-accent2)); box-shadow: 0 3px 10px rgba(22,115,255,.35); }
+    .btn-primary:hover { filter: brightness(1.07); box-shadow: 0 5px 16px rgba(22,115,255,.45); }
+    .btn-soft { color: var(--ek-accent); background: var(--ek-soft); }
+    .btn-soft:hover { filter: brightness(.97); }
+    .btn-danger { color: var(--ek-bad); background: rgba(217,58,58,.10); }
+    .btn-danger:hover { background: rgba(217,58,58,.17); }
+    .btn-small { padding: 6px 11px; font-size: 13px; }
+    .btn-block { width: 100%; padding: 12px; font-size: 15px; }
+    .btn.done { color: #fff; background: var(--ek-ok); box-shadow: 0 3px 10px rgba(31,157,85,.35); animation: pop .3s ease; }
+    @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* ---------- Status hero ---------- */
+    .hero { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; margin: 4px 0 12px;
+      background: var(--ek-card); box-shadow: var(--ek-shadow); border-left: 5px solid var(--hero, var(--ek-warn)); }
+    .hero.ok { --hero: var(--ek-ok); } .hero.wait { --hero: var(--ek-warn); } .hero.bad { --hero: var(--ek-bad); }
+    .dot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 14px; background: var(--hero, var(--ek-warn)); position: relative; }
+    .hero.ok .dot::after, .hero.wait .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: pulse 1.8s ease-out infinite; }
+    @keyframes pulse { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.6); opacity: 0; } }
+    .hero h2 { margin: 0; font-size: 16px; }
+    .hero p { margin: 2px 0 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; }
+    .stat { background: var(--ek-card); border-radius: 12px; padding: 8px; text-align: center; }
+    .stat b { display: block; font-size: 18px; }
+    .stat span { font-size: 11px; opacity: .7; }
+
+    /* ---------- Tabs ---------- */
+    .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ek-card); margin: 0 0 14px; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
+    .tabs button { flex: 1; appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+      padding: 7px 2px; border-radius: 10px; font-size: 12px; font-weight: 600; opacity: .7; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: background-color .15s ease, opacity .15s ease, transform .08s ease; }
+    .tabs button .i { font-size: 18px; }
+    .tabs button:active { transform: scale(.95); }
+    .tabs button.active { opacity: 1; color: #fff; background: linear-gradient(135deg, var(--ek-accent), var(--ek-accent2)); box-shadow: 0 2px 8px rgba(22,115,255,.3); }
     .tab[hidden], .tabs button[hidden] { display: none; }
-    textarea { box-sizing: border-box; max-width: 100%; }
-    #certInfo, .val { word-break: break-all; overflow-wrap: anywhere; }
-    .guide { table-layout: fixed; }
+    .tab { animation: fade .2s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- Cards and steps ---------- */
+    .card { background: var(--ek-card); border-radius: 16px; padding: 14px; margin: 0 0 12px; box-shadow: var(--ek-shadow); min-width: 0; }
+    .card h3 { margin: 0 0 6px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .step { display: flex; gap: 12px; }
+    .num { flex: 0 0 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--ek-accent), var(--ek-accent2)); }
+    .step.done .num { background: var(--ek-ok); }
+    .step-body { flex: 1; min-width: 0; }
+    .path { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; font-size: 13px; }
+    .path span { background: var(--ek-soft); color: var(--ek-accent); border-radius: 8px; padding: 3px 8px; font-weight: 600; }
+    .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ek-line); margin-top: 8px; }
+    .seg button { flex: 1; appearance: none; border: 0; cursor: pointer; font: inherit; color: inherit; background: none; padding: 8px 6px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      transition: background-color .15s ease, transform .08s ease; }
+    .seg button small { display: block; font-weight: 400; font-size: 11px; opacity: .75; }
+    .seg button:active { transform: scale(.96); }
+    .seg button.active { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+    .field { border-top: 1px solid var(--ek-line); padding: 10px 0; display: flex; gap: 10px; align-items: center; }
+    .field:first-of-type { border-top: 0; }
+    .field .lbl { font-size: 12px; opacity: .7; }
+    .field .v { font-weight: 600; margin-top: 2px; }
+    .field > div { flex: 1; min-width: 0; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--ek-soft); color: var(--ek-accent); font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+    .callout { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 10px 0 0; display: flex; gap: 8px; }
+    .callout.warn { background: rgba(224,138,0,.12); }
+    .callout.ok { background: rgba(31,157,85,.12); }
+    .callout.info { background: var(--ek-soft); }
+    .callout ul { margin: 0; padding-left: 18px; }
+    details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+    .form-row { margin: 10px 0; }
+    .form-row label { display: block; font-size: 12px; opacity: .75; margin-bottom: 4px; }
+    input.in, textarea.in { width: 100%; border: 1px solid var(--ek-line); border-radius: 10px; padding: 9px 10px; font: inherit; background: transparent; color: inherit; }
+    input.in:focus, textarea.in:focus { outline: none; border-color: var(--ek-accent); box-shadow: 0 0 0 3px var(--ek-soft); }
+    textarea.in { min-height: 90px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+    textarea.pem { min-height: 140px; }
+
+    /* ---------- Lists ---------- */
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--ek-card); }
+    .item > .avatar { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+    .item > div:not(.avatar) { flex: 1; min-width: 0; }
+    .empty { text-align: center; padding: 18px 8px; opacity: .7; font-size: 14px; }
+    .empty .i { font-size: 28px; display: block; margin-bottom: 4px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
+    .b-match { background: var(--ek-ok); } .b-filtered { background: var(--ek-warn); } .b-nomatch { background: var(--ek-bad); } .b-input { background: var(--ek-info); } .b-unknown { background: #888; }
+    .b-test { background: transparent; color: inherit; border: 1px solid var(--ek-line); font-weight: 600; }
+
+    /* ---------- Test tiles ---------- */
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .tile { appearance: none; border: 0; cursor: pointer; font: inherit; color: #fff; border-radius: 14px; padding: 14px 8px; font-weight: 700; font-size: 13px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .08s ease, filter .15s ease, box-shadow .15s ease; }
+    .tile .i { font-size: 24px; }
+    .tile:hover { filter: brightness(1.08); }
+    .tile:active { transform: scale(.94); }
+    .t-match { background: linear-gradient(135deg, #22b264, #168a4b); box-shadow: 0 3px 10px rgba(31,157,85,.3); }
+    .t-filtered { background: linear-gradient(135deg, #f2a420, #d17c00); box-shadow: 0 3px 10px rgba(224,138,0,.3); }
+    .t-nomatch { background: linear-gradient(135deg, #ef5350, #c62828); box-shadow: 0 3px 10px rgba(217,58,58,.3); }
+    .t-input { background: linear-gradient(135deg, #8f78ff, #6246ea); box-shadow: 0 3px 10px rgba(123,97,255,.3); }
+    .tile.fired { animation: pop .35s ease; }
+
+    /* ---------- Toast ---------- */
+    #toast { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 140%); max-width: 92%; padding: 11px 16px; border-radius: 999px;
+      color: #fff; font-weight: 600; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: transform .25s ease, opacity .25s ease; z-index: 50; text-align: center; opacity: 0; pointer-events: none; }
+    #toast.show { transform: translate(-50%, 0); opacity: 1; }
+    #toast.ok { background: var(--ek-ok); } #toast.bad { background: var(--ek-bad); }
+    footer { text-align: center; margin: 18px 0 8px; }
   </style>
 </head>
 <body>
   <header class="homey-header">
     <h1 class="homey-title" data-i18n="title">ekey bionyx</h1>
     <p class="homey-subtitle" id="subtitle"></p>
-    <p class="muted"><a id="community" href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191" target="_blank" rel="noopener"></a></p>
   </header>
 
+  <section class="hero wait" id="hero">
+    <div class="dot"></div>
+    <div><h2 id="heroTitle"></h2><p class="muted" id="heroText"></p></div>
+  </section>
+  <div class="stats">
+    <div class="stat"><b id="st-units">0</b><span id="st-unitsL"></span></div>
+    <div class="stat"><b id="st-users">0</b><span id="st-usersL"></span></div>
+    <div class="stat"><b id="st-last">-</b><span id="st-lastL"></span></div>
+  </div>
+
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="local" class="active" id="t-local"></button>
-    <button role="tab" data-tab="cloud" id="t-cloud" hidden></button>
+    <button role="tab" data-tab="local" class="active" id="t-local"><span class="i">⚙️</span><span id="tl-local"></span></button>
+    <button role="tab" data-tab="users" id="t-users"><span class="i">👤</span><span id="tl-users"></span></button>
+    <button role="tab" data-tab="activity" id="t-activity"><span class="i">⚡</span><span id="tl-activity"></span></button>
+    <button role="tab" data-tab="security" id="t-security"><span class="i">🔒</span><span id="tl-security"></span></button>
+    <button role="tab" data-tab="cloud" id="t-cloud" hidden><span class="i">☁️</span><span id="tl-cloud"></span></button>
   </nav>
 
+  <!-- ===================== Setup ===================== -->
   <div class="tab" id="tab-local">
-  <fieldset class="homey-form-fieldset">
-    <legend class="homey-form-legend" id="l-conn"></legend>
-    <p id="status"></p>
-    <p id="guideIntro"></p>
-    <div class="modes">
-      <button class="homey-button-secondary-small" data-mode="https"></button>
-      <button class="homey-button-secondary-small" data-mode="http"></button>
+    <div class="card step">
+      <div class="num">1</div>
+      <div class="step-body">
+        <h3 id="s1"></h3>
+        <div class="path" id="path"></div>
+      </div>
     </div>
-    <table class="guide">
-      <tbody>
-        <tr><td id="g-url"></td><td><span class="val" id="v-url">-</span><button class="homey-button-secondary-small copy" data-copy="v-url"></button></td></tr>
-        <tr><td id="g-timeout"></td><td id="v-timeout"></td></tr>
-        <tr><td id="g-sec"></td><td id="v-sec"></td></tr>
-        <tr><td id="g-auth"></td><td id="v-auth"></td></tr>
-      </tbody>
-    </table>
-    <div class="warn" id="caWarn"></div>
-    <p id="msg"></p>
 
-    <details style="margin-top:10px">
-      <summary id="l-adv"></summary>
-      <div class="homey-form-group">
-        <label class="homey-form-label" for="port" id="l-port"></label>
-        <input class="homey-form-input" id="port" type="number" min="1024" max="65535">
+    <div class="card step">
+      <div class="num">2</div>
+      <div class="step-body">
+        <h3 id="s2"></h3>
+        <div class="seg">
+          <button data-mode="https"><span id="m-https"></span><small id="m-httpsS"></small></button>
+          <button data-mode="http"><span id="m-http"></span><small id="m-httpS"></small></button>
+        </div>
       </div>
-      <div class="homey-form-group">
-        <label class="homey-form-label" for="httpsPort" id="l-httpsPort"></label>
-        <input class="homey-form-input" id="httpsPort" type="number" min="1024" max="65535">
-      </div>
-      <div class="homey-form-group">
-        <label class="homey-form-label" for="token" id="l-token"></label>
-        <input class="homey-form-input" id="token" type="text" autocomplete="off">
-        <p class="muted" id="tokenHelp"></p>
-      </div>
-      <button class="homey-button-primary-full" id="save"></button>
-      <div id="certBox">
-      <p><strong id="g-cert"></strong></p>
-      <p class="muted" id="certHelp"></p>
-      <textarea class="pem" id="cert" readonly></textarea>
-      <div class="btns"><button class="homey-button-secondary-small" data-copy="cert"></button></div>
-      <p class="muted" id="certInfo"></p>
     </div>
-      <div class="btns" style="margin-top:10px">
-        <button class="homey-button-secondary-small" id="regen"></button>
+
+    <div class="card step">
+      <div class="num">3</div>
+      <div class="step-body">
+        <h3 id="s3"></h3>
+        <div class="field"><div><div class="lbl" id="g-url"></div><div class="v mono" id="v-url">-</div></div><button class="btn btn-soft btn-small" data-copy="v-url"></button></div>
+        <div class="field"><div><div class="lbl" id="g-timeout"></div><div class="v" id="v-timeout"></div></div></div>
+        <div class="field"><div><div class="lbl" id="g-sec"></div><div class="v"><span class="chip" id="v-sec"></span></div></div></div>
+        <div class="field"><div><div class="lbl" id="g-auth"></div><div class="v"><span class="chip" id="v-authType"></span></div></div></div>
+        <div class="field"><div><div class="lbl" id="g-token"></div><div class="v mono" id="v-token"></div></div><button class="btn btn-soft btn-small" data-copy="v-token"></button></div>
+        <div class="callout warn"><span>⚠️</span><ul id="caWarn"></ul></div>
       </div>
-      <p class="muted" id="regenHelp"></p>
-    </details>
-  </fieldset>
-
-  <fieldset class="homey-form-fieldset">
-    <legend class="homey-form-legend" id="l-sec"></legend>
-    <p class="muted" id="secHelp"></p>
-    <p><strong id="l-ips"></strong></p>
-    <table><tbody id="ips"></tbody></table>
-    <p id="learnState" class="muted"></p>
-    <div class="btns">
-      <button class="homey-button-secondary-small" id="learn"></button>
-      <button class="homey-button-secondary-small" id="newToken"></button>
     </div>
-    <p style="margin-top:10px"><strong id="l-rej"></strong></p>
-    <table><tbody id="rej"></tbody></table>
-  </fieldset>
 
+    <div class="card step" id="step4">
+      <div class="num">4</div>
+      <div class="step-body">
+        <h3 id="s4"></h3>
+        <p class="muted" id="s4Text"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary id="l-adv"></summary>
+        <div class="form-row"><label for="port" id="l-port"></label><input class="in" id="port" type="number" min="1024" max="65535"></div>
+        <div class="form-row"><label for="httpsPort" id="l-httpsPort"></label><input class="in" id="httpsPort" type="number" min="1024" max="65535"></div>
+        <div class="form-row"><label for="token" id="l-token"></label><input class="in mono" id="token" type="text" autocomplete="off"><p class="muted" id="tokenHelp"></p></div>
+        <button class="btn btn-primary btn-block" id="save"></button>
+        <div id="certBox" style="margin-top:16px">
+          <p><strong id="g-cert"></strong></p>
+          <p class="muted" id="certHelp"></p>
+          <textarea class="in pem" id="cert" readonly></textarea>
+          <div class="btn-row">
+            <button class="btn btn-soft btn-small" data-copy="cert"></button>
+            <button class="btn btn-danger btn-small" id="regen"></button>
+          </div>
+          <p class="muted" id="certInfo"></p>
+          <p class="muted" id="regenHelp"></p>
+        </div>
+      </details>
+    </div>
   </div>
 
+  <!-- ===================== Users ===================== -->
+  <div class="tab" id="tab-users" hidden>
+    <div class="card">
+      <h3 id="l-users"></h3>
+      <p class="muted" id="usersHelp"></p>
+      <div class="list" id="users"></div>
+    </div>
+    <div class="card">
+      <details>
+        <summary id="l-import"></summary>
+        <p class="muted" id="importHelp"></p>
+        <textarea class="in" id="importJson"></textarea>
+        <div class="btn-row"><button class="btn btn-primary" id="importBtn"></button></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ===================== Activity ===================== -->
+  <div class="tab" id="tab-activity" hidden>
+    <div class="card">
+      <h3 id="l-test"></h3>
+      <p class="muted" id="testHelp"></p>
+      <div class="tiles">
+        <button class="tile t-match" data-sim="match"><span class="i">✅</span><span></span></button>
+        <button class="tile t-filtered" data-sim="filtered"><span class="i">⛔</span><span></span></button>
+        <button class="tile t-nomatch" data-sim="nomatch"><span class="i">❓</span><span></span></button>
+        <button class="tile t-input" data-sim="input"><span class="i">🔌</span><span></span></button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 id="l-log"></h3>
+      <div class="list" id="log"></div>
+      <div class="btn-row"><button class="btn btn-danger btn-small" id="clearLog"></button></div>
+    </div>
+  </div>
+
+  <!-- ===================== Security ===================== -->
+  <div class="tab" id="tab-security" hidden>
+    <div class="card">
+      <h3 id="l-sec"></h3>
+      <p class="muted" id="secHelp"></p>
+    </div>
+    <div class="card">
+      <h3 id="l-ips"></h3>
+      <div class="list" id="ips"></div>
+      <div class="callout info" id="learnState" hidden><span>⏳</span><span id="learnText"></span></div>
+      <div class="btn-row"><button class="btn btn-soft" id="learn"></button></div>
+    </div>
+    <div class="card">
+      <h3 id="l-tokenCard"></h3>
+      <p class="muted" id="tokenCardHelp"></p>
+      <div class="btn-row"><button class="btn btn-danger" id="newToken"></button></div>
+    </div>
+    <div class="card">
+      <h3 id="l-rej"></h3>
+      <div class="list" id="rej"></div>
+    </div>
+  </div>
+
+  <!-- ===================== Cloud (hidden until ekey approves) ===================== -->
   <div class="tab" id="tab-cloud" hidden>
-    <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend" id="l-cloud"></legend>
+    <div class="card">
+      <h3 id="l-cloud"></h3>
       <p id="cloudText"></p>
-    </fieldset>
+    </div>
   </div>
 
-  <fieldset class="homey-form-fieldset">
-    <legend class="homey-form-legend" id="l-users"></legend>
-    <p class="muted" id="usersHelp"></p>
-    <table>
-      <thead><tr><th>ID</th><th id="th-name"></th><th id="th-seen"></th><th></th></tr></thead>
-      <tbody id="users"></tbody>
-    </table>
-    <details style="margin-top:10px">
-      <summary id="l-import"></summary>
-      <p class="muted" id="importHelp"></p>
-      <textarea id="importJson"></textarea>
-      <button class="homey-button-secondary-small" id="importBtn"></button>
-    </details>
-  </fieldset>
-
-  <fieldset class="homey-form-fieldset">
-    <legend class="homey-form-legend" id="l-test"></legend>
-    <p class="muted" id="testHelp"></p>
-    <div class="btns">
-      <button class="homey-button-secondary-small" data-sim="match"></button>
-      <button class="homey-button-secondary-small" data-sim="filtered"></button>
-      <button class="homey-button-secondary-small" data-sim="nomatch"></button>
-      <button class="homey-button-secondary-small" data-sim="input"></button>
-    </div>
-  </fieldset>
-
-  <fieldset class="homey-form-fieldset">
-    <legend class="homey-form-legend" id="l-log"></legend>
-    <table>
-      <thead><tr><th id="th-time"></th><th id="th-event"></th><th id="th-who"></th></tr></thead>
-      <tbody id="log"></tbody>
-    </table>
-    <div class="btns"><button class="homey-button-secondary-small" id="clearLog"></button></div>
-  </fieldset>
+  <footer class="muted"><a id="community" href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191" target="_blank" rel="noopener"></a></footer>
+  <div id="toast"></div>
 
 <script type="text/javascript">
 const I18N = {
   nl: {
-    subtitle: 'Ontvang vingerevents van je ekey-systeem via de lokale Notification API.',
-    community: 'Vragen of feedback? Homey Community-topic →',
-    tabLocal: 'Lokaal', tabCloud: 'Cloud',
+    subtitle: 'Vingerafdrukken van je ekey-systeem direct in je Flows, via je eigen netwerk.',
+    community: 'Vragen of feedback? Homey Community →',
+    tabLocal: 'Instellen', tabUsers: 'Gebruikers', tabActivity: 'Activiteit', tabSecurity: 'Beveiliging', tabCloud: 'Cloud',
+    heroOk: 'Verbonden', heroOkText: 'Laatste melding {ago}.',
+    heroWait: 'Klaar, wacht op je ekey-systeem', heroWaitText: 'Vul de gegevens hieronder in de ekey-app in en scan een vinger.',
+    heroBad: 'Ontvanger draait niet', heroBadText: 'Herstart de app of kies een andere poort bij Geavanceerd.',
+    stUnits: 'bedieningseenheden', stUsers: 'gebruikers', stLast: 'laatste melding',
+    s1: 'Open de ekey bionyx-app', path: ['Instellingen', 'Smart Home-verbindingen', 'Notification API', 'Configuratie'],
+    s2: 'Kies de manier van verbinden',
+    modeHttps: '🔒 Veilig', modeHttpsS: 'HTTPS · aanbevolen', modeHttp: 'Eenvoudig', modeHttpS: 'HTTP · minder veilig',
+    s3: 'Vul deze velden in',
+    gUrl: 'URL', gTimeout: 'Time-out', gSec: 'Beveiligingsniveau', gAuth: 'Verificatie', gToken: 'Token (plakken bij Access token)',
+    timeout: 'Standaardwaarde laten staan',
+    authType: 'Access token',
+    caWarn: ['Kies <b>niet TlsWithCACheck</b> (de standaard in de ekey-app). Dan komt er niets aan.', 'Kies bij Verificatie <b>niet OAuth-verificatie</b>. Dat vraagt om een Client-ID en is niet voor Homey.'],
+    s4: 'Opslaan en een vinger scannen', s4Wait: 'Sla op in de ekey-app en scan een vinger. Hierboven zie je meteen of het gelukt is.',
+    s4Ok: '🎉 Gelukt! Homey ontvangt meldingen. Geef je gebruikers nu een naam bij Gebruikers.',
+    copy: 'Kopieer', copied: 'Gekopieerd',
+    adv: 'Geavanceerd', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token', save: 'Opslaan',
+    tokenHelp: 'Minimaal 16 tekens. Wijzig je het, plak het dan ook opnieuw in de ekey-app.',
+    gCert: 'Certificaat', certHelp: 'Alleen nodig als de ekey-app bij TlsPinnedCertificate om een certificaat vraagt. Kopieer dan het hele blok, inclusief de BEGIN- en END-regels.',
+    certInfo: 'Vingerafdruk (SHA-256): {fp} · gemaakt voor IP {ip} · geldig tot {to}',
+    regen: 'Nieuw certificaat', regenHelp: 'Alleen nodig als het IP-adres van je Homey is veranderd.',
+    regenAsk: 'Een nieuw certificaat maken? Als je TlsPinnedCertificate gebruikt, moet je het daarna opnieuw in de ekey-app plakken.',
+    regenConfirm: 'Nieuw certificaat gemaakt',
+    users: 'Gebruikers', usersHelp: 'Gebruikers verschijnen hier vanzelf na de eerste scan. Geef ze een naam; die zie je in je Flows terug.',
+    noUsers: 'Nog geen gebruikers. Scan een vinger of gebruik de testknoppen bij Activiteit.',
+    name: 'Naam', seen: 'Laatst gezien', del: 'Verwijder', delAsk: 'Gebruiker {id} uit de lijst verwijderen?', fingers: 'vingers',
+    import: 'Namen importeren uit een ekey-systeemexport', importBtn: 'Importeren',
+    importHelp: 'Plak de JSON-systeemexport uit de ekey bionyx-app. Namen worden op gebruikers-ID gekoppeld.',
+    imported: 'Geïmporteerd:',
+    test: 'Testknoppen', testHelp: 'Doe alsof er gescand wordt, zodat je Flows kunt testen zonder hardware.',
+    sim: { match: 'Vinger herkend', filtered: 'Herkend, geweigerd', nomatch: 'Onbekende vinger', input: 'Digitale ingang' },
+    simDone: 'Testmelding verstuurd',
+    log: 'Laatste meldingen', clear: 'Log wissen', clearAsk: 'Alle meldingen uit het log wissen?', empty: 'Nog geen meldingen.',
+    result: { match: 'Herkend', filtered: 'Geweigerd', nomatch: 'Onbekend', unknown: '?' }, input: 'Ingang', testBadge: 'test',
+    sec: 'Zo is je app beveiligd',
+    secHelp: 'Homey accepteert alleen meldingen met het geheime token én van het adres van je ekey-bedieningseenheid. Het eerste adres dat een geldige melding stuurt, wordt onthouden. Na 10 mislukte pogingen wordt een adres 10 minuten geblokkeerd.',
+    ips: 'Toegestane bedieningseenheden', noIps: 'Nog geen. Het eerste geldige bericht wordt automatisch toegestaan.',
+    remove: 'Verwijder', removeAsk: 'Bedieningseenheid {ip} verwijderen? Meldingen van dit adres worden dan geweigerd.',
+    learn: 'Nieuwe bedieningseenheid toestaan', learning: 'Er mag nu een nieuwe bedieningseenheid verbinden, nog {min} min.',
+    tokenCard: 'Geheim token', tokenCardHelp: 'Denk je dat iemand anders je token kent? Maak een nieuw token. Daarna moet je het nieuwe token in de ekey-app plakken.',
+    newToken: 'Nieuw token maken', newTokenAsk: 'Nieuw token maken? Tot je het in de ekey-app hebt geplakt, komen er geen meldingen meer binnen.',
+    newTokenConfirm: 'Nieuw token gemaakt. Plak het in de ekey-app.',
+    rej: 'Geweigerde verzoeken', noRej: 'Geen. Mooi zo!',
     cloud: 'Verbinding via de ekey-cloud',
     cloudText: 'Hier kun je straks inloggen met je ekey-account, zodat Homey ook zonder lokale netwerkinstellingen meldingen ontvangt. Dit komt beschikbaar zodra ekey de koppeling heeft goedgekeurd.',
-    sec: 'Beveiliging',
-    secHelp: 'Homey accepteert alleen meldingen met het geheime token én van het adres van je ekey-bedieningseenheid. Het eerste adres dat een geldige melding stuurt, wordt automatisch onthouden. Na 10 mislukte pogingen wordt een adres 10 minuten geblokkeerd.',
-    ips: 'Toegestane ekey-bedieningseenheden', noIps: 'Nog geen. Het eerste geldige bericht wordt automatisch toegestaan.',
-    learn: 'Nieuwe bedieningseenheid toestaan (10 min)', learning: 'Er mag nu 10 minuten lang een nieuwe bedieningseenheid verbinden.',
-    newToken: 'Nieuw token maken', newTokenConfirm: 'Nieuw token gemaakt. Vul het ook in de ekey-app in.',
-    rej: 'Geweigerde verzoeken', noRej: 'Geen.', remove: 'Verwijder',
-    conn: 'Instellen in de ekey-app', port: 'HTTP-poort', httpsPort: 'HTTPS-poort', token: 'Token', save: 'Opslaan',
-    listening: 'actief op poort', notListening: 'draait niet',
-    guideIntro: 'Open de ekey bionyx-app → Instellingen → Smart Home-verbindingen → Notification API → Configuratie, en vul de velden zo in:',
-    modeHttps: 'Veilig (HTTPS) – aanbevolen', modeHttp: 'Eenvoudig (HTTP, minder veilig)',
-    gUrl: 'URL', gTimeout: 'Time-out', gSec: 'Beveiligingsniveau', gAuth: 'Verificatie', copy: 'Kopieer', copied: 'Gekopieerd',
-    timeout: 'Laat de standaardwaarde staan (bijv. 6,0 s).',
-    secHttps: '<b>TlsAllowSelfSigned</b>',
-    secHttp: '<b>AllowHttp</b>',
-    authToken: '<b>Access token</b> (niet OAuth-verificatie), en plak dit token (verplicht): ',
-    gCert: 'Certificaat voor TlsPinnedCertificate',
-    certHelp: 'Alleen nodig als je ekey-app bij TlsPinnedCertificate om een certificaat vraagt. Kopieer dan dit volledige blok, inclusief de BEGIN- en END-regels.',
-    certInfo: 'Vingerafdruk (SHA-256): {fp} · gemaakt voor IP {ip} · geldig tot {to}',
-    caWarn: 'Kies niet <b>TlsWithCACheck</b> (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-controller stuurt dan niets door. Kies bij Verificatie ook niet <b>OAuth-verificatie</b>; dat vraagt om een Client-ID en is niet bedoeld voor Homey.',
-    adv: 'Geavanceerd', regen: 'Nieuw certificaat maken',
-    regenHelp: 'Alleen nodig als het IP-adres van je Homey is veranderd. Daarna moet je het nieuwe certificaat opnieuw in de ekey-app plakken (bij TlsPinnedCertificate).',
-    regenConfirm: 'Nieuw certificaat gemaakt. Plak het opnieuw in de ekey-app als je TlsPinnedCertificate gebruikt.',
-    tokenHelp: 'Homey accepteert alleen berichten met dit token (minimaal 16 tekens). Kies in de ekey-app bij Verificatie <b>Access token</b> en plak hetzelfde token.',
-    saved: 'Opgeslagen', users: 'Gebruikers', name: 'Naam', seen: 'Laatst gezien',
-    usersHelp: 'Gebruikers verschijnen hier automatisch zodra hun vinger herkend is. Geef ze een naam voor in je Flows.',
-    noUsers: 'Nog geen gebruikers ontvangen.', del: 'Verwijder',
-    import: 'Importeer namen uit ekey-systeemexport', importBtn: 'Importeren',
-    importHelp: 'Plak de JSON-systeemexport uit de ekey bionyx-app. Namen worden op basis van gebruikers-ID gekoppeld (best effort).',
-    imported: 'Geïmporteerd:', test: 'Testen',
-    testHelp: 'Simuleer een ekey-event (zonder hardware) om je Flows te testen. Gebruikt de voorbeeld-ID\'s uit de ekey-documentatie.',
-    sim: { match: 'Vinger herkend', filtered: 'Herkend, geweigerd', nomatch: 'Onbekende vinger', input: 'Digitale ingang' },
-    log: 'Laatste events', time: 'Tijd', event: 'Event', who: 'Wie / details', clear: 'Wis log', empty: 'Nog geen events.',
-    result: { match: 'Herkend', filtered: 'Geweigerd', nomatch: 'Onbekend', unknown: '?' }, input: 'Ingang',
+    saved: 'Opgeslagen', never: 'nog nooit', justNow: 'zojuist',
   },
   en: {
-    subtitle: 'Receive finger events from your ekey system through the local Notification API.',
-    community: 'Questions or feedback? Homey Community topic →',
-    tabLocal: 'Local', tabCloud: 'Cloud',
+    subtitle: 'Fingerprint events from your ekey system straight into your Flows, over your own network.',
+    community: 'Questions or feedback? Homey Community →',
+    tabLocal: 'Setup', tabUsers: 'Users', tabActivity: 'Activity', tabSecurity: 'Security', tabCloud: 'Cloud',
+    heroOk: 'Connected', heroOkText: 'Last message {ago}.',
+    heroWait: 'Ready, waiting for your ekey system', heroWaitText: 'Enter the details below in the ekey app and scan a finger.',
+    heroBad: 'Receiver is not running', heroBadText: 'Restart the app or choose another port under Advanced.',
+    stUnits: 'control units', stUsers: 'users', stLast: 'last message',
+    s1: 'Open the ekey bionyx app', path: ['Settings', 'Smart home connections', 'Notification API', 'Configuration'],
+    s2: 'Choose how to connect',
+    modeHttps: '🔒 Secure', modeHttpsS: 'HTTPS · recommended', modeHttp: 'Simple', modeHttpS: 'HTTP · less secure',
+    s3: 'Fill in these fields',
+    gUrl: 'URL', gTimeout: 'Timeout', gSec: 'Security level', gAuth: 'Verification', gToken: 'Token (paste under Access token)',
+    timeout: 'Keep the default value',
+    authType: 'Access token',
+    caWarn: ['Do <b>not choose TlsWithCACheck</b> (the default in the ekey app). Nothing will arrive.', 'Under Verification, do <b>not choose OAuth verification</b>. It asks for a Client ID and is not meant for Homey.'],
+    s4: 'Save and scan a finger', s4Wait: 'Save in the ekey app and scan a finger. The top of this page shows right away whether it worked.',
+    s4Ok: '🎉 Done! Homey is receiving messages. Now give your users a name under Users.',
+    copy: 'Copy', copied: 'Copied',
+    adv: 'Advanced', port: 'HTTP port', httpsPort: 'HTTPS port', token: 'Token', save: 'Save',
+    tokenHelp: 'At least 16 characters. If you change it, paste it into the ekey app again.',
+    gCert: 'Certificate', certHelp: 'Only needed if the ekey app asks for a certificate with TlsPinnedCertificate. Then copy the whole block, including the BEGIN and END lines.',
+    certInfo: 'Fingerprint (SHA-256): {fp} · created for IP {ip} · valid until {to}',
+    regen: 'New certificate', regenHelp: "Only needed if your Homey's IP address changed.",
+    regenAsk: 'Create a new certificate? If you use TlsPinnedCertificate, you need to paste it into the ekey app again afterwards.',
+    regenConfirm: 'New certificate created',
+    users: 'Users', usersHelp: 'Users appear here automatically after their first scan. Give them a name; you will see it in your Flows.',
+    noUsers: 'No users yet. Scan a finger or use the test buttons under Activity.',
+    name: 'Name', seen: 'Last seen', del: 'Delete', delAsk: 'Remove user {id} from the list?', fingers: 'fingers',
+    import: 'Import names from an ekey system export', importBtn: 'Import',
+    importHelp: 'Paste the JSON system export from the ekey bionyx app. Names are matched by user ID.',
+    imported: 'Imported:',
+    test: 'Test buttons', testHelp: 'Pretend a finger was scanned, so you can test your Flows without hardware.',
+    sim: { match: 'Finger recognised', filtered: 'Recognised, blocked', nomatch: 'Unknown finger', input: 'Digital input' },
+    simDone: 'Test message sent',
+    log: 'Recent messages', clear: 'Clear log', clearAsk: 'Clear all messages from the log?', empty: 'No messages yet.',
+    result: { match: 'Recognised', filtered: 'Blocked', nomatch: 'Unknown', unknown: '?' }, input: 'Input', testBadge: 'test',
+    sec: 'How your app is protected',
+    secHelp: 'Homey only accepts messages that carry the secret token and come from the address of your ekey control unit. The first address that sends a valid message is remembered. After 10 failed attempts an address is blocked for 10 minutes.',
+    ips: 'Allowed control units', noIps: 'None yet. The first valid message is allowed automatically.',
+    remove: 'Remove', removeAsk: 'Remove control unit {ip}? Messages from this address will be rejected.',
+    learn: 'Allow a new control unit', learning: 'A new control unit may connect now, {min} min left.',
+    tokenCard: 'Secret token', tokenCardHelp: 'Think someone else knows your token? Create a new one. Afterwards, paste the new token into the ekey app.',
+    newToken: 'Create new token', newTokenAsk: 'Create a new token? No messages will arrive until you paste it into the ekey app.',
+    newTokenConfirm: 'New token created. Paste it into the ekey app.',
+    rej: 'Rejected requests', noRej: 'None. All good!',
     cloud: 'Connection through the ekey cloud',
     cloudText: 'Here you will be able to sign in with your ekey account, so Homey receives messages without any local network settings. This becomes available once ekey has approved the connection.',
-    sec: 'Security',
-    secHelp: 'Homey only accepts messages that carry the secret token and come from the address of your ekey control unit. The first address that sends a valid message is remembered automatically. After 10 failed attempts an address is blocked for 10 minutes.',
-    ips: 'Allowed ekey control units', noIps: 'None yet. The first valid message is allowed automatically.',
-    learn: 'Allow a new control unit (10 min)', learning: 'A new control unit may connect during the next 10 minutes.',
-    newToken: 'Create new token', newTokenConfirm: 'New token created. Enter it in the ekey app as well.',
-    rej: 'Rejected requests', noRej: 'None.', remove: 'Remove',
-    conn: 'Set up in the ekey app', port: 'HTTP port', httpsPort: 'HTTPS port', token: 'Token (optional)', save: 'Save',
-    listening: 'listening on port', notListening: 'not running',
-    guideIntro: 'Open the ekey bionyx app → Settings → Smart home connections → Notification API → Configuration, and fill in the fields like this:',
-    modeHttps: 'Secure (HTTPS) – recommended', modeHttp: 'Simple (HTTP, less secure)',
-    gUrl: 'URL', gTimeout: 'Timeout', gSec: 'Security level', gAuth: 'Verification', copy: 'Copy', copied: 'Copied',
-    timeout: 'Keep the default value (e.g. 6.0 s).',
-    secHttps: '<b>TlsAllowSelfSigned</b>',
-    secHttp: '<b>AllowHttp</b>',
-    authToken: '<b>Access token</b> (not OAuth verification), and paste this token (required): ',
-    gCert: 'Certificate for TlsPinnedCertificate',
-    certHelp: 'Only needed if your ekey app asks for a certificate with TlsPinnedCertificate. Then copy this whole block, including the BEGIN and END lines.',
-    certInfo: 'Fingerprint (SHA-256): {fp} · created for IP {ip} · valid until {to}',
-    caWarn: 'Do not choose <b>TlsWithCACheck</b> (the default in the ekey app). It requires a certificate from an official certificate authority, which a Homey on your local network cannot have. The ekey control unit then sends nothing. Also do not choose <b>OAuth verification</b> under Verification; it asks for a Client ID and is not meant for Homey.',
-    adv: 'Advanced', regen: 'Create new certificate',
-    regenHelp: 'Only needed if your Homey\'s IP address changed. Afterwards, paste the new certificate into the ekey app again (with TlsPinnedCertificate).',
-    regenConfirm: 'New certificate created. Paste it into the ekey app again if you use TlsPinnedCertificate.',
-    tokenHelp: 'Homey only accepts messages that carry this token (at least 16 characters). In the ekey app, choose <b>Access token</b> under Verification and paste the same token.',
-    saved: 'Saved', users: 'Users', name: 'Name', seen: 'Last seen',
-    usersHelp: 'Users appear here automatically once their finger is recognised. Give them a name to use in your Flows.',
-    noUsers: 'No users received yet.', del: 'Delete',
-    import: 'Import names from ekey system export', importBtn: 'Import',
-    importHelp: 'Paste the JSON system export from the ekey bionyx app. Names are matched by user ID (best effort).',
-    imported: 'Imported:', test: 'Test',
-    testHelp: 'Simulate an ekey event (no hardware needed) to test your Flows. Uses the example IDs from the ekey documentation.',
-    sim: { match: 'Finger recognised', filtered: 'Recognised, blocked', nomatch: 'Unknown finger', input: 'Digital input' },
-    log: 'Recent events', time: 'Time', event: 'Event', who: 'Who / details', clear: 'Clear log', empty: 'No events yet.',
-    result: { match: 'Recognised', filtered: 'Blocked', nomatch: 'Unknown', unknown: '?' }, input: 'Input',
+    saved: 'Saved', never: 'never', justNow: 'just now',
   },
 };
 
-let Homey; let L = I18N.en; let state = null;
+let Homey; let L = I18N.en; let lang = 'en'; let state = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = iso => { if (!iso) return '-'; try { return new Date(iso).toLocaleString(); } catch (e) { return iso; } };
+const fmt = iso => { if (!iso) return '-'; try { return new Date(iso).toLocaleString(lang); } catch (e) { return iso; } };
+const COLORS = ['#1673ff', '#00a5c8', '#7b61ff', '#e0569b', '#1f9d55', '#e08a00', '#d93a3a', '#3f51b5'];
+const colorFor = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+
+function ago(iso) {
+  if (!iso) return L.never;
+  const sec = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+  if (Math.abs(sec) < 45) return L.justNow;
+  try {
+    const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+    const units = [['day', 86400], ['hour', 3600], ['minute', 60]];
+    for (const [u, s] of units) if (Math.abs(sec) >= s) return rtf.format(Math.round(sec / s), u);
+  } catch (e) { /* ignore */ }
+  return fmt(iso);
+}
+function short(iso) {
+  if (!iso) return '-';
+  const sec = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (sec < 60) return '<1m';
+  if (sec < 3600) return `${Math.floor(sec / 60)}m`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)}u`.replace('u', lang === 'nl' ? 'u' : 'h');
+  return `${Math.floor(sec / 86400)}d`;
+}
 
 function api(method, path, body) {
   return new Promise((resolve, reject) => {
     Homey.api(method, path, body || null, (err, res) => (err ? reject(err) : resolve(res)));
   });
 }
-function msg(text, ok) { const el = $('msg'); el.textContent = text || ''; el.className = ok === false ? 'bad' : 'ok'; }
+let toastTimer;
+function toast(text, ok) {
+  const el = $('toast'); el.textContent = text || ''; el.className = `${ok === false ? 'bad' : 'ok'} show`;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.className = el.className.replace(' show', ''); }, 2600);
+}
+const fail = e => toast((e && e.message) || String(e), false);
+function confirmBox(text) {
+  return new Promise(resolve => {
+    try { Homey.confirm(text, 'warning', (err, ok) => resolve(!err && !!ok)); } catch (e) { resolve(window.confirm(text)); }
+  });
+}
 
 function applyLabels() {
-  $('subtitle').textContent = L.subtitle; $('community').textContent = L.community; $('l-conn').textContent = L.conn;
-  $('l-port').textContent = L.port; $('l-httpsPort').textContent = L.httpsPort; $('l-token').textContent = L.token; $('save').textContent = L.save;
-  $('guideIntro').textContent = L.guideIntro; $('tokenHelp').innerHTML = L.tokenHelp;
-  $('t-local').textContent = L.tabLocal; $('t-cloud').textContent = L.tabCloud;
-  $('l-cloud').textContent = L.cloud; $('cloudText').textContent = L.cloudText;
-  $('l-sec').textContent = L.sec; $('secHelp').textContent = L.secHelp; $('l-ips').textContent = L.ips;
-  $('learn').textContent = L.learn; $('newToken').textContent = L.newToken; $('l-rej').textContent = L.rej;
-  document.querySelector('[data-mode="https"]').textContent = L.modeHttps;
-  document.querySelector('[data-mode="http"]').textContent = L.modeHttp;
-  $('g-url').textContent = L.gUrl; $('g-timeout').textContent = L.gTimeout; $('g-sec').textContent = L.gSec; $('g-auth').textContent = L.gAuth;
-  $('v-timeout').textContent = L.timeout; $('g-cert').textContent = L.gCert; $('certHelp').textContent = L.certHelp;
-  $('caWarn').innerHTML = L.caWarn; $('l-adv').textContent = L.adv; $('regen').textContent = L.regen; $('regenHelp').textContent = L.regenHelp;
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('subtitle', L.subtitle); set('community', L.community);
+  set('tl-local', L.tabLocal); set('tl-users', L.tabUsers); set('tl-activity', L.tabActivity); set('tl-security', L.tabSecurity); set('tl-cloud', L.tabCloud);
+  set('st-unitsL', L.stUnits); set('st-usersL', L.stUsers); set('st-lastL', L.stLast);
+  set('s1', L.s1); $('path').innerHTML = L.path.map(p => `<span>${esc(p)}</span>`).join('<b>›</b>');
+  set('s2', L.s2); set('m-https', L.modeHttps); set('m-httpsS', L.modeHttpsS); set('m-http', L.modeHttp); set('m-httpS', L.modeHttpS);
+  set('s3', L.s3); set('g-url', L.gUrl); set('g-timeout', L.gTimeout); set('g-sec', L.gSec); set('g-auth', L.gAuth); set('g-token', L.gToken);
+  set('v-timeout', L.timeout); set('v-authType', L.authType);
+  $('caWarn').innerHTML = L.caWarn.map(w => `<li>${w}</li>`).join('');
+  set('s4', L.s4);
+  set('l-adv', L.adv); set('l-port', L.port); set('l-httpsPort', L.httpsPort); set('l-token', L.token); set('save', L.save); set('tokenHelp', L.tokenHelp);
+  set('g-cert', L.gCert); set('certHelp', L.certHelp); set('regen', L.regen); set('regenHelp', L.regenHelp);
   document.querySelectorAll('[data-copy]').forEach(b => { b.textContent = L.copy; });
-  $('l-users').textContent = L.users; $('usersHelp').textContent = L.usersHelp;
-  $('th-name').textContent = L.name; $('th-seen').textContent = L.seen;
-  $('l-import').textContent = L.import; $('importHelp').textContent = L.importHelp; $('importBtn').textContent = L.importBtn;
-  $('l-test').textContent = L.test; $('testHelp').textContent = L.testHelp;
-  document.querySelectorAll('[data-sim]').forEach(b => { b.textContent = L.sim[b.dataset.sim]; });
-  $('l-log').textContent = L.log; $('th-time').textContent = L.time; $('th-event').textContent = L.event; $('th-who').textContent = L.who;
-  $('clearLog').textContent = L.clear;
+  set('l-users', L.users); set('usersHelp', L.usersHelp);
+  set('l-import', L.import); set('importHelp', L.importHelp); set('importBtn', L.importBtn);
+  set('l-test', L.test); set('testHelp', L.testHelp);
+  document.querySelectorAll('[data-sim]').forEach(b => { b.lastElementChild.textContent = L.sim[b.dataset.sim]; });
+  set('l-log', L.log); set('clearLog', L.clear);
+  set('l-sec', L.sec); set('secHelp', L.secHelp); set('l-ips', L.ips); set('learn', L.learn);
+  set('l-tokenCard', L.tokenCard); set('tokenCardHelp', L.tokenCardHelp); set('newToken', L.newToken); set('l-rej', L.rej);
+  set('l-cloud', L.cloud); set('cloudText', L.cloudText);
+}
+
+function lastRealEvent(s) {
+  return (s.eventLog || []).find(e => !e.simulated) || null;
 }
 
 function render(s) {
   state = s;
-  const dot = (on, label, port) => (on
-    ? `<span class="ok">● ${label} ${esc(L.listening)} ${esc(port)}</span>`
-    : `<span class="bad">● ${label} ${esc(L.notListening)}</span>`);
-  $('status').innerHTML = `${dot(s.httpsListening, 'HTTPS', s.httpsPort)}<br>${dot(s.listening, 'HTTP', s.port)}`
-    + (s.lastError ? `<br><span class="bad">${esc(s.lastError)}</span>` : '');
+  // Status hero
+  const running = s.listening || s.httpsListening;
+  const real = lastRealEvent(s);
+  const hero = $('hero');
+  if (!running) {
+    hero.className = 'hero bad'; $('heroTitle').textContent = L.heroBad; $('heroText').textContent = s.lastError || L.heroBadText;
+  } else if (real) {
+    hero.className = 'hero ok'; $('heroTitle').textContent = L.heroOk; $('heroText').textContent = L.heroOkText.replace('{ago}', ago(real.at));
+  } else {
+    hero.className = 'hero wait'; $('heroTitle').textContent = L.heroWait; $('heroText').textContent = L.heroWaitText;
+  }
+  $('st-units').textContent = (s.allowedIps || []).length;
+  $('st-users').textContent = Object.keys(s.users || {}).length;
+  $('st-last').textContent = real ? short(real.at) : '-';
+  $('step4').classList.toggle('done', !!real);
+  $('s4Text').textContent = real ? L.s4Ok : L.s4Wait;
+
   renderGuide();
   $('t-cloud').hidden = !s.cloudAvailable;
   if (!s.cloudAvailable && activeTab === 'cloud') showTab('local');
+
+  // Security
   const ips = s.allowedIps || [];
-  $('ips').innerHTML = ips.length ? ips.map(ip => `<tr><td class="mono">${esc(ip)}</td><td><button class="homey-button-secondary-small" data-rmip="${esc(ip)}">${esc(L.remove)}</button></td></tr>`).join('')
-    : `<tr><td class="muted">${esc(L.noIps)}</td></tr>`;
-  $('learnState').textContent = s.learning ? L.learning : '';
+  $('ips').innerHTML = ips.length ? ips.map(ip => `<div class="item"><div class="avatar" style="background:var(--ek-ok)">✓</div>
+      <div><div class="mono"><b>${esc(ip)}</b></div></div>
+      <button class="btn btn-danger btn-small" data-rmip="${esc(ip)}">${esc(L.remove)}</button></div>`).join('')
+    : `<div class="empty"><span class="i">📡</span>${esc(L.noIps)}</div>`;
+  const left = s.learnUntil ? Math.max(0, Math.ceil((new Date(s.learnUntil).getTime() - Date.now()) / 60000)) : 0;
+  $('learnState').hidden = !s.learning;
+  $('learnText').textContent = L.learning.replace('{min}', left || 1);
+  $('learn').disabled = !!s.learning;
   const rej = (s.security && s.security.rejected) || [];
-  $('rej').innerHTML = rej.length ? rej.map(r => `<tr><td class="muted">${esc(fmt(r.at))}</td><td class="mono">${esc(r.ip)}</td><td>${esc(r.reason)}</td></tr>`).join('')
-    : `<tr><td class="muted">${esc(L.noRej)}</td></tr>`;
+  $('rej').innerHTML = rej.length ? rej.map(r => `<div class="item"><div class="avatar" style="background:var(--ek-bad)">✕</div>
+      <div><div class="mono"><b>${esc(r.ip)}</b></div><div class="muted">${esc(r.reason)} · ${esc(fmt(r.at))}</div></div></div>`).join('')
+    : `<div class="empty"><span class="i">🛡️</span>${esc(L.noRej)}</div>`;
+
   if (document.activeElement !== $('port')) $('port').value = s.port;
   if (document.activeElement !== $('httpsPort')) $('httpsPort').value = s.httpsPort;
   if (document.activeElement !== $('token')) $('token').value = s.token || '';
 
+  // Users
   const ids = Object.keys(s.users || {});
   if (!$('users').contains(document.activeElement)) $('users').innerHTML = ids.length ? ids.map(id => {
     const u = s.users[id];
-    return `<tr><td class="mono">${esc(id)}</td>
-      <td><input class="homey-form-input" data-user="${esc(id)}" value="${esc(u.name || '')}" placeholder="${esc(L.name)}"></td>
-      <td class="muted">${esc(fmt(u.lastSeen))}</td>
-      <td><button class="homey-button-secondary-small" data-del="${esc(id)}">${esc(L.del)}</button></td></tr>`;
-  }).join('') : `<tr><td colspan="4" class="muted">${esc(L.noUsers)}</td></tr>`;
+    const initial = (u.name || '').trim().charAt(0).toUpperCase() || '#';
+    const fingers = (u.fingers || []).length ? ` · ${u.fingers.length} ${esc(L.fingers)}` : '';
+    return `<div class="item"><div class="avatar" style="background:${colorFor(id)}">${esc(initial)}</div>
+      <div><input class="in" data-user="${esc(id)}" value="${esc(u.name || '')}" placeholder="${esc(L.name)}">
+      <div class="muted" style="margin-top:4px">ID ${esc(id)} · ${esc(L.seen)}: ${esc(ago(u.lastSeen))}${fingers}</div></div>
+      <button class="btn btn-danger btn-small" data-del="${esc(id)}" aria-label="${esc(L.del)}">🗑</button></div>`;
+  }).join('') : `<div class="empty"><span class="i">👋</span>${esc(L.noUsers)}</div>`;
 
+  // Log
   const log = s.eventLog || [];
   $('log').innerHTML = log.length ? log.map(e => {
-    const what = e.type === 'input' ? `${L.input} ${e.input}` : (L.result[e.result] || e.result);
+    const kind = e.type === 'input' ? 'input' : (L.result[e.result] ? e.result : 'unknown');
+    const what = e.type === 'input' ? `${L.input} ${e.input}` : L.result[kind];
     const who = e.type === 'input' ? '' : [e.user, e.finger, e.reason].filter(Boolean).join(' · ');
-    return `<tr><td class="muted">${esc(fmt(e.at))}</td><td>${esc(what)}</td><td>${esc(who)}</td></tr>`;
-  }).join('') : `<tr><td colspan="3" class="muted">${esc(L.empty)}</td></tr>`;
+    const test = e.simulated ? ` <span class="badge b-test">${esc(L.testBadge)}</span>` : '';
+    return `<div class="item"><div style="flex:0 0 auto"><span class="badge b-${kind}">${esc(what)}</span></div>
+      <div><div>${esc(who) || '&nbsp;'}${test}</div><div class="muted">${esc(fmt(e.at))}</div></div></div>`;
+  }).join('') : `<div class="empty"><span class="i">📭</span>${esc(L.empty)}</div>`;
 }
 
 let activeTab = 'local';
+const TABS = ['local', 'users', 'activity', 'security', 'cloud'];
 function showTab(name) {
   activeTab = name;
   document.querySelectorAll('.tabs [data-tab]').forEach(b => {
     const on = b.dataset.tab === name;
     b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  $('tab-local').hidden = name !== 'local';
-  $('tab-cloud').hidden = name !== 'cloud';
+  TABS.forEach(t => { $(`tab-${t}`).hidden = t !== name; });
 }
 
 let mode = 'https';
@@ -329,8 +556,8 @@ function renderGuide() {
   $('v-url').textContent = https
     ? (s.httpsBaseUrl || `https://<homey-ip>:${s.httpsPort}`)
     : (s.baseUrl || `http://<homey-ip>:${s.port}`);
-  $('v-sec').innerHTML = https ? L.secHttps : L.secHttp;
-  $('v-auth').innerHTML = `${L.authToken}<span class="val" id="v-token">${esc(s.token)}</span><button class="homey-button-secondary-small copy" data-copy="v-token">${esc(L.copy)}</button>`;
+  $('v-sec').textContent = https ? 'TlsAllowSelfSigned' : 'AllowHttp';
+  $('v-token').textContent = s.token || '';
   if ($('cert').value !== (s.certificate || '')) $('cert').value = s.certificate || '';
   $('certInfo').textContent = s.certificateFingerprint
     ? L.certInfo.replace('{fp}', s.certificateFingerprint).replace('{ip}', s.certificateIp || '-').replace('{to}', fmt(s.certificateValidTo))
@@ -339,8 +566,12 @@ function renderGuide() {
 
 function copyFrom(id, btn) {
   const el = $(id); if (!el) return;
-  const text = el.value !== undefined && el.tagName === 'TEXTAREA' ? el.value : el.textContent;
-  const done = () => { if (btn) { btn.textContent = L.copied; setTimeout(() => { btn.textContent = L.copy; }, 1500); } };
+  const text = el.tagName === 'TEXTAREA' ? el.value : el.textContent;
+  const done = () => {
+    if (!btn) return;
+    btn.textContent = `✓ ${L.copied}`; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = L.copy; btn.classList.remove('done'); }, 1600);
+  };
   const fallback = () => {
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
     ta.select(); try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ } ta.remove();
@@ -349,14 +580,14 @@ function copyFrom(id, btn) {
   else fallback();
 }
 
-async function refresh() { try { render(await api('GET', '/status')); } catch (e) { msg(e.message || String(e), false); } }
+async function refresh() { try { render(await api('GET', '/status')); } catch (e) { fail(e); } }
 
 function detectLanguage() {
   // The settings view has no getLanguage(); the app's locales tell us which
   // language Homey uses. Fall back to the browser language.
   try {
-    const lang = Homey.__('settings.language');
-    if (lang && I18N[lang]) return lang;
+    const l = Homey.__('settings.language');
+    if (l && I18N[l]) return l;
   } catch (e) { /* ignore */ }
   const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
   return I18N[nav] ? nav : 'en';
@@ -367,7 +598,8 @@ function onHomeyReady(homey) {
   // Always tell Homey the page is ready, even if something below fails,
   // otherwise the settings screen keeps showing a spinner.
   try {
-    L = I18N[detectLanguage()] || I18N.en;
+    lang = detectLanguage();
+    L = I18N[lang] || I18N.en;
     applyLabels();
   } catch (e) {
     console.error(e);
@@ -378,47 +610,58 @@ function onHomeyReady(homey) {
   $('save').addEventListener('click', async () => {
     try {
       render(await api('PUT', '/config', { port: Number($('port').value), httpsPort: Number($('httpsPort').value), token: $('token').value }));
-      msg(L.saved, true);
-    } catch (e) { msg(e.message || String(e), false); }
+      toast(L.saved, true);
+    } catch (e) { fail(e); }
   });
 
   document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; renderGuide(); }));
   document.addEventListener('click', ev => {
-    const id = ev.target && ev.target.dataset && ev.target.dataset.copy;
-    if (id) copyFrom(id, ev.target);
+    const btn = ev.target && ev.target.closest && ev.target.closest('[data-copy]');
+    if (btn) copyFrom(btn.dataset.copy, btn);
   });
-  $('learn').addEventListener('click', async () => { try { render(await api('POST', '/controllers/learn')); } catch (e) { msg(e.message, false); } });
-  $('newToken').addEventListener('click', async () => { try { render(await api('POST', '/token')); msg(L.newTokenConfirm, true); } catch (e) { msg(e.message, false); } });
+  $('learn').addEventListener('click', async () => { try { render(await api('POST', '/controllers/learn')); } catch (e) { fail(e); } });
+  $('newToken').addEventListener('click', async () => {
+    if (!await confirmBox(L.newTokenAsk)) return;
+    try { render(await api('POST', '/token')); toast(L.newTokenConfirm, true); showTab('local'); } catch (e) { fail(e); }
+  });
   $('ips').addEventListener('click', async ev => {
-    const ip = ev.target.dataset.rmip; if (!ip) return;
-    try { render(await api('DELETE', `/controllers/${encodeURIComponent(ip)}`)); } catch (e) { msg(e.message, false); }
+    const b = ev.target.closest('[data-rmip]'); if (!b) return;
+    const ip = b.dataset.rmip;
+    if (!await confirmBox(L.removeAsk.replace('{ip}', ip))) return;
+    try { render(await api('DELETE', `/controllers/${encodeURIComponent(ip)}`)); } catch (e) { fail(e); }
   });
   $('regen').addEventListener('click', async () => {
-    try { render(await api('POST', '/certificate')); msg(L.regenConfirm, true); } catch (e) { msg(e.message || String(e), false); }
+    if (!await confirmBox(L.regenAsk)) return;
+    try { render(await api('POST', '/certificate')); toast(L.regenConfirm, true); } catch (e) { fail(e); }
   });
 
   $('users').addEventListener('change', async ev => {
     const id = ev.target.dataset.user; if (!id) return;
-    try { await api('PUT', `/users/${encodeURIComponent(id)}`, { name: ev.target.value }); msg(L.saved, true); } catch (e) { msg(e.message, false); }
+    try { await api('PUT', `/users/${encodeURIComponent(id)}`, { name: ev.target.value }); toast(L.saved, true); } catch (e) { fail(e); }
   });
   $('users').addEventListener('click', async ev => {
-    const id = ev.target.dataset.del; if (!id) return;
-    try { await api('DELETE', `/users/${encodeURIComponent(id)}`); refresh(); } catch (e) { msg(e.message, false); }
+    const b = ev.target.closest('[data-del]'); if (!b) return;
+    if (!await confirmBox(L.delAsk.replace('{id}', b.dataset.del))) return;
+    try { await api('DELETE', `/users/${encodeURIComponent(b.dataset.del)}`); refresh(); } catch (e) { fail(e); }
   });
 
   $('importBtn').addEventListener('click', async () => {
     try {
       const res = await api('POST', '/import', { json: $('importJson').value });
-      msg(`${L.imported} ${res.imported}`, true); refresh();
-    } catch (e) { msg(e.message || String(e), false); }
+      toast(`${L.imported} ${res.imported}`, true); refresh();
+    } catch (e) { fail(e); }
   });
 
   document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', async () => {
-    try { render(await api('POST', '/simulate', { kind: b.dataset.sim })); } catch (e) { msg(e.message || String(e), false); }
+    b.classList.remove('fired'); void b.offsetWidth; b.classList.add('fired');
+    try { render(await api('POST', '/simulate', { kind: b.dataset.sim })); toast(L.simDone, true); } catch (e) { fail(e); }
   }));
 
-  $('clearLog').addEventListener('click', async () => { try { await api('DELETE', '/log'); refresh(); } catch (e) { msg(e.message, false); } });
+  $('clearLog').addEventListener('click', async () => {
+    if (!await confirmBox(L.clearAsk)) return;
+    try { await api('DELETE', '/log'); refresh(); } catch (e) { fail(e); }
+  });
 
   setInterval(refresh, 5000);
 }
