@@ -8,7 +8,9 @@
   .ek .seg button { flex: 1; appearance: none; border: 0; cursor: pointer; font: inherit; color: inherit; background: none; padding: 8px 6px;
     border-radius: 9px; font-size: 13px; font-weight: 600; transition: background-color .15s ease, transform .08s ease; }
   .ek .seg button:active { transform: scale(.96); }
-  .ek .seg button.active { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .ek .seg button:hover:not(.active) { background: var(--soft); }
+  .ek .seg button.active { color: #fff; background: linear-gradient(135deg, var(--a), var(--a2)); box-shadow: 0 3px 10px rgba(22,115,255,.35); }
+  .ek .seg button.active.http { background: linear-gradient(135deg, #f2a420, #d17c00); box-shadow: 0 3px 10px rgba(224,138,0,.35); }
   .ek .field { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
   .ek .field:first-child { border-top: 0; }
   .ek .field > div { flex: 1; min-width: 0; }
@@ -17,10 +19,14 @@
   .ek .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; overflow-wrap: anywhere; }
   .ek .chip { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--soft); color: var(--a); font-weight: 700;
     font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
-  .ek .btn { appearance: none; border: 0; cursor: pointer; font: inherit; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    color: var(--a); background: var(--soft); white-space: nowrap; transition: transform .08s ease, background-color .15s ease; }
+  .ek .btn { appearance: none; border: 0; cursor: pointer; font: inherit; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    color: #fff; background: linear-gradient(135deg, var(--a), var(--a2)); box-shadow: 0 3px 10px rgba(22,115,255,.35); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px; transition: transform .08s ease, box-shadow .15s ease, filter .15s ease; }
+  .ek .btn:hover { filter: brightness(1.08); box-shadow: 0 5px 16px rgba(22,115,255,.45); }
   .ek .btn:active { transform: scale(.94); }
-  .ek .btn.done { color: #fff; background: var(--ok); animation: ekpop .3s ease; }
+  .ek .btn::before { content: '⧉'; font-size: 14px; }
+  .ek .btn.done::before { content: none; }
+  .ek .btn.done { color: #fff; background: var(--ok); box-shadow: 0 3px 10px rgba(31,157,85,.35); animation: ekpop .3s ease; }
   @keyframes ekpop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
   .ek .warn { background: rgba(224,138,0,.12); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 10px 0; }
   .ek .status { display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: var(--card);
@@ -60,7 +66,7 @@
 
   function render() {
     if (!data) return;
-    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.querySelectorAll('[data-mode]').forEach(b => { b.classList.toggle('active', b.dataset.mode === mode); b.classList.toggle('http', b.dataset.mode === 'http'); });
     const https = mode === 'https';
     $('url').textContent = https
       ? (data.httpsBaseUrl || `https://<homey-ip>:${data.httpsPort}`)
