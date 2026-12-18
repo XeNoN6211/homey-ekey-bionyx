@@ -233,6 +233,7 @@ class EkeyBionyxApp extends Homey.App {
       input: evt.inputNumber,
       reader: evt.acqDevId || '',
       controller: evt.ctlDevId || '',
+      simulated: simulated || undefined,
     });
 
     this.log(`Event ${evt.type}/${evt.result} user=${evt.userId || '-'} reader=${evt.acqDevId || '-'}`);

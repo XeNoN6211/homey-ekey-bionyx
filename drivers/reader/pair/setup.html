@@ -1,31 +1,51 @@
 <style>
-  .ek { font-size: 14px; line-height: 1.4; }
-  .ek table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0; }
-  .ek td { padding: 6px 4px; border-bottom: 1px solid rgba(0,0,0,.08); vertical-align: top; word-break: break-word; }
-  .ek td:first-child { font-weight: 600; width: 40%; word-break: normal; hyphens: auto; }
-  .ek .val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
-  .ek .modes { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
-  .ek .modes button.active { outline: 2px solid currentColor; }
-  .ek textarea { width: 100%; box-sizing: border-box; min-height: 110px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
-  .ek .warn { background: rgba(255,170,0,.12); border-left: 3px solid #f0a000; padding: 6px 8px; font-size: 13px; margin: 8px 0; }
-  .ek .muted { opacity: .7; font-size: 13px; }
-  .ek .ok { color: #2e7d32; }
+  .ek { font-size: 14px; line-height: 1.4; --a: #1673ff; --a2: #00a5c8; --ok: #1f9d55; --warn: #e08a00;
+    --card: rgba(0,0,0,.035); --line: rgba(0,0,0,.09); --soft: rgba(22,115,255,.10); }
+  @media (prefers-color-scheme: dark) { .ek { --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.12); --soft: rgba(80,150,255,.18); } }
+  .ek * { box-sizing: border-box; }
+  .ek .card { background: var(--card); border-radius: 14px; padding: 12px; margin: 10px 0; min-width: 0; }
+  .ek .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--line); margin: 10px 0; }
+  .ek .seg button { flex: 1; appearance: none; border: 0; cursor: pointer; font: inherit; color: inherit; background: none; padding: 8px 6px;
+    border-radius: 9px; font-size: 13px; font-weight: 600; transition: background-color .15s ease, transform .08s ease; }
+  .ek .seg button:active { transform: scale(.96); }
+  .ek .seg button.active { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .ek .field { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .ek .field:first-child { border-top: 0; }
+  .ek .field > div { flex: 1; min-width: 0; }
+  .ek .lbl { font-size: 12px; opacity: .7; }
+  .ek .v { font-weight: 600; margin-top: 2px; }
+  .ek .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; overflow-wrap: anywhere; }
+  .ek .chip { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--soft); color: var(--a); font-weight: 700;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  .ek .btn { appearance: none; border: 0; cursor: pointer; font: inherit; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    color: var(--a); background: var(--soft); white-space: nowrap; transition: transform .08s ease, background-color .15s ease; }
+  .ek .btn:active { transform: scale(.94); }
+  .ek .btn.done { color: #fff; background: var(--ok); animation: ekpop .3s ease; }
+  @keyframes ekpop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .ek .warn { background: rgba(224,138,0,.12); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 10px 0; }
+  .ek .status { display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: var(--card);
+    border-left: 4px solid var(--st, var(--warn)); }
+  .ek .status.ok { --st: var(--ok); background: rgba(31,157,85,.12); }
+  .ek .dot { flex: 0 0 12px; height: 12px; border-radius: 50%; background: var(--st, var(--warn)); position: relative; }
+  .ek .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ekpulse 1.8s ease-out infinite; }
+  @keyframes ekpulse { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.6); opacity: 0; } }
 </style>
 
 <div class="ek">
   <p data-t="intro"></p>
-  <div class="modes">
-    <button class="homey-button-secondary-small" data-mode="https" data-t="https"></button>
-    <button class="homey-button-secondary-small" data-mode="http" data-t="http"></button>
+  <div class="seg">
+    <button data-mode="https" data-t="https"></button>
+    <button data-mode="http" data-t="http"></button>
   </div>
-  <table>
-    <tr><td data-t="url"></td><td><span class="val" id="url"></span><br><button class="homey-button-secondary-small" data-copy="url" data-t="copy"></button></td></tr>
-    <tr><td data-t="timeout"></td><td data-t="timeoutValue"></td></tr>
-    <tr><td data-t="security"></td><td id="sec"></td></tr>
-    <tr><td data-t="verification"></td><td><span data-t="verificationValue"></span><br><span class="val" id="token"></span><br><button class="homey-button-secondary-small" data-copy="token" data-t="copy"></button></td></tr>
-  </table>
-  <div class="warn" data-t="warning"></div>
-  <p class="muted" id="state"></p>
+  <div class="card">
+    <div class="field"><div><div class="lbl" data-t="url"></div><div class="v mono" id="url"></div></div><button class="btn" data-copy="url" data-t="copy"></button></div>
+    <div class="field"><div><div class="lbl" data-t="timeout"></div><div class="v" data-t="timeoutValue"></div></div></div>
+    <div class="field"><div><div class="lbl" data-t="security"></div><div class="v"><span class="chip" id="sec"></span></div></div></div>
+    <div class="field"><div><div class="lbl" data-t="verification"></div><div class="v" data-t="verificationValue"></div></div></div>
+    <div class="field"><div><div class="lbl" data-t="token"></div><div class="v mono" id="token"></div></div><button class="btn" data-copy="token" data-t="copy"></button></div>
+  </div>
+  <div class="warn">⚠️ <span data-t="warning"></span></div>
+  <div class="status" id="statusBox"><div class="dot"></div><div id="state"></div></div>
 </div>
 
 <script type="text/javascript">
@@ -47,15 +67,19 @@
       : (data.baseUrl || `http://<homey-ip>:${data.port}`);
     $('sec').textContent = https ? t('securityHttps') : t('securityHttp');
     $('token').textContent = data.token || '';
-    $('state').innerHTML = data.seenDevices
-      ? `<span class="ok">${t('received').replace('{n}', data.seenDevices)}</span>`
+    $('statusBox').classList.toggle('ok', !!data.seenDevices);
+    $('state').textContent = data.seenDevices
+      ? `🎉 ${t('received').replace('{n}', data.seenDevices)}`
       : t('waiting');
   }
 
   function copy(id, btn) {
     const el = $(id);
     const text = el.tagName === 'TEXTAREA' ? el.value : el.textContent;
-    const done = () => { btn.textContent = t('copied'); setTimeout(() => { btn.textContent = t('copy'); }, 1500); };
+    const done = () => {
+      btn.textContent = `✓ ${t('copied')}`; btn.classList.add('done');
+      setTimeout(() => { btn.textContent = t('copy'); btn.classList.remove('done'); }, 1600);
+    };
     const fallback = () => {
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
       ta.select(); try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ } ta.remove();
