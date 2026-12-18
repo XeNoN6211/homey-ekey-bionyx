@@ -98,7 +98,7 @@ curl -X POST http://<homey-ip>:8765/api/notification/finger \
 
 Unit-tests (zonder Homey): `npm test`.
 
-De manifest wordt opgebouwd uit `.homeycompose/` en `drivers/reader/driver*.compose.json` (de Flow-kaarten van de scanner staan in `driver.flow.compose.json`). `homey app build` maakt `app.json` opnieuw aan; zonder de CLI kan het met `node test/compose.js`. Verhoog het versienummer in `.homeycompose/app.json` en `package.json`.
+De manifest wordt opgebouwd uit `.homeycompose/` en `drivers/reader/driver*.compose.json` (de Flow-kaarten van de scanner staan in `driver.flow.compose.json`). `homey app build` maakt `app.json` opnieuw aan; zonder de CLI kan het met `node test/compose.js`. Verhoog het versienummer in `.homeycompose/app.json`, `package.json` en `package-lock.json`.
 
 **Publiceren zonder de CLI** (bijvoorbeeld vanaf een iPad): zet je Personal Access Token uit de Homey Developer Tools als repository-geheim `HOMEY_PAT`, en kies daarna *Actions → Publish to Homey → Run workflow* op `main`. Vraag de versie daarna ter goedkeuring aan in de Developer Tools.
 

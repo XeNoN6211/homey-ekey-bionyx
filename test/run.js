@@ -364,6 +364,8 @@ async function test(name, fn) {
     const base = JSON.parse(fs.readFileSync(path.join(root, '.homeycompose/app.json'), 'utf8'));
     assert.strictEqual(base.version, require(path.join(root, 'package.json')).version);
     assert.strictEqual(base.version, committed.version);
+    const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+    assert.strictEqual(lock.version, base.version, 'package-lock.json version (needed for npm ci in the publish Action)');
   });
 
   await test('settings: cloud tab stays hidden until ekey approves', async () => {
