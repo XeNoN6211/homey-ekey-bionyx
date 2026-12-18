@@ -110,7 +110,7 @@ De manifest wordt opgebouwd uit `.homeycompose/` en `drivers/reader/driver*.comp
 ## Credits
 
 - **Paul Persoon-van Klooster**: auteur
-- **Stefan Schouten**: mede-ontwikkelaar en tester; foto van de app
+- **Stefan Schouten**: mede-ontwikkelaar en tester
 
 Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
 

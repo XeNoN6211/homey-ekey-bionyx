@@ -1,7 +1,7 @@
 {
   "1.2.4": {
-    "en": "Fixed the app settings page that kept loading.",
-    "nl": "De instellingenpagina van de app bleef laden; dat is opgelost."
+    "en": "Fixed the app settings page that kept loading. New app photo.",
+    "nl": "De instellingenpagina van de app bleef laden; dat is opgelost. Nieuwe foto van de app."
   },
   "1.2.3": {
     "en": "New look: a clear status at the top, settings in tabs (Setup, Users, Activity, Security), step-by-step setup, livelier buttons and a confirmation before anything is removed.",

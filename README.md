@@ -118,7 +118,7 @@ MIT © Paul Persoon-van Klooster
 ## Credits
 
 - **Paul Persoon-van Klooster**: author
-- **Stefan Schouten**: co-developer and tester; app photo
+- **Stefan Schouten**: co-developer and tester
 
 This app is an independent project and is not affiliated with ekey biometric systems GmbH.
 
