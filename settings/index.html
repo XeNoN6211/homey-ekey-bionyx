@@ -399,7 +399,7 @@ const I18N = {
   },
 };
 
-let Homey; let L = I18N.en; let lang = 'en'; let state = null;
+let HY; let L = I18N.en; let lang = 'en'; let state = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = iso => { if (!iso) return '-'; try { return new Date(iso).toLocaleString(lang); } catch (e) { return iso; } };
@@ -428,7 +428,7 @@ function short(iso) {
 
 function api(method, path, body) {
   return new Promise((resolve, reject) => {
-    Homey.api(method, path, body || null, (err, res) => (err ? reject(err) : resolve(res)));
+    HY.api(method, path, body || null, (err, res) => (err ? reject(err) : resolve(res)));
   });
 }
 let toastTimer;
@@ -439,7 +439,7 @@ function toast(text, ok) {
 const fail = e => toast((e && e.message) || String(e), false);
 function confirmBox(text) {
   return new Promise(resolve => {
-    try { Homey.confirm(text, 'warning', (err, ok) => resolve(!err && !!ok)); } catch (e) { resolve(window.confirm(text)); }
+    try { HY.confirm(text, 'warning', (err, ok) => resolve(!err && !!ok)); } catch (e) { resolve(window.confirm(text)); }
   });
 }
 
@@ -586,7 +586,7 @@ function detectLanguage() {
   // The settings view has no getLanguage(); the app's locales tell us which
   // language Homey uses. Fall back to the browser language.
   try {
-    const l = Homey.__('settings.language');
+    const l = HY.__('settings.language');
     if (l && I18N[l]) return l;
   } catch (e) { /* ignore */ }
   const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
@@ -594,7 +594,9 @@ function detectLanguage() {
 }
 
 function onHomeyReady(homey) {
-  Homey = homey;
+  // Do not declare a global named Homey: homey.js already defines one, and a
+  // second declaration stops this whole script (the page then keeps spinning).
+  HY = homey;
   // Always tell Homey the page is ready, even if something below fails,
   // otherwise the settings screen keeps showing a spinner.
   try {
@@ -604,7 +606,7 @@ function onHomeyReady(homey) {
   } catch (e) {
     console.error(e);
   }
-  Homey.ready();
+  HY.ready();
   refresh();
 
   $('save').addEventListener('click', async () => {
