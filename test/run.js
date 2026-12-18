@@ -368,6 +368,19 @@ async function test(name, fn) {
     assert.strictEqual(lock.version, base.version, 'package-lock.json version (needed for npm ci in the publish Action)');
   });
 
+  await test('settings: script does not clash with the Homey global from homey.js', async () => {
+    const fs = require('fs');
+    const vm = require('vm');
+    const html = fs.readFileSync(path.join(root, 'settings/index.html'), 'utf8');
+    const js = html.split('<script type="text/javascript">\n')[1].split('</script>')[0];
+    const ctx = vm.createContext({});
+    // homey.js declares Homey as a real global; a second let/const Homey would
+    // throw a SyntaxError and the settings page would keep spinning.
+    vm.runInContext('var Homey = {};', ctx);
+    vm.runInContext(js, ctx);
+    assert.strictEqual(typeof vm.runInContext('onHomeyReady', ctx), 'function');
+  });
+
   await test('settings: cloud tab stays hidden until ekey approves', async () => {
     const s = await api.getStatus({ homey });
     assert.strictEqual(s.cloudAvailable, false);
