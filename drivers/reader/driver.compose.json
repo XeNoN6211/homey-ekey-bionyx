@@ -1,7 +1,7 @@
 {
   "name": {
-    "en": "ekey scanner / control unit",
-    "nl": "ekey scanner / bedieningseenheid"
+    "en": "ekey bionyx",
+    "nl": "ekey bionyx"
   },
   "class": "sensor",
   "capabilities": [

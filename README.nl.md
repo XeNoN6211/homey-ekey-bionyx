@@ -19,10 +19,10 @@ App-ID: `nl.xenon62.ekey` · Werkt op Homey Pro en Homey Self-Hosted Server (pla
 - *[gebruiker]* is (niet) herkend in de afgelopen *[x]* minuten
 - Iemand is (niet) herkend in de afgelopen *[x]* minuten
 
-**Apparaat "ekey scanner / bedieningseenheid"**
+**Apparaat "ekey bionyx"** (één per ekey-systeem: de bedieningseenheid)
 - Laatste gebruiker, laatste vinger, laatste resultaat, laatste event
 - Alarm "Onbekende vinger" (30 seconden actief na een onbekende scan)
-- Dezelfde triggers als hierboven, maar per scanner
+- Dezelfde triggers als hierboven, voor dit ekey-systeem (al zijn scanners)
 
 **Instellingenpagina**
 - Toont de URL die je in de ekey-app invult en of de ontvanger draait
@@ -56,7 +56,7 @@ homey app install
 | **Verificatie** | **Access token**, en plak het token dat de app toont (verplicht). Niet *OAuth-verificatie*. | hetzelfde |
 
 4. Scan een vinger. De gebruiker verschijnt op de instellingenpagina; geef hem een naam.
-5. Voeg via *Apparaat toevoegen → ekey bionyx* de scanner/bedieningseenheid toe (verschijnt na het eerste event).
+5. Voeg via *Apparaat toevoegen → ekey bionyx* je ekey-systeem toe (verschijnt na het eerste event). Je voegt de bedieningseenheid toe; die ontvangt de scans van al zijn scanners.
 
 > ⚠️ **Kies niet TlsWithCACheck** (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-controller stuurt dan niets door.
 

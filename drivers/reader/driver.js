@@ -33,27 +33,36 @@ class ReaderDriver extends Homey.Driver {
 
   /**
    * ekey devices cannot be discovered actively. Every device id that has sent
-   * a notification to Homey is remembered by the app and offered here.
+   * a notification to Homey is remembered by the app.
+   *
+   * Every scan reaches Homey through the control unit, which also sends the id
+   * of the scanner. So one ekey system is one Homey device: the control unit.
+   * It receives the events of all its scanners. A scanner is only offered on
+   * its own when no control unit id came with its messages. Scanners that were
+   * paired before 1.2.5 keep working.
    */
   async onPairListDevices() {
-    const lang = this.homey.i18n.getLanguage();
     const seen = this.homey.app.getSeenDevices();
     const paired = new Set(this.getDevices().map(d => d.getData().id));
+    const entries = Object.entries(seen);
+    const isController = info => (info.roles || []).includes('controller');
 
-    return Object.entries(seen)
-      .filter(([id]) => !paired.has(id))
-      .map(([id, info]) => {
-        const isReader = (info.roles || []).includes('reader');
-        const label = isReader
-          ? (lang === 'nl' ? 'ekey vingerscanner' : 'ekey finger scanner')
-          : (lang === 'nl' ? 'ekey bedieningseenheid' : 'ekey control unit');
-        const test = info.simulated ? (lang === 'nl' ? ' (test)' : ' (test)') : '';
-        return {
-          name: `${label} ${id.slice(-4)}${test}`,
-          data: { id },
-          store: { roles: info.roles || [] },
-        };
-      });
+    const coveredByOldScanner = id => entries.some(([rid, r]) => r.controller === id && paired.has(rid));
+    const controllers = entries.filter(([id, info]) => isController(info) && !coveredByOldScanner(id));
+    const loneReaders = entries.filter(([, info]) => !isController(info)
+      && !(info.controller && seen[info.controller]));
+    const offer = [...controllers, ...loneReaders].filter(([id]) => !paired.has(id));
+
+    const several = offer.length > 1;
+    return offer.map(([id, info]) => {
+      const test = info.simulated ? ' (test)' : '';
+      const suffix = several ? ` ${id.slice(-4)}` : '';
+      return {
+        name: `ekey bionyx${suffix}${test}`,
+        data: { id },
+        store: { roles: info.roles || [] },
+      };
+    });
   }
 
 }
