@@ -1,4 +1,8 @@
 {
+  "1.2.7": {
+    "en": "Clearer icons on the device, \"recognised in the last x minutes\" now also works after a restart, the test buttons use a \"Test user\", clearer message when importing users fails, and other small fixes.",
+    "nl": "Duidelijkere iconen op het apparaat, \"herkend in de afgelopen x minuten\" werkt nu ook na een herstart, de testknoppen gebruiken een \"Testgebruiker\", duidelijkere melding als het importeren van gebruikers mislukt, en andere kleine verbeteringen."
+  },
   "1.2.6": {
     "en": "New app and device icons that show clearly in Homey.",
     "nl": "Nieuwe iconen voor de app en het apparaat, die goed zichtbaar zijn in Homey."

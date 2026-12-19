@@ -1,0 +1,4 @@
+# Not needed on Homey: tests, GitHub workflows and the Markdown READMEs
+test/
+.github/
+*.md

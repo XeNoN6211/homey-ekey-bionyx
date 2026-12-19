@@ -15,12 +15,22 @@ const DEFAULT_HTTPS_PORT = 8766;
 const CLOUD_AVAILABLE = false;
 const MAX_LOG = 25;
 const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+// User id used by the test buttons on the settings page.
+const TEST_USER_ID = 'test';
+// The example user id from the ekey documentation, used by the test buttons
+// before 1.2.7. Removed on start when it never got a name.
+const OLD_TEST_USER_ID = 'tKlLpvUa';
 
 class EkeyBionyxApp extends Homey.App {
 
   async onInit() {
-    this.recentMatches = []; // [{ userId, at }]
+    // Recent recognitions for the "recognised in the last x minutes" conditions.
+    // Kept in the settings, so they survive a restart of Homey or the app.
+    const saved = this.homey.settings.get('recentMatches');
+    this.recentMatches = Array.isArray(saved) ? saved : []; // [{ userId, at }]
+    this._pruneRecent();
     this.lastError = null;
+    this._removeOldTestUser();
 
     this._registerFlowCards();
 
@@ -217,7 +227,7 @@ class EkeyBionyxApp extends Homey.App {
     const nowIso = new Date().toISOString();
 
     this._rememberDevices(evt, nowIso, simulated);
-    if (evt.type === 'finger' && evt.userId) this._rememberUser(evt, nowIso);
+    if (evt.type === 'finger' && evt.userId) this._rememberUser(evt, nowIso, { simulated, lang });
 
     const tokens = this._buildTokens(evt, lang);
     const state = { userId: evt.userId || '' };
@@ -244,6 +254,7 @@ class EkeyBionyxApp extends Homey.App {
       if (evt.result === 'match') {
         this.recentMatches.push({ userId: evt.userId, at: Date.now() });
         this._pruneRecent();
+        this.homey.settings.set('recentMatches', this.recentMatches);
         triggers.push(this.fingerRecognized.trigger(tokens, state));
         triggers.push(this.fingerRecognizedUser.trigger(tokens, state));
       } else if (evt.result === 'filtered') {
@@ -309,9 +320,10 @@ class EkeyBionyxApp extends Homey.App {
     this.homey.settings.set('devices', devices);
   }
 
-  _rememberUser(evt, nowIso) {
+  _rememberUser(evt, nowIso, { simulated = false, lang = 'en' } = {}) {
     const users = this.getUsers();
     const entry = users[evt.userId] || { name: '' };
+    if (simulated && !entry.name) entry.name = lang === 'nl' ? 'Testgebruiker' : 'Test user';
     entry.lastSeen = nowIso;
     if (evt.fingerIndex) {
       entry.fingers = Array.from(new Set([...(entry.fingers || []), evt.fingerIndex])).sort((a, b) => a - b);
@@ -328,7 +340,17 @@ class EkeyBionyxApp extends Homey.App {
 
   _pruneRecent() {
     const cutoff = Date.now() - RECENT_WINDOW_MS;
-    this.recentMatches = this.recentMatches.filter(m => m.at >= cutoff);
+    this.recentMatches = this.recentMatches.filter(m => m && m.at >= cutoff);
+  }
+
+  /** Before 1.2.7 the test buttons added an unnamed user with ekey's example id. */
+  _removeOldTestUser() {
+    const users = this.getUsers();
+    const old = users[OLD_TEST_USER_ID];
+    if (old && !old.name) {
+      delete users[OLD_TEST_USER_ID];
+      this.homey.settings.set('users', users);
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -442,7 +464,14 @@ class EkeyBionyxApp extends Homey.App {
   }
 
   async importExport(json) {
-    const found = extractUsersFromExport(json);
+    let found;
+    try {
+      found = extractUsersFromExport(json);
+    } catch (err) {
+      throw new Error(this.homey.i18n.getLanguage() === 'nl'
+        ? 'Dit is geen geldige ekey-systeemexport (JSON). Plak de volledige export uit de ekey bionyx-app.'
+        : 'This is not a valid ekey system export (JSON). Paste the complete export from the ekey bionyx app.');
+    }
     const users = this.getUsers();
     let count = 0;
     for (const [id, name] of Object.entries(found)) {
@@ -458,6 +487,12 @@ class EkeyBionyxApp extends Homey.App {
     return [];
   }
 
+  /** Recent recognitions, also used by the condition cards (for tests). */
+  getRecentMatches() {
+    this._pruneRecent();
+    return this.recentMatches.slice();
+  }
+
   async simulate(kind) {
     const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     const base = {
@@ -467,10 +502,10 @@ class EkeyBionyxApp extends Homey.App {
     };
     const bodies = {
       match: {
-        ...base, type: 10, result: 10, detail: null, params: { userId: 'tKlLpvUa', fingerIndex: 2 },
+        ...base, type: 10, result: 10, detail: null, params: { userId: TEST_USER_ID, fingerIndex: 2 },
       },
       filtered: {
-        ...base, type: 10, result: 20, detail: 20, params: { userId: 'tKlLpvUa', fingerIndex: 2 },
+        ...base, type: 10, result: 20, detail: 20, params: { userId: TEST_USER_ID, fingerIndex: 2 },
       },
       nomatch: {
         ...base, type: 10, result: 30, detail: null, params: { userId: null, fingerIndex: null },
