@@ -1,4 +1,8 @@
 {
+  "1.2.8": {
+    "en": "Works with \"No verification\" in the ekey app: the ekey app rejects a token made by Homey. Homey then only accepts messages from your own ekey control unit. Setup steps updated.",
+    "nl": "Werkt met \"Geen verificatie\" in de ekey-app: de ekey-app keurt een token van Homey af. Homey accepteert dan alleen berichten van je eigen ekey-regeleenheid. Uitleg bij het instellen bijgewerkt."
+  },
   "1.2.7": {
     "en": "Clearer icons on the device, \"recognised in the last x minutes\" now also works after a restart, the test buttons use a \"Test user\", clearer message when importing users fails, and other small fixes.",
     "nl": "Duidelijkere iconen op het apparaat, \"herkend in de afgelopen x minuten\" werkt nu ook na een herstart, de testknoppen gebruiken een \"Testgebruiker\", duidelijkere melding als het importeren van gebruikers mislukt, en andere kleine verbeteringen."

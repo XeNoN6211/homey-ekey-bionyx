@@ -47,8 +47,8 @@
     <div class="field"><div><div class="lbl" data-t="url"></div><div class="v mono" id="url"></div></div><button class="btn" data-copy="url" data-t="copy"></button></div>
     <div class="field"><div><div class="lbl" data-t="timeout"></div><div class="v" data-t="timeoutValue"></div></div></div>
     <div class="field"><div><div class="lbl" data-t="security"></div><div class="v"><span class="chip" id="sec"></span></div></div></div>
-    <div class="field"><div><div class="lbl" data-t="verification"></div><div class="v" data-t="verificationValue"></div></div></div>
-    <div class="field"><div><div class="lbl" data-t="token"></div><div class="v mono" id="token"></div></div><button class="btn" data-copy="token" data-t="copy"></button></div>
+    <div class="field"><div><div class="lbl" data-t="verification"></div><div class="v"><span class="chip" id="verif"></span></div></div></div>
+    <div class="field" id="tokenRow"><div><div class="lbl" data-t="token"></div><div class="v mono" id="token"></div></div><button class="btn" data-copy="token" data-t="copy"></button></div>
   </div>
   <div class="warn">⚠️ <span data-t="warning"></span></div>
   <div class="status" id="statusBox"><div class="dot"></div><div id="state"></div></div>
@@ -73,6 +73,9 @@
       : (data.baseUrl || `http://<homey-ip>:${data.port}`);
     $('sec').textContent = https ? t('securityHttps') : t('securityHttp');
     $('token').textContent = data.token || '';
+    const noToken = data.allowNoToken !== false;
+    $('verif').textContent = noToken ? t('verificationNone') : t('verificationToken');
+    $('tokenRow').style.display = noToken ? 'none' : '';
     $('statusBox').classList.toggle('ok', !!data.seenDevices);
     $('state').textContent = data.seenDevices
       ? `🎉 ${t('received').replace('{n}', data.seenDevices)}`

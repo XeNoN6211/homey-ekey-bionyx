@@ -22,6 +22,7 @@ class ReaderDriver extends Homey.Driver {
         httpsPort: s.httpsPort,
         port: s.port,
         token: s.token,
+        allowNoToken: s.allowNoToken,
         certificate: s.certificate,
         httpsListening: s.httpsListening,
         listening: s.listening,
