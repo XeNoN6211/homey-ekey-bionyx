@@ -19,10 +19,10 @@ App ID: `nl.xenon62.ekey` · Runs on Homey Pro and Homey Self-Hosted Server (pla
 - *[user]* was (not) recognised in the last *[x]* minutes
 - Someone was (not) recognised in the last *[x]* minutes
 
-**Device "ekey scanner / control unit"**
+**Device "ekey bionyx"** (one per ekey system: the control unit)
 - Last user, last finger, last result, last event
 - "Unknown finger" alarm (active for 30 seconds after an unknown scan)
-- The same triggers as above, scoped to one scanner
+- The same triggers as above, for this ekey system (all its scanners)
 
 **Settings page**
 - Shows the URL to enter in the ekey app, and whether the receiver is running
@@ -56,7 +56,7 @@ homey app install
 | **Verification** | **Access token**, and paste the token shown by the app (required). Not *OAuth verification*. | same |
 
 4. Scan a finger. The user appears on the settings page; give them a name.
-5. Add the scanner or control unit via *Add device → ekey bionyx* (it appears after the first event).
+5. Add your ekey system via *Add device → ekey bionyx* (it appears after the first event). You add the control unit; it receives the scans of all its scanners.
 
 > ⚠️ **Do not use TlsWithCACheck** (the default in the ekey app). It requires a certificate signed by an official certificate authority, which a Homey on your local network cannot have, so the ekey control unit will not send anything.
 

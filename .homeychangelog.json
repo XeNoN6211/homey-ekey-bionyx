@@ -1,4 +1,8 @@
 {
+  "1.2.5": {
+    "en": "One device per ekey system: when adding a device you now only see the control unit, which receives the scans of all its scanners. Scanners you already added keep working.",
+    "nl": "Eén apparaat per ekey-systeem: bij het toevoegen zie je nu alleen de bedieningseenheid, die de scans van al zijn scanners ontvangt. Scanners die je al had toegevoegd, blijven werken."
+  },
   "1.2.4": {
     "en": "Fixed the app settings page that kept loading. New app photo.",
     "nl": "De instellingenpagina van de app bleef laden; dat is opgelost. Nieuwe foto van de app."

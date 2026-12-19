@@ -295,15 +295,16 @@ class EkeyBionyxApp extends Homey.App {
 
   _rememberDevices(evt, nowIso, simulated) {
     const devices = this.getSeenDevices();
-    const touch = (id, role) => {
+    const touch = (id, role, controller) => {
       if (!id) return;
       const entry = devices[id] || { roles: [], simulated };
       if (!simulated) entry.simulated = false; // a real message makes it a real device
       if (!entry.roles.includes(role)) entry.roles.push(role);
+      if (controller && controller !== id) entry.controller = controller;
       entry.lastSeen = nowIso;
       devices[id] = entry;
     };
-    touch(evt.acqDevId, evt.type === 'input' ? 'controller' : 'reader');
+    touch(evt.acqDevId, evt.type === 'input' ? 'controller' : 'reader', evt.ctlDevId);
     touch(evt.ctlDevId, 'controller');
     this.homey.settings.set('devices', devices);
   }

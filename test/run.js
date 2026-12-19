@@ -171,10 +171,10 @@ async function test(name, fn) {
 
   await test('pairing lists seen devices; paired device gets capabilities + device triggers', async () => {
     const list = await driver.onPairListDevices();
-    assert.strictEqual(list.length, 2);
-    const reader = list.find(d => d.data.id === '4500070101000025');
-    assert(reader.name.includes('vingerscanner'));
-    const dev = new DeviceClass(homey, '4500070101000025');
+    assert.strictEqual(list.length, 1, 'one ekey system = one device (the control unit)');
+    assert.strictEqual(list[0].data.id, '4500080101000035');
+    assert.strictEqual(list[0].name, 'ekey bionyx');
+    const dev = new DeviceClass(homey, '4500080101000035');
     await dev.onInit();
     devices.push(dev);
     await post('/api/notification/finger', MATCH);
@@ -341,14 +341,28 @@ async function test(name, fn) {
     assert.deepStrictEqual(ips, ['10.0.0.1', '10.0.0.2']);
   });
 
+  await test('pairing: a scanner paired before 1.2.5 keeps working and its control unit is not offered again', async () => {
+    const saved = devices.splice(0);
+    const old = new DeviceClass(homey, '4500070101000025');
+    await old.onInit();
+    devices.push(old);
+    fired.length = 0;
+    await post('/api/notification/finger', MATCH);
+    assert(fired.some(f => f.id === 'reader_finger_recognized' && f.device === old));
+    assert.strictEqual((await driver.onPairListDevices()).length, 0);
+    devices.splice(0, devices.length, ...saved);
+  });
+
   await test('cleanup: simulated scans show up as test devices when pairing', async () => {
     store.devices = {};
+    const saved = devices.splice(0);
     await api.simulate({ homey, body: { kind: 'match' } });
     const list = await driver.onPairListDevices();
     assert(list.length && list.every(d => d.name.endsWith('(test)')), JSON.stringify(list));
     await post('/api/notification/finger', MATCH);
     const real = await driver.onPairListDevices();
     assert(real.some(d => !d.name.endsWith('(test)')), 'a real message makes it a real device');
+    devices.splice(0, devices.length, ...saved);
   });
 
   await test('compose: app.json matches .homeycompose and driver compose files', async () => {

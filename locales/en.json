@@ -16,8 +16,8 @@
       "warning": "Do not choose TlsWithCACheck, and under Verification do not choose OAuth verification (it asks for a Client ID). Nothing would arrive.",
       "copy": "Copy",
       "copied": "Copied",
-      "waiting": "Save the settings in the ekey app and scan a finger. The scanner appears in the next step after the first message.",
-      "received": "Messages from {n} ekey device(s) received. Press Next to add them.",
+      "waiting": "Save the settings in the ekey app and scan a finger. Your ekey system appears in the next step after the first message.",
+      "received": "Message from your ekey system received. Press Next to add it.",
       "token": "Token"
     }
   },
