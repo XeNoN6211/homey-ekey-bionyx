@@ -384,12 +384,59 @@ async function test(name, fn) {
 
   await test('icons: drawn as filled shapes (Homey fills shapes and ignores strokes)', async () => {
     const fs = require('fs');
-    for (const f of ['assets/icon.svg', 'drivers/reader/assets/icon.svg']) {
+    const caps = fs.readdirSync(path.join(root, 'assets/capabilities')).map(f => `assets/capabilities/${f}`);
+    for (const f of ['assets/icon.svg', 'drivers/reader/assets/icon.svg', ...caps]) {
       const svg = fs.readFileSync(path.join(root, f), 'utf8');
       assert(!/stroke/.test(svg), `${f} uses strokes; Homey would show a filled blob`);
       assert(!/fill="none"/.test(svg), `${f} uses fill="none"`);
-      assert(/viewBox="0 0 960 960"/.test(svg), `${f} viewBox`);
+      assert(/<path /.test(svg), `${f} has no shapes`);
     }
+    for (const f of ['assets/icon.svg', 'drivers/reader/assets/icon.svg']) {
+      assert(/viewBox="0 0 960 960"/.test(fs.readFileSync(path.join(root, f), 'utf8')), `${f} viewBox`);
+    }
+  });
+
+  await test('1.2.7: recent recognitions survive a restart', async () => {
+    await post('/api/notification/finger', MATCH);
+    assert(Array.isArray(store.recentMatches) && store.recentMatches.some(m => m.userId === 'tKlLpvUa'));
+    const fresh = new App(homey);
+    fresh._removeOldTestUser = () => {};
+    const saved = homey.settings.get('recentMatches');
+    fresh.recentMatches = Array.isArray(saved) ? saved : [];
+    fresh._pruneRecent();
+    assert(fresh.getRecentMatches().some(m => m.userId === 'tKlLpvUa'));
+    // what onInit does, without starting a second set of servers
+    const src = require('fs').readFileSync(path.join(root, 'app.js'), 'utf8');
+    assert(/homey\.settings\.get\('recentMatches'\)/.test(src.split('async onUninit')[0]), 'onInit must load recentMatches');
+  });
+
+  await test('1.2.7: test buttons use a named test user; old unnamed example user is removed', async () => {
+    await api.simulate({ homey, body: { kind: 'match' } });
+    assert.strictEqual(store.users.test.name, 'Testgebruiker');
+    assert(fired.some(f => f.id === 'finger_recognized' && f.tokens.user_name === 'Testgebruiker'));
+    store.users = { ...store.users, tKlLpvUa: { name: '' }, keep: { name: 'Diana' } };
+    app._removeOldTestUser();
+    assert(!store.users.tKlLpvUa); assert.strictEqual(store.users.keep.name, 'Diana');
+    store.users.tKlLpvUa = { name: 'Paul' };
+    app._removeOldTestUser();
+    assert.strictEqual(store.users.tKlLpvUa.name, 'Paul', 'a named user is kept');
+  });
+
+  await test('1.2.7: importing something that is not an export gives a clear message', async () => {
+    await assert.rejects(api.importExport({ homey, body: { json: 'not json' } }), /geen geldige ekey-systeemexport/);
+    await assert.rejects(api.importExport({ homey, body: { json: '' } }), /geen geldige ekey-systeemexport/);
+  });
+
+  await test('1.2.7: restarting the receiver does not wait for open connections', async () => {
+    const net = require('net');
+    const sock = net.connect(PORT, '127.0.0.1');
+    await new Promise(r => sock.on('connect', r));
+    sock.write('POST /api/notification/finger HTTP/1.1\r\nHost: x\r\n'); // never finishes
+    const t0 = Date.now();
+    await app.setConfig({ port: PORT + 2 });
+    await app.setConfig({ port: PORT });
+    assert(Date.now() - t0 < 3000, `restart took ${Date.now() - t0} ms`);
+    sock.destroy();
   });
 
   await test('settings: script does not clash with the Homey global from homey.js', async () => {
