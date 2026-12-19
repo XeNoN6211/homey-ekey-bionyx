@@ -192,8 +192,9 @@ async function test(name, fn) {
     assert.strictEqual((await post('/nope', {})).status, 404);
   });
 
-  await test('security: token is generated on first start and always required', async () => {
+  await test('security: token is generated on first start and required when "no token" is switched off', async () => {
     assert(typeof store.token === 'string' && store.token.length >= 24, 'token not generated');
+    store.allowNoToken = false;
     assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 401);
     assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: 'Bearer wrong-token-xxxxxxxxx' })).status, 401);
     assert.strictEqual((await post(`/api/notification/finger?token=${store.token}`, MATCH, {})).status, 401, 'query token must not be accepted');
@@ -203,6 +204,7 @@ async function test(name, fn) {
     assert.strictEqual((await post('/api/notification/finger', MATCH, { 'X-Api-Key': store.token })).status, 200);
     assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: store.token })).status, 200, 'token without Bearer');
     assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: `Token ${store.token}` })).status, 401);
+    delete store.allowNoToken;
     await assert.rejects(app.setConfig({ token: '' }), /16/);
     await assert.rejects(app.setConfig({ token: 'short' }), /16/);
     assert(!api.notificationFinger && !manifest.api.notificationFinger, 'public Web API endpoint must be gone');
@@ -298,6 +300,7 @@ async function test(name, fn) {
   });
 
   await test('HTTPS: Bearer token (ekey OAuth access token option) over TLS', async () => {
+    store.allowNoToken = false;
     assert.strictEqual((await postTls(MATCH, { rejectUnauthorized: false, headers: { 'Content-Type': 'application/json' } })).status, 401);
     const ok = await postTls(MATCH, { rejectUnauthorized: false });
     assert.strictEqual(ok.status, 200);
@@ -305,6 +308,32 @@ async function test(name, fn) {
     assert.strictEqual((await postTls(MATCH, { rejectUnauthorized: false })).status, 200);
     const newer = await api.newToken({ homey });
     assert.notStrictEqual(newer.token, 'my-own-token-1234567');
+    delete store.allowNoToken;
+  });
+
+  await test('1.2.8: "No verification" in the ekey app works, but only from the control unit', async () => {
+    assert.strictEqual((await api.getStatus({ homey })).allowNoToken, true, 'on by default');
+    store.allowedIps = ['127.0.0.1'];
+    assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 200, 'no token from the control unit');
+    assert.strictEqual((await postTls(MATCH, { rejectUnauthorized: false, headers: { 'Content-Type': 'application/json' } })).status, 200, 'no token over HTTPS');
+    assert.strictEqual((await post('/api/notification/finger', MATCH, { Authorization: 'Bearer wrong-token-xxxxxxxxx' })).status, 401, 'a wrong token is still rejected');
+    store.allowedIps = ['10.0.0.9'];
+    assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 403, 'no token from another address');
+    store.allowedIps = ['127.0.0.1'];
+    await app.setConfig({ allowNoToken: false });
+    assert.strictEqual(store.allowNoToken, false);
+    assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 401, 'switched off: token required');
+    await app.setConfig({ allowNoToken: true });
+    assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 200);
+    // Guard unit check: without a token the first address is learned too
+    const { Guard } = require(path.join(root, 'lib/Guard.js'));
+    let ips = [];
+    const g = new Guard({
+      getToken: () => 'correct-token-123456', getAllowedIps: () => ips, setAllowedIps: v => { ips = v; }, isLearning: () => false, allowNoToken: () => true, log: () => {},
+    });
+    assert(g.check({ ip: '10.0.0.5', headers: {} }).ok);
+    assert.deepStrictEqual(ips, ['10.0.0.5']);
+    assert.strictEqual(g.check({ ip: '10.0.0.6', headers: {} }).status, 403);
   });
 
   await test('pairing: setup view gets URLs, token and certificate', async () => {
@@ -315,7 +344,9 @@ async function test(name, fn) {
     assert.strictEqual(setup.token, store.token);
     assert(setup.certificate.includes('BEGIN CERTIFICATE'));
     const nl = JSON.parse(require('fs').readFileSync(path.join(root, 'locales/nl.json'), 'utf8')).pair.setup;
-    assert(/Access token/.test(nl.verificationValue) && !/OAuth/.test(nl.verificationValue), 'guide must say Access token');
+    assert.strictEqual(setup.allowNoToken, true);
+    assert.strictEqual(nl.verificationNone, 'Geen verificatie');
+    assert(/Access token/.test(nl.verificationToken) && !/OAuth/.test(nl.verificationToken), 'guide must say Access token when a token is required');
     assert.strictEqual(nl.securityHttps, 'TlsAllowSelfSigned');
     assert(Array.isArray(await handlers.list_devices()));
     const pair = manifest.drivers[0].pair.map(v => v.id);

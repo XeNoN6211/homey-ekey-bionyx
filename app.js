@@ -44,6 +44,7 @@ class EkeyBionyxApp extends Homey.App {
         this.learnUntil = 0; // one new control unit per "allow" click
       },
       isLearning: () => Date.now() < this.learnUntil,
+      allowNoToken: () => this.getAllowNoToken(),
       log: (...args) => this.log(...args),
     });
 
@@ -84,12 +85,22 @@ class EkeyBionyxApp extends Homey.App {
     return Array.isArray(ips) ? ips : [];
   }
 
-  /** A secret token is always required. Create one on first start. */
+  /** Create the secret token on first start (used when a message carries a token). */
   _ensureToken() {
     if (!this.getToken()) {
       this.homey.settings.set('token', generateToken());
       this.log('Generated a new access token');
     }
+  }
+
+  /**
+   * The ekey app's "Access token" option does not accept tokens made by
+   * Homey, so by default messages without a token are accepted, but only from
+   * the address of the ekey control unit. Can be switched off on the
+   * settings page.
+   */
+  getAllowNoToken() {
+    return this.homey.settings.get('allowNoToken') !== false;
   }
 
   getToken() {
@@ -174,7 +185,9 @@ class EkeyBionyxApp extends Homey.App {
     return this.getStatus();
   }
 
-  async setConfig({ port, httpsPort, token }) {
+  async setConfig({
+    port, httpsPort, token, allowNoToken,
+  }) {
     const checkPort = value => {
       const p = Number(value);
       if (!Number.isInteger(p) || p < 1024 || p > 65535) {
@@ -196,6 +209,7 @@ class EkeyBionyxApp extends Homey.App {
     this.homey.settings.set('port', newPort);
     this.homey.settings.set('httpsPort', newHttpsPort);
     if (newToken !== null) this.homey.settings.set('token', newToken);
+    if (allowNoToken !== undefined) this.homey.settings.set('allowNoToken', !!allowNoToken);
     if (portsChanged) await this._startServer();
     return this.getStatus();
   }
@@ -430,6 +444,7 @@ class EkeyBionyxApp extends Homey.App {
       learnUntil: this.learnUntil ? new Date(this.learnUntil).toISOString() : null,
       security: this.guard ? this.guard.status() : { rejectedCount: 0, rejected: [] },
       token: this.getToken(),
+      allowNoToken: this.getAllowNoToken(),
       ip,
       baseUrl: ip ? `http://${ip}:${port}` : null,
       httpsBaseUrl: ip ? `https://${ip}:${httpsPort}` : null,

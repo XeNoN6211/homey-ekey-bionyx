@@ -12,13 +12,14 @@
       "securityHttps": "TlsAllowSelfSigned",
       "securityHttp": "AllowHttp",
       "verification": "Verificatie",
-      "verificationValue": "Access token (plak het token hieronder)",
-      "warning": "Kies niet TlsWithCACheck, en bij Verificatie niet OAuth-verificatie (dat vraagt om een Client-ID). Dan komt er niets binnen.",
+      "warning": "Kies niet TlsWithCACheck: dan komt er niets binnen. Kies bij Verificatie \"Geen verificatie\": de ekey-app keurt een token van Homey af (\"Ongeldig access token\"). Homey accepteert alleen berichten van jouw regeleenheid.",
       "copy": "Kopieer",
       "copied": "Gekopieerd",
       "waiting": "Sla de instellingen op in de ekey-app en scan een vinger. Na het eerste bericht verschijnt je ekey-systeem in de volgende stap.",
       "received": "Bericht van je ekey-systeem ontvangen. Druk op Volgende om het toe te voegen.",
-      "token": "Token"
+      "token": "Token",
+      "verificationNone": "Geen verificatie",
+      "verificationToken": "Access token (plak het token hieronder)"
     }
   },
   "settings": {
