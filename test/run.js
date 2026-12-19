@@ -382,6 +382,16 @@ async function test(name, fn) {
     assert.strictEqual(lock.version, base.version, 'package-lock.json version (needed for npm ci in the publish Action)');
   });
 
+  await test('icons: drawn as filled shapes (Homey fills shapes and ignores strokes)', async () => {
+    const fs = require('fs');
+    for (const f of ['assets/icon.svg', 'drivers/reader/assets/icon.svg']) {
+      const svg = fs.readFileSync(path.join(root, f), 'utf8');
+      assert(!/stroke/.test(svg), `${f} uses strokes; Homey would show a filled blob`);
+      assert(!/fill="none"/.test(svg), `${f} uses fill="none"`);
+      assert(/viewBox="0 0 960 960"/.test(svg), `${f} viewBox`);
+    }
+  });
+
   await test('settings: script does not clash with the Homey global from homey.js', async () => {
     const fs = require('fs');
     const vm = require('vm');
