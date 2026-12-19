@@ -85,7 +85,7 @@ class EkeyBionyxApp extends Homey.App {
     return Array.isArray(ips) ? ips : [];
   }
 
-  /** A secret token is always required. Create one on first start. */
+  /** Create the secret token on first start (used when a message carries a token). */
   _ensureToken() {
     if (!this.getToken()) {
       this.homey.settings.set('token', generateToken());
