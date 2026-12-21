@@ -1,7 +1,8 @@
 {
   "name": {
     "en": "ekey bionyx",
-    "nl": "ekey bionyx"
+    "nl": "ekey bionyx",
+    "de": "ekey bionyx"
   },
   "class": "sensor",
   "capabilities": [
@@ -15,7 +16,8 @@
     "alarm_generic": {
       "title": {
         "en": "Unknown finger",
-        "nl": "Onbekende vinger"
+        "nl": "Onbekende vinger",
+        "de": "Unbekannter Finger"
       }
     }
   },

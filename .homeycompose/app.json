@@ -1,6 +1,6 @@
 {
   "id": "nl.xenon62.ekey",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
@@ -8,11 +8,13 @@
   ],
   "name": {
     "en": "ekey bionyx",
-    "nl": "ekey bionyx"
+    "nl": "ekey bionyx",
+    "de": "ekey bionyx"
   },
   "description": {
     "en": "Know who is at the door with every fingerprint",
-    "nl": "Weet wie er thuiskomt, bij elke vingerafdruk"
+    "nl": "Weet wie er thuiskomt, bij elke vingerafdruk",
+    "de": "Wissen, wer nach Hause kommt, bei jedem Fingerabdruck"
   },
   "category": [
     "security"
@@ -33,6 +35,13 @@
       "vingerafdruk",
       "toegang",
       "deur"
+    ],
+    "de": [
+      "ekey",
+      "bionyx",
+      "Fingerabdruck",
+      "Zutritt",
+      "Tür"
     ]
   },
   "images": {

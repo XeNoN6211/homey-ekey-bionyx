@@ -2,7 +2,8 @@
   "type": "string",
   "title": {
     "en": "Last event",
-    "nl": "Laatste event"
+    "nl": "Laatste event",
+    "de": "Letztes Ereignis"
   },
   "getable": true,
   "setable": false,

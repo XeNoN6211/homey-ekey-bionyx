@@ -2,7 +2,8 @@
   "type": "string",
   "title": {
     "en": "Last user",
-    "nl": "Laatste gebruiker"
+    "nl": "Laatste gebruiker",
+    "de": "Letzter Benutzer"
   },
   "getable": true,
   "setable": false,

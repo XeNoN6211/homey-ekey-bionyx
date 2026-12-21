@@ -337,7 +337,7 @@ class EkeyBionyxApp extends Homey.App {
   _rememberUser(evt, nowIso, { simulated = false, lang = 'en' } = {}) {
     const users = this.getUsers();
     const entry = users[evt.userId] || { name: '' };
-    if (simulated && !entry.name) entry.name = lang === 'nl' ? 'Testgebruiker' : 'Test user';
+    if (simulated && !entry.name) entry.name = ({ nl: 'Testgebruiker', de: 'Testbenutzer' })[lang] || 'Test user';
     entry.lastSeen = nowIso;
     if (evt.fingerIndex) {
       entry.fingers = Array.from(new Set([...(entry.fingers || []), evt.fingerIndex])).sort((a, b) => a - b);
@@ -378,7 +378,7 @@ class EkeyBionyxApp extends Homey.App {
     const list = Object.keys(users).map(id => ({
       id,
       name: users[id].name || id,
-      description: users[id].name ? `ID ${id}` : (lang === 'nl' ? 'Nog geen naam ingesteld' : 'No name set yet'),
+      description: users[id].name ? `ID ${id}` : (({ nl: 'Nog geen naam ingesteld', de: 'Noch kein Name festgelegt' })[lang] || 'No name set yet'),
     }));
     return list
       .filter(u => !q || u.name.toLowerCase().includes(q) || u.id.toLowerCase().includes(q))
@@ -483,9 +483,11 @@ class EkeyBionyxApp extends Homey.App {
     try {
       found = extractUsersFromExport(json);
     } catch (err) {
-      throw new Error(this.homey.i18n.getLanguage() === 'nl'
-        ? 'Dit is geen geldige ekey-systeemexport (JSON). Plak de volledige export uit de ekey bionyx-app.'
-        : 'This is not a valid ekey system export (JSON). Paste the complete export from the ekey bionyx app.');
+      throw new Error(({
+        nl: 'Dit is geen geldige ekey-systeemexport (JSON). Plak de volledige export uit de ekey bionyx-app.',
+        de: 'Das ist kein gültiger ekey-Systemexport (JSON). Füge den vollständigen Export aus der ekey bionyx App ein.',
+      })[this.homey.i18n.getLanguage()]
+        || 'This is not a valid ekey system export (JSON). Paste the complete export from the ekey bionyx app.');
     }
     const users = this.getUsers();
     let count = 0;

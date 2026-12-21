@@ -1,11 +1,13 @@
 {
   "title": {
     "en": "A finger of a user was recognised",
-    "nl": "Een vinger van een gebruiker is herkend"
+    "nl": "Een vinger van een gebruiker is herkend",
+    "de": "Ein Finger eines Benutzers wurde erkannt"
   },
   "titleFormatted": {
     "en": "A finger of [[user]] was recognised",
-    "nl": "Een vinger van [[user]] is herkend"
+    "nl": "Een vinger van [[user]] is herkend",
+    "de": "Ein Finger von [[user]] wurde erkannt"
   },
   "args": [
     {
@@ -13,11 +15,13 @@
       "name": "user",
       "title": {
         "en": "User",
-        "nl": "Gebruiker"
+        "nl": "Gebruiker",
+        "de": "Benutzer"
       },
       "placeholder": {
         "en": "Choose a user",
-        "nl": "Kies een gebruiker"
+        "nl": "Kies een gebruiker",
+        "de": "Benutzer wählen"
       }
     }
   ],
@@ -27,11 +31,13 @@
       "type": "string",
       "title": {
         "en": "User",
-        "nl": "Gebruiker"
+        "nl": "Gebruiker",
+        "de": "Benutzer"
       },
       "example": {
         "en": "Paul",
-        "nl": "Paul"
+        "nl": "Paul",
+        "de": "Paul"
       }
     },
     {
@@ -39,7 +45,8 @@
       "type": "string",
       "title": {
         "en": "User ID",
-        "nl": "Gebruikers-ID"
+        "nl": "Gebruikers-ID",
+        "de": "Benutzer-ID"
       },
       "example": "tKlLpvUa"
     },
@@ -48,11 +55,13 @@
       "type": "string",
       "title": {
         "en": "Finger",
-        "nl": "Vinger"
+        "nl": "Vinger",
+        "de": "Finger"
       },
       "example": {
         "en": "Right index finger",
-        "nl": "Rechter wijsvinger"
+        "nl": "Rechter wijsvinger",
+        "de": "Rechter Zeigefinger"
       }
     },
     {
@@ -60,7 +69,8 @@
       "type": "number",
       "title": {
         "en": "Finger index",
-        "nl": "Vingernummer"
+        "nl": "Vingernummer",
+        "de": "Fingernummer"
       },
       "example": 2
     },
@@ -69,11 +79,13 @@
       "type": "string",
       "title": {
         "en": "Result",
-        "nl": "Resultaat"
+        "nl": "Resultaat",
+        "de": "Ergebnis"
       },
       "example": {
         "en": "Recognised",
-        "nl": "Herkend"
+        "nl": "Herkend",
+        "de": "Erkannt"
       }
     },
     {
@@ -81,11 +93,13 @@
       "type": "string",
       "title": {
         "en": "Reason",
-        "nl": "Reden"
+        "nl": "Reden",
+        "de": "Grund"
       },
       "example": {
         "en": "Time schedule",
-        "nl": "Tijdschema"
+        "nl": "Tijdschema",
+        "de": "Zeitplan"
       }
     },
     {
@@ -93,7 +107,8 @@
       "type": "string",
       "title": {
         "en": "Scanner ID",
-        "nl": "Scanner-ID"
+        "nl": "Scanner-ID",
+        "de": "Scanner-ID"
       },
       "example": "4500070101000025"
     },
@@ -102,7 +117,8 @@
       "type": "string",
       "title": {
         "en": "Control unit ID",
-        "nl": "Bedieningseenheid-ID"
+        "nl": "Bedieningseenheid-ID",
+        "de": "Steuereinheit-ID"
       },
       "example": "4500080101000035"
     },
@@ -111,7 +127,8 @@
       "type": "string",
       "title": {
         "en": "Time (UTC)",
-        "nl": "Tijd (UTC)"
+        "nl": "Tijd (UTC)",
+        "de": "Zeit (UTC)"
       },
       "example": "2026-12-07T10:22:58Z"
     }

@@ -1,15 +1,18 @@
 {
   "title": {
     "en": "User was !{{|not }}recognised recently",
-    "nl": "Gebruiker is !{{|niet }}recent herkend"
+    "nl": "Gebruiker is !{{|niet }}recent herkend",
+    "de": "Benutzer wurde !{{|nicht }}kürzlich erkannt"
   },
   "titleFormatted": {
     "en": "[[user]] was !{{|not }}recognised in the last [[minutes]] minutes",
-    "nl": "[[user]] is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
+    "nl": "[[user]] is !{{|niet }}herkend in de afgelopen [[minutes]] minuten",
+    "de": "[[user]] wurde in den letzten [[minutes]] Minuten !{{|nicht }}erkannt"
   },
   "hint": {
-    "en": "Only counts recognitions since the app was last started (max. 24 hours).",
-    "nl": "Telt alleen herkenningen sinds de app gestart is (max. 24 uur)."
+    "en": "Looks back at most 24 hours.",
+    "nl": "Kijkt maximaal 24 uur terug.",
+    "de": "Berücksichtigt höchstens die letzten 24 Stunden."
   },
   "args": [
     {
@@ -17,11 +20,13 @@
       "name": "user",
       "title": {
         "en": "User",
-        "nl": "Gebruiker"
+        "nl": "Gebruiker",
+        "de": "Benutzer"
       },
       "placeholder": {
         "en": "Choose a user",
-        "nl": "Kies een gebruiker"
+        "nl": "Kies een gebruiker",
+        "de": "Benutzer wählen"
       }
     },
     {
@@ -32,11 +37,13 @@
       "step": 1,
       "title": {
         "en": "Minutes",
-        "nl": "Minuten"
+        "nl": "Minuten",
+        "de": "Minuten"
       },
       "placeholder": {
         "en": "5",
-        "nl": "5"
+        "nl": "5",
+        "de": "5"
       }
     }
   ]
