@@ -25,12 +25,9 @@ Gebruik je **ekey bionyx-vingerscanner** in Homey Flows. Bij elke scan stuurt de
 
 ## Hoe het werkt
 
-```mermaid
-flowchart LR
-  A["👆 ekey-vingerscanner"] --> B["ekey-bedieningseenheid"]
-  B -- "Notification API<br/>HTTPS, lokaal netwerk" --> C["Homey<br/>ekey bionyx-app"]
-  C --> D["⚡ Jouw Flows<br/>lampen · alarm · muziek · meldingen"]
-```
+<p align="center">
+  <img src="docs/how-it-works.nl.png" alt="Hoe het werkt" width="900">
+</p>
 
 De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt een ekey bionyx-systeem in plus-modus nodig, met firmware die de Notification API ondersteunt.
 

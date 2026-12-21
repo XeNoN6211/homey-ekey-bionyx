@@ -25,12 +25,9 @@ Use your **ekey bionyx fingerprint scanner** in Homey Flows. On every scan the e
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A["👆 ekey fingerprint scanner"] --> B["ekey control unit"]
-  B -- "Notification API<br/>HTTPS, local network" --> C["Homey<br/>ekey bionyx app"]
-  C --> D["⚡ Your Flows<br/>lights · alarm · music · notifications"]
-```
+<p align="center">
+  <img src="docs/how-it-works.png" alt="How it works" width="900">
+</p>
 
 The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It needs an ekey bionyx system in plus mode with firmware that supports the Notification API.
 
