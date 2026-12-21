@@ -121,6 +121,7 @@
     .tile { appearance: none; border: 0; cursor: pointer; font: inherit; color: #fff; border-radius: 14px; padding: 14px 8px; font-weight: 700; font-size: 13px;
       display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .08s ease, filter .15s ease, box-shadow .15s ease; }
     .tile .i { font-size: 24px; }
+    .tile .q { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; background: #ffd23f; color: #7a1d1d; font-size: 21px; font-weight: 900; text-shadow: none; }
     .tile:hover { filter: brightness(1.08); }
     .tile:active { transform: scale(.94); }
     .t-match { background: linear-gradient(135deg, #22b264, #168a4b); box-shadow: 0 3px 10px rgba(31,157,85,.3); }
@@ -255,7 +256,7 @@
       <div class="tiles">
         <button class="tile t-match" data-sim="match"><span class="i">✅</span><span></span></button>
         <button class="tile t-filtered" data-sim="filtered"><span class="i">⛔</span><span></span></button>
-        <button class="tile t-nomatch" data-sim="nomatch"><span class="i">❓</span><span></span></button>
+        <button class="tile t-nomatch" data-sim="nomatch"><span class="i q">?</span><span></span></button>
         <button class="tile t-input" data-sim="input"><span class="i">🔌</span><span></span></button>
       </div>
     </div>
@@ -304,7 +305,7 @@
     </div>
   </div>
 
-  <footer class="muted"><a id="community" href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191" target="_blank" rel="noopener"></a></footer>
+  <footer class="muted"><a id="community" href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191" target="_blank" rel="noopener"></a></footer>
   <div id="toast"></div>
 
 <script type="text/javascript">
@@ -325,7 +326,7 @@ const I18N = {
     timeout: 'Standaardwaarde laten staan',
     authType: 'Access token', authNone: 'Geen verificatie',
     caWarn: ['Kies <b>niet TlsWithCACheck</b> (de standaard in de ekey-app). Dan komt er niets aan.'],
-    caWarnNone: 'Kies bij Verificatie <b>Geen verificatie</b>. De ekey-app keurt een token van Homey af ("Ongeldig access token"). Homey accepteert alleen berichten van jouw regeleenheid.',
+    caWarnNone: 'Kies bij Verificatie <b>Geen verificatie</b>. De ekey-app keurt een token van Homey af ("Ongeldig access token"). Homey accepteert alleen berichten van jouw bedieningseenheid.',
     caWarnToken: 'Kies bij Verificatie <b>niet OAuth-verificatie</b>. Dat vraagt om een Client-ID en is niet voor Homey.',
     s4: 'Opslaan en een vinger scannen', s4Wait: 'Sla op in de ekey-app en scan een vinger. Hierboven zie je meteen of het gelukt is.',
     s4Ok: '🎉 Gelukt! Homey ontvangt meldingen. Geef je gebruikers nu een naam bij Gebruikers.',
@@ -350,14 +351,15 @@ const I18N = {
     result: { match: 'Herkend', filtered: 'Geweigerd', nomatch: 'Onbekend', unknown: '?' }, input: 'Ingang', testBadge: 'test',
     sec: 'Zo is je app beveiligd',
     secHelp: 'Homey accepteert alleen meldingen van het adres van je ekey-bedieningseenheid. Het eerste adres dat een geldige melding stuurt, wordt onthouden. Stuurt een melding een token mee, dan moet dat het juiste token zijn. Na 10 mislukte pogingen wordt een adres 10 minuten geblokkeerd.',
-    verif: 'Verificatie', noToken: 'Berichten zonder token toestaan', noTokenHelp: 'Alleen van je eigen regeleenheid. Nodig als je in de ekey-app "Geen verificatie" kiest; de ekey-app keurt een token van Homey af. Zet je dit uit, dan moet elke melding het token meesturen.',
-    noTokenOn: 'Berichten zonder token worden geaccepteerd (alleen van je regeleenheid)', noTokenOff: 'Elke melding moet nu het token meesturen',
+    verif: 'Verificatie', noToken: 'Berichten zonder token toestaan', noTokenHelp: 'Alleen van je eigen bedieningseenheid. Nodig als je in de ekey-app "Geen verificatie" kiest; de ekey-app keurt een token van Homey af. Zet je dit uit, dan moet elke melding het token meesturen.',
+    noTokenOn: 'Berichten zonder token worden geaccepteerd (alleen van je bedieningseenheid)', noTokenOff: 'Elke melding moet nu het token meesturen',
     ips: 'Toegestane bedieningseenheden', noIps: 'Nog geen. Het eerste geldige bericht wordt automatisch toegestaan.',
     remove: 'Verwijder', removeAsk: 'Bedieningseenheid {ip} verwijderen? Meldingen van dit adres worden dan geweigerd.',
     learn: 'Nieuwe bedieningseenheid toestaan', learning: 'Er mag nu een nieuwe bedieningseenheid verbinden, nog {min} min.',
     tokenCard: 'Geheim token', tokenCardHelp: 'Alleen nodig als "Berichten zonder token toestaan" uit staat. Denk je dat iemand anders je token kent? Maak een nieuw token en plak het daarna in de ekey-app.',
     newToken: 'Nieuw token maken', newTokenAsk: 'Nieuw token maken? Tot je het in de ekey-app hebt geplakt, komen er geen meldingen meer binnen.',
     newTokenConfirm: 'Nieuw token gemaakt. Plak het in de ekey-app.',
+    rejReason: { 'temporarily blocked after repeated failed attempts': 'tijdelijk geblokkeerd na herhaalde foute pogingen', 'too many requests': 'te veel verzoeken', 'wrong token': 'verkeerd token', 'no token': 'geen token', 'address is not an allowed ekey control unit': 'adres is geen toegestane ekey-bedieningseenheid' },
     rej: 'Geweigerde verzoeken', noRej: 'Geen. Mooi zo!',
     cloud: 'Verbinding via de ekey-cloud',
     cloudText: 'Hier kun je straks inloggen met je ekey-account, zodat Homey ook zonder lokale netwerkinstellingen meldingen ontvangt. Dit komt beschikbaar zodra ekey de koppeling heeft goedgekeurd.',
@@ -412,10 +414,66 @@ const I18N = {
     tokenCard: 'Secret token', tokenCardHelp: 'Only needed when "Allow messages without a token" is off. Think someone else knows your token? Create a new one and paste it into the ekey app.',
     newToken: 'Create new token', newTokenAsk: 'Create a new token? No messages will arrive until you paste it into the ekey app.',
     newTokenConfirm: 'New token created. Paste it into the ekey app.',
+    rejReason: {},
     rej: 'Rejected requests', noRej: 'None. All good!',
     cloud: 'Connection through the ekey cloud',
     cloudText: 'Here you will be able to sign in with your ekey account, so Homey receives messages without any local network settings. This becomes available once ekey has approved the connection.',
     saved: 'Saved', never: 'never', justNow: 'just now',
+  },
+  de: {
+    subtitle: 'Fingerabdruck-Ereignisse deines ekey-Systems direkt in deine Flows, über dein eigenes Netzwerk.',
+    community: 'Fragen oder Feedback? Homey Community →',
+    tabLocal: 'Einrichten', tabUsers: 'Benutzer', tabActivity: 'Aktivität', tabSecurity: 'Sicherheit', tabCloud: 'Cloud',
+    heroOk: 'Verbunden', heroOkText: 'Letzte Nachricht {ago}.',
+    heroWait: 'Bereit, wartet auf dein ekey-System', heroWaitText: 'Trage die Angaben unten in der ekey-App ein und scanne einen Finger.',
+    heroBad: 'Empfänger läuft nicht', heroBadText: 'Starte die App neu oder wähle unter Erweitert einen anderen Port.',
+    stUnits: 'Steuereinheiten', stUsers: 'Benutzer', stLast: 'letzte Nachricht',
+    s1: 'Öffne die ekey bionyx App', path: ['Einstellungen', 'Smart-Home-Anbindungen', 'Notification API', 'Konfiguration'],
+    s2: 'Wähle die Verbindungsart',
+    modeHttps: '🔒 Sicher', modeHttpsS: 'HTTPS · empfohlen', modeHttp: 'Einfach', modeHttpS: 'HTTP · weniger sicher',
+    s3: 'Fülle diese Felder aus',
+    gUrl: 'URL', gTimeout: 'Timeout', gSec: 'Sicherheitsstufe', gAuth: 'Verifizierung', gToken: 'Token (unter Access Token einfügen)',
+    timeout: 'Standardwert beibehalten',
+    authType: 'Access Token', authNone: 'Keine Verifizierung',
+    caWarn: ['Wähle <b>nicht TlsWithCACheck</b> (Standard in der ekey-App). Dann kommt nichts an.'],
+    caWarnNone: 'Wähle unter Verifizierung <b>Keine Verifizierung</b>. Die ekey-App lehnt einen von Homey erstellten Token ab. Homey akzeptiert nur Nachrichten von deiner Steuereinheit.',
+    caWarnToken: 'Wähle unter Verifizierung <b>nicht OAuth-Verifizierung</b>. Sie verlangt eine Client-ID und ist nicht für Homey gedacht.',
+    s4: 'Speichern und Finger scannen', s4Wait: 'Speichere in der ekey-App und scanne einen Finger. Oben auf dieser Seite siehst du sofort, ob es geklappt hat.',
+    s4Ok: '🎉 Fertig! Homey empfängt Nachrichten. Gib deinen Benutzern jetzt unter Benutzer einen Namen.',
+    copy: 'Kopieren', copied: 'Kopiert',
+    adv: 'Erweitert', port: 'HTTP-Port', httpsPort: 'HTTPS-Port', token: 'Token', save: 'Speichern',
+    tokenHelp: 'Mindestens 16 Zeichen. Wenn du ihn änderst, füge ihn erneut in der ekey-App ein.',
+    gCert: 'Zertifikat', certHelp: 'Nur nötig, wenn die ekey-App bei TlsPinnedCertificate nach einem Zertifikat fragt. Kopiere dann den ganzen Block, einschließlich der Zeilen BEGIN und END.',
+    certInfo: 'Fingerabdruck (SHA-256): {fp} · erstellt für IP {ip} · gültig bis {to}',
+    regen: 'Neues Zertifikat', regenHelp: 'Nur nötig, wenn sich die IP-Adresse deines Homey geändert hat.',
+    regenAsk: 'Neues Zertifikat erstellen? Wenn du TlsPinnedCertificate verwendest, musst du es danach erneut in der ekey-App einfügen.',
+    regenConfirm: 'Neues Zertifikat erstellt',
+    users: 'Benutzer', usersHelp: 'Benutzer erscheinen hier automatisch nach ihrem ersten Scan. Gib ihnen einen Namen; diesen siehst du in deinen Flows.',
+    noUsers: 'Noch keine Benutzer. Scanne einen Finger oder nutze die Testknöpfe unter Aktivität.',
+    name: 'Name', seen: 'Zuletzt gesehen', del: 'Löschen', delAsk: 'Benutzer {id} aus der Liste entfernen?', fingers: 'Finger',
+    import: 'Namen aus einem ekey-Systemexport importieren', importBtn: 'Importieren',
+    importHelp: 'Füge den JSON-Systemexport aus der ekey bionyx App ein. Die Namen werden anhand der Benutzer-ID zugeordnet.',
+    imported: 'Importiert:',
+    test: 'Testknöpfe', testHelp: 'Simuliere einen Fingerscan, damit du deine Flows ohne Hardware testen kannst. Achtung: Deine echten Flows laufen auch, auch ein Flow, der eine Tür öffnet oder die Alarmanlage ausschaltet. Der Test verwendet den Benutzer „Testbenutzer“.',
+    sim: { match: 'Finger erkannt', filtered: 'Erkannt, abgewiesen', nomatch: 'Unbekannter Finger', input: 'Digitaler Eingang' },
+    simDone: 'Testnachricht gesendet',
+    log: 'Letzte Nachrichten', clear: 'Protokoll leeren', clearAsk: 'Alle Nachrichten aus dem Protokoll löschen?', empty: 'Noch keine Nachrichten.',
+    result: { match: 'Erkannt', filtered: 'Abgewiesen', nomatch: 'Unbekannt', unknown: '?' }, input: 'Eingang', testBadge: 'Test',
+    sec: 'So ist deine App geschützt',
+    secHelp: 'Homey akzeptiert nur Nachrichten von der Adresse deiner ekey-Steuereinheit. Die erste Adresse, die eine gültige Nachricht sendet, wird gespeichert. Enthält eine Nachricht einen Token, muss es der richtige sein. Nach 10 Fehlversuchen wird eine Adresse 10 Minuten lang gesperrt.',
+    verif: 'Verifizierung', noToken: 'Nachrichten ohne Token zulassen', noTokenHelp: 'Nur von deiner eigenen Steuereinheit. Nötig, wenn du in der ekey-App „Keine Verifizierung“ wählst; die ekey-App lehnt einen von Homey erstellten Token ab. Schaltest du dies aus, muss jede Nachricht den Token enthalten.',
+    noTokenOn: 'Nachrichten ohne Token werden akzeptiert (nur von deiner Steuereinheit)', noTokenOff: 'Jede Nachricht muss jetzt den Token enthalten',
+    ips: 'Erlaubte Steuereinheiten', noIps: 'Noch keine. Die erste gültige Nachricht wird automatisch erlaubt.',
+    remove: 'Entfernen', removeAsk: 'Steuereinheit {ip} entfernen? Nachrichten von dieser Adresse werden dann abgewiesen.',
+    learn: 'Neue Steuereinheit erlauben', learning: 'Eine neue Steuereinheit darf sich jetzt verbinden, noch {min} Min.',
+    tokenCard: 'Geheimer Token', tokenCardHelp: 'Nur nötig, wenn „Nachrichten ohne Token zulassen“ ausgeschaltet ist. Glaubst du, jemand anderes kennt deinen Token? Erstelle einen neuen und füge ihn in der ekey-App ein.',
+    newToken: 'Neuen Token erstellen', newTokenAsk: 'Neuen Token erstellen? Bis du ihn in der ekey-App einfügst, kommen keine Nachrichten an.',
+    newTokenConfirm: 'Neuer Token erstellt. Füge ihn in der ekey-App ein.',
+    rejReason: { 'temporarily blocked after repeated failed attempts': 'nach wiederholten Fehlversuchen vorübergehend gesperrt', 'too many requests': 'zu viele Anfragen', 'wrong token': 'falscher Token', 'no token': 'kein Token', 'address is not an allowed ekey control unit': 'Adresse ist keine erlaubte ekey-Steuereinheit' },
+    rej: 'Abgewiesene Anfragen', noRej: 'Keine. Alles in Ordnung!',
+    cloud: 'Verbindung über die ekey-Cloud',
+    cloudText: 'Hier kannst du dich künftig mit deinem ekey-Konto anmelden, sodass Homey Nachrichten ohne lokale Netzwerkeinstellungen empfängt. Das ist verfügbar, sobald ekey die Verbindung freigegeben hat.',
+    saved: 'Gespeichert', never: 'nie', justNow: 'gerade eben',
   },
 };
 
@@ -526,7 +584,7 @@ function render(s) {
   $('learn').disabled = !!s.learning;
   const rej = (s.security && s.security.rejected) || [];
   $('rej').innerHTML = rej.length ? rej.map(r => `<div class="item"><div class="avatar" style="background:var(--ek-bad)">✕</div>
-      <div><div class="mono"><b>${esc(r.ip)}</b></div><div class="muted">${esc(r.reason)} · ${esc(fmt(r.at))}</div></div></div>`).join('')
+      <div><div class="mono"><b>${esc(r.ip)}</b></div><div class="muted">${esc((L.rejReason && L.rejReason[r.reason]) || r.reason)} · ${esc(fmt(r.at))}</div></div></div>`).join('')
     : `<div class="empty"><span class="i">🛡️</span>${esc(L.noRej)}</div>`;
 
   if (document.activeElement !== $('port')) $('port').value = s.port;

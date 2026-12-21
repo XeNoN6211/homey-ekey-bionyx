@@ -2,7 +2,10 @@
   "pair": {
     "setup": {
       "title": "De ekey-app instellen",
-      "intro": "Open de ekey bionyx-app → Instellingen → Smart Home-verbindingen → Notification API → Configuratie, en vul de velden zo in:",
+      "step1": "Open de ekey bionyx-app",
+      "path": "Instellingen|Smart Home-verbindingen|Notification API|Configuratie",
+      "step2": "Kies de manier van verbinden",
+      "step3": "Vul deze velden in",
       "https": "🔒 Veilig (HTTPS)",
       "http": "Eenvoudig (HTTP, minder veilig)",
       "url": "URL",
@@ -12,7 +15,7 @@
       "securityHttps": "TlsAllowSelfSigned",
       "securityHttp": "AllowHttp",
       "verification": "Verificatie",
-      "warning": "Kies niet TlsWithCACheck: dan komt er niets binnen. Kies bij Verificatie \"Geen verificatie\": de ekey-app keurt een token van Homey af (\"Ongeldig access token\"). Homey accepteert alleen berichten van jouw regeleenheid.",
+      "warning": "Kies niet TlsWithCACheck: dan komt er niets binnen. Kies bij Verificatie \"Geen verificatie\": de ekey-app keurt een token van Homey af (\"Ongeldig access token\"). Homey accepteert alleen berichten van jouw bedieningseenheid.",
       "copy": "Kopieer",
       "copied": "Gekopieerd",
       "waiting": "Sla de instellingen op in de ekey-app en scan een vinger. Na het eerste bericht verschijnt je ekey-systeem in de volgende stap.",

@@ -2,7 +2,10 @@
   "pair": {
     "setup": {
       "title": "Set up the ekey app",
-      "intro": "Open the ekey bionyx app → Settings → Smart home connections → Notification API → Configuration, and fill in the fields like this:",
+      "step1": "Open the ekey bionyx app",
+      "path": "Settings|Smart home connections|Notification API|Configuration",
+      "step2": "Choose how to connect",
+      "step3": "Fill in these fields",
       "https": "🔒 Secure (HTTPS)",
       "http": "Simple (HTTP, less secure)",
       "url": "URL",

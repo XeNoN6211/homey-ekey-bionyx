@@ -35,14 +35,26 @@
   .ek .dot { flex: 0 0 12px; height: 12px; border-radius: 50%; background: var(--st, var(--warn)); position: relative; }
   .ek .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ekpulse 1.8s ease-out infinite; }
   @keyframes ekpulse { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.6); opacity: 0; } }
+  .ek .step { display: flex; gap: 10px; margin: 14px 0 6px; }
+  .ek .num { flex: 0 0 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--a), var(--a2)); box-shadow: 0 2px 6px rgba(22,115,255,.3); }
+  .ek .step-body { flex: 1; min-width: 0; }
+  .ek .step h3 { margin: 2px 0 0; font-size: 15px; }
+  .ek .path { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; font-size: 13px; }
+  .ek .path span { background: var(--soft); color: var(--a); border-radius: 8px; padding: 3px 8px; font-weight: 600; }
+  .ek .path b { opacity: .5; }
 </style>
 
 <div class="ek">
-  <p data-t="intro"></p>
+  <div class="step"><div class="num">1</div><div class="step-body"><h3 data-t="step1"></h3><div class="path" id="path"></div></div></div>
+
+  <div class="step"><div class="num">2</div><div class="step-body"><h3 data-t="step2"></h3></div></div>
   <div class="seg">
     <button data-mode="https" data-t="https"></button>
     <button data-mode="http" data-t="http"></button>
   </div>
+
+  <div class="step"><div class="num">3</div><div class="step-body"><h3 data-t="step3"></h3></div></div>
   <div class="card">
     <div class="field"><div><div class="lbl" data-t="url"></div><div class="v mono" id="url"></div></div><button class="btn" data-copy="url" data-t="copy"></button></div>
     <div class="field"><div><div class="lbl" data-t="timeout"></div><div class="v" data-t="timeoutValue"></div></div></div>
@@ -63,6 +75,11 @@
 
   Homey.setTitle(t('title'));
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $('path').innerHTML = '';
+  t('path').split('|').forEach((part, i) => {
+    if (i) { const sep = document.createElement('b'); sep.textContent = '›'; $('path').appendChild(sep); }
+    const chip = document.createElement('span'); chip.textContent = part; $('path').appendChild(chip);
+  });
 
   function render() {
     if (!data) return;

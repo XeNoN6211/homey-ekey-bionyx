@@ -1,11 +1,13 @@
 {
   "title": {
     "en": "Someone was !{{|not }}recognised recently",
-    "nl": "Iemand is !{{|niet }}recent herkend"
+    "nl": "Iemand is !{{|niet }}recent herkend",
+    "de": "Jemand wurde !{{|nicht }}kürzlich erkannt"
   },
   "titleFormatted": {
     "en": "Someone was !{{|not }}recognised in the last [[minutes]] minutes",
-    "nl": "Iemand is !{{|niet }}herkend in de afgelopen [[minutes]] minuten"
+    "nl": "Iemand is !{{|niet }}herkend in de afgelopen [[minutes]] minuten",
+    "de": "Jemand wurde in den letzten [[minutes]] Minuten !{{|nicht }}erkannt"
   },
   "args": [
     {
@@ -16,11 +18,13 @@
       "step": 1,
       "title": {
         "en": "Minutes",
-        "nl": "Minuten"
+        "nl": "Minuten",
+        "de": "Minuten"
       },
       "placeholder": {
         "en": "5",
-        "nl": "5"
+        "nl": "5",
+        "de": "5"
       }
     }
   ]

@@ -29,7 +29,7 @@ class ReaderDevice extends Homey.Device {
 
     if (evt.type === 'finger') {
       const user = evt.result === 'nomatch'
-        ? (lang === 'nl' ? 'Onbekende vinger' : 'Unknown finger')
+        ? (({ nl: 'Onbekende vinger', de: 'Unbekannter Finger' })[lang] || 'Unknown finger')
         : (tokens.user_name || tokens.user_id || '-');
       jobs.push(set('ekey_last_user', user));
       jobs.push(set('ekey_last_finger', tokens.finger));
@@ -45,7 +45,7 @@ class ReaderDevice extends Homey.Device {
         jobs.push(this._pulseAlarm());
       }
     } else {
-      jobs.push(set('ekey_last_result', `${lang === 'nl' ? 'Ingang' : 'Input'} ${tokens.input_number} (${tokens.trigger || '-'})`));
+      jobs.push(set('ekey_last_result', `${({ nl: 'Ingang', de: 'Eingang' })[lang] || 'Input'} ${tokens.input_number} (${tokens.trigger || '-'})`));
       jobs.push(flow.getDeviceTriggerCard('reader_digital_input').trigger(this, tokens, state));
     }
 
@@ -65,7 +65,7 @@ class ReaderDevice extends Homey.Device {
   _clock() {
     const tz = this.homey.clock.getTimezone();
     try {
-      const locale = this.homey.i18n.getLanguage() === 'nl' ? 'nl-NL' : 'en-GB';
+      const locale = ({ nl: 'nl-NL', de: 'de-DE' })[this.homey.i18n.getLanguage()] || 'en-GB';
       return new Date().toLocaleString(locale, {
         timeZone: tz, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
       });

@@ -1,11 +1,13 @@
 {
   "title": {
     "en": "A digital input was triggered",
-    "nl": "Een digitale ingang is geactiveerd"
+    "nl": "Een digitale ingang is geactiveerd",
+    "de": "Ein digitaler Eingang wurde ausgelöst"
   },
   "titleFormatted": {
     "en": "Digital input [[input]] was triggered",
-    "nl": "Digitale ingang [[input]] is geactiveerd"
+    "nl": "Digitale ingang [[input]] is geactiveerd",
+    "de": "Digitaler Eingang [[input]] wurde ausgelöst"
   },
   "args": [
     {
@@ -16,11 +18,13 @@
       "step": 1,
       "title": {
         "en": "Input (0 = any)",
-        "nl": "Ingang (0 = elke)"
+        "nl": "Ingang (0 = elke)",
+        "de": "Eingang (0 = beliebig)"
       },
       "placeholder": {
         "en": "0",
-        "nl": "0"
+        "nl": "0",
+        "de": "0"
       }
     }
   ],
@@ -30,7 +34,8 @@
       "type": "number",
       "title": {
         "en": "Input",
-        "nl": "Ingang"
+        "nl": "Ingang",
+        "de": "Eingang"
       },
       "example": 1
     },
@@ -39,7 +44,8 @@
       "type": "string",
       "title": {
         "en": "Edge",
-        "nl": "Flank"
+        "nl": "Flank",
+        "de": "Flanke"
       },
       "example": "posedge"
     },
@@ -48,11 +54,13 @@
       "type": "string",
       "title": {
         "en": "Result",
-        "nl": "Resultaat"
+        "nl": "Resultaat",
+        "de": "Ergebnis"
       },
       "example": {
         "en": "Recognised",
-        "nl": "Herkend"
+        "nl": "Herkend",
+        "de": "Erkannt"
       }
     },
     {
@@ -60,11 +68,13 @@
       "type": "string",
       "title": {
         "en": "Reason",
-        "nl": "Reden"
+        "nl": "Reden",
+        "de": "Grund"
       },
       "example": {
         "en": "Input disabled",
-        "nl": "Ingang uitgeschakeld"
+        "nl": "Ingang uitgeschakeld",
+        "de": "Eingang deaktiviert"
       }
     },
     {
@@ -72,7 +82,8 @@
       "type": "string",
       "title": {
         "en": "Control unit ID",
-        "nl": "Bedieningseenheid-ID"
+        "nl": "Bedieningseenheid-ID",
+        "de": "Steuereinheit-ID"
       },
       "example": "4500080101000035"
     },
@@ -81,7 +92,8 @@
       "type": "string",
       "title": {
         "en": "Time (UTC)",
-        "nl": "Tijd (UTC)"
+        "nl": "Tijd (UTC)",
+        "de": "Zeit (UTC)"
       },
       "example": "2026-12-07T10:22:58Z"
     }

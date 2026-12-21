@@ -150,6 +150,7 @@ async function test(name, fn) {
     assert.strictEqual(await run({ user: { id: 'tKlLpvUa' }, minutes: 5 }), true);
     assert.strictEqual(await run({ user: { id: 'nobody' }, minutes: 5 }), false);
     assert.strictEqual(await cards.anyone_recognized_recently.run({ minutes: 1 }), true);
+    assert.strictEqual(await run({ minutes: 5 }), false, 'a deleted user must not crash the condition');
   });
 
   await test('filtered, no match and digital input', async () => {
@@ -255,7 +256,7 @@ async function test(name, fn) {
     await app.setConfig({ port: PORT + 2 });
     assert(app.server.listening);
     await assert.rejects(app.setConfig({ port: 80 }));
-    await assert.rejects(app.setConfig({ port: HTTPS_PORT }), /different/);
+    await assert.rejects(app.setConfig({ port: HTTPS_PORT }), /verschillend/);
     await app.setConfig({ port: PORT });
   });
 
@@ -490,16 +491,43 @@ async function test(name, fn) {
     assert(/id="t-cloud" hidden/.test(html) && /id="tab-cloud" hidden/.test(html));
   });
 
+  await test('every text is also in German', async () => {
+    const fs = require('fs');
+    const missing = [];
+    (function walk(o, p) {
+      if (Array.isArray(o)) return o.forEach((v, i) => walk(v, `${p}[${i}]`));
+      if (!o || typeof o !== 'object') return;
+      if ('en' in o && !('de' in o)) missing.push(p);
+      for (const [k, v] of Object.entries(o)) walk(v, `${p}.${k}`);
+    })(manifest, 'app');
+    assert.deepStrictEqual(missing, [], 'missing German text');
+    const keys = o => JSON.stringify(Object.keys(o).sort());
+    const en = JSON.parse(fs.readFileSync(path.join(root, 'locales/en.json'), 'utf8'));
+    const de = JSON.parse(fs.readFileSync(path.join(root, 'locales/de.json'), 'utf8'));
+    assert.strictEqual(keys(de.pair.setup), keys(en.pair.setup));
+    assert.strictEqual(de.settings.language, 'de');
+    const html = fs.readFileSync(path.join(root, 'settings/index.html'), 'utf8');
+    const I18N = eval(`(${html.match(/const I18N = (\{[\s\S]*?\n\});/)[1]})`);
+    assert.strictEqual(keys(I18N.de), keys(I18N.en));
+    assert.strictEqual(ekey.fingerName(2, 'de'), 'Rechter Zeigefinger');
+    assert(fs.existsSync(path.join(root, 'README.de.txt')));
+    // Rejection reasons from the Guard are translated on the settings page.
+    const guardSrc = fs.readFileSync(path.join(root, 'lib/Guard.js'), 'utf8');
+    const reasons = [...guardSrc.matchAll(/_reject\(ip, \d+, '([^']+)'\)/g)].map(m => m[1]);
+    assert(reasons.length >= 5);
+    for (const r of reasons) for (const l of ['nl', 'de']) assert(I18N[l].rejReason[r], `${l}: no translation for "${r}"`);
+  });
+
   await test('store texts follow the App Store guidelines', async () => {
     const fs = require('fs');
-    for (const f of ['README.txt', 'README.nl.txt']) {
+    for (const f of ['README.txt', 'README.nl.txt', 'README.de.txt']) {
       const t = fs.readFileSync(path.join(root, f), 'utf8');
       assert(!/https?:\/\//.test(t), `${f}: no web addresses`);
       assert(!/^\s*([-*•]|\d+\.)\s/m.test(t), `${f}: no lists`);
       assert(!/^[A-Z ]{4,}$/m.test(t), `${f}: no capital headings`);
       assert(t.trim().split(/\n\s*\n/).length <= 2, `${f}: one or two paragraphs`);
     }
-    for (const lang of ['en', 'nl']) {
+    for (const lang of ['en', 'nl', 'de']) {
       const d = manifest.description[lang];
       assert(!/homey|ekey/i.test(d), `description ${lang} must not name the brand or Homey`);
     }

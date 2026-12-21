@@ -1,4 +1,9 @@
 {
+  "1.2.9": {
+    "en": "The app is now also available in German. Clearer reasons for rejected requests on the settings page, a yellow question mark on the \"Unknown finger\" test button, and small fixes.",
+    "nl": "De app is nu ook in het Duits beschikbaar. Duidelijkere redenen bij geweigerde verzoeken op de instellingenpagina, een geel vraagteken op de testknop \"Onbekende vinger\", en kleine verbeteringen.",
+    "de": "Die App ist jetzt auch auf Deutsch verfügbar. Verständlichere Gründe bei abgewiesenen Anfragen auf der Einstellungsseite, ein gelbes Fragezeichen auf dem Testknopf „Unbekannter Finger“ und kleine Verbesserungen."
+  },
   "1.2.8": {
     "en": "Works with \"No verification\" in the ekey app: the ekey app rejects a token made by Homey. Homey then only accepts messages from your own ekey control unit. Setup steps updated.",
     "nl": "Werkt met \"Geen verificatie\" in de ekey-app: de ekey-app keurt een token van Homey af. Homey accepteert dan alleen berichten van je eigen ekey-regeleenheid. Uitleg bij het instellen bijgewerkt."
