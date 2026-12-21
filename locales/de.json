@@ -2,7 +2,7 @@
   "pair": {
     "setup": {
       "title": "ekey-App einrichten",
-      "intro": "Öffne die ekey bionyx App → Einstellungen → Smart-Home-Verbindungen → Notification API → Konfiguration und fülle die Felder so aus:",
+      "intro": "Öffne die ekey bionyx App → Einstellungen → Smart-Home-Anbindungen → Notification API → Konfiguration und fülle die Felder so aus:",
       "https": "🔒 Sicher (HTTPS)",
       "http": "Einfach (HTTP, weniger sicher)",
       "url": "URL",
@@ -12,7 +12,7 @@
       "securityHttps": "TlsAllowSelfSigned",
       "securityHttp": "AllowHttp",
       "verification": "Verifizierung",
-      "warning": "Wähle nicht TlsWithCACheck: Dann kommt nichts an. Wähle unter Verifizierung „Keine Verifizierung“: Die ekey-App lehnt einen von Homey erstellten Token ab („Ungültiger Access Token“). Homey akzeptiert nur Nachrichten von deiner Steuereinheit.",
+      "warning": "Wähle nicht TlsWithCACheck: Dann kommt nichts an. Wähle unter Verifizierung „Keine Verifizierung“: Die ekey-App lehnt einen von Homey erstellten Token ab. Homey akzeptiert nur Nachrichten von deiner Steuereinheit.",
       "copy": "Kopieren",
       "copied": "Kopiert",
       "waiting": "Speichere die Einstellungen in der ekey-App und scanne einen Finger. Nach der ersten Nachricht erscheint dein ekey-System im nächsten Schritt.",
