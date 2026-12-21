@@ -1,50 +1,75 @@
+<p align="center">
+  <img src="docs/forum-banner.png" alt="ekey bionyx for Homey" width="760">
+</p>
+
+<p align="center">
+  <a href="https://homey.app/a/nl.xenon62.ekey"><img alt="Homey App Store" src="https://img.shields.io/badge/Homey-App%20Store-1F3B57"></a>
+  <a href="https://github.com/XeNoN6211/homey-ekey-bionyx/releases"><img alt="Release" src="https://img.shields.io/github/v/release/XeNoN6211/homey-ekey-bionyx?color=1673ff"></a>
+  <img alt="Languages" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20NL%20%C2%B7%20DE-00a5c8">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1f9d55"></a>
+</p>
+
+<p align="center">
+  🇬🇧 <a href="README.md">English</a> · 🇩🇪 <a href="README.de.md">Deutsch</a> · 💬 <a href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191">Homey Community</a>
+</p>
+
 # ekey bionyx voor Homey
 
-🇬🇧 [English version](README.md) · 💬 [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191)
+Gebruik je **ekey bionyx-vingerscanner** in Homey Flows. Bij elke scan stuurt de ekey-bedieningseenheid via de officiële **Notification API** van ekey rechtstreeks een bericht naar Homey, over je eigen netwerk. Homey weet **wie** er scande en **met welke vinger**, zodat iedereen in huis een eigen welkom kan krijgen: lampen aan, alarm uit, favoriete muziek aan.
 
-Homey-app (SDK 3) die je **ekey bionyx vingerscanner** in Homey Flows brengt via de **lokale Notification API** van ekey. De ekey-bedieningseenheid stuurt bij elke scan een HTTP-bericht rechtstreeks naar Homey: geen cloud, geen OAuth, met gebruiker en vinger erbij.
+- 🏠 **Lokaal**: geen clouddienst en geen account nodig, snel en privé
+- 👆 **Per persoon en per vinger**: andere Flows per gebruiker, of zelfs per vinger
+- 🔒 **Veilig**: alleen je eigen ekey-bedieningseenheid wordt geaccepteerd, versleuteld met HTTPS
+- 🧪 **Testknoppen**: bouw je Flows al voordat de hardware er is
+- 🌍 Nederlands, Engels en Duits
 
-App-ID: `nl.xenon62.ekey` · Werkt op Homey Pro en Homey Self-Hosted Server (platform `local`) · Talen: Engels, Nederlands, Duits.
+## Hoe het werkt
+
+```mermaid
+flowchart LR
+  A["👆 ekey-vingerscanner"] --> B["ekey-bedieningseenheid"]
+  B -- "Notification API<br/>HTTPS, lokaal netwerk" --> C["Homey<br/>ekey bionyx-app"]
+  C --> D["⚡ Jouw Flows<br/>lampen · alarm · muziek · meldingen"]
+```
+
+De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt een ekey bionyx-systeem in plus-modus nodig, met firmware die de Notification API ondersteunt.
+
+<p align="center">
+  <img src="docs/screenshots.png" alt="Koppelscherm en instellingenpagina" width="900">
+</p>
 
 ## Wat kan de app?
 
-**Flow-triggers (app-breed)**
-- Een vinger is herkend (tokens: gebruiker, gebruikers-ID, vinger, scanner-ID, …)
+**Flow-triggers**
+
+- Een vinger is herkend (tokens: gebruiker, gebruikers-ID, vinger, resultaat, scanner-ID, bedieningseenheid-ID, tijd)
 - Een vinger van *[gebruiker]* is herkend
-- Een vinger is herkend maar geweigerd (tijdschema / uitgeschakelde gebruiker, met reden)
+- Een vinger is herkend maar geweigerd (tijdschema of uitgeschakelde gebruiker, met de reden)
 - Een onbekende vinger is gescand
 - Digitale ingang *[n]* is geactiveerd (0 = elke ingang)
 
-**Flow-condities**
+**Flow-voorwaarden**
+
 - *[gebruiker]* is (niet) herkend in de afgelopen *[x]* minuten
 - Iemand is (niet) herkend in de afgelopen *[x]* minuten
 
-**Apparaat "ekey bionyx"** (één per ekey-systeem: de bedieningseenheid)
-- Laatste gebruiker, laatste vinger, laatste resultaat, laatste event
-- Alarm "Onbekende vinger" (30 seconden actief na een onbekende scan)
-- Dezelfde triggers als hierboven, voor dit ekey-systeem (al zijn scanners)
+**Apparaat "ekey bionyx"**, één per ekey-systeem (de bedieningseenheid, die de scans van al zijn scanners ontvangt)
+
+- Laatste gebruiker, laatste vinger, laatste resultaat en tijd van het laatste event
+- Alarm *Onbekende vinger*, 30 seconden actief na een onbekende scan
+- Dezelfde triggers als hierboven, voor dit ekey-systeem
 
 **Instellingenpagina**
-- Toont de URL die je in de ekey-app invult en of de ontvanger draait
-- Beveiliging: geheim token, toegestane ekey-bedieningseenheden en een log van geweigerde verzoeken
-- Gebruikerslijst: ID's verschijnen automatisch, jij geeft ze een naam
-- Namen importeren uit de JSON-systeemexport van de ekey-app (best effort)
-- **Testknoppen** die een ekey-event simuleren, zodat je Flows kunt bouwen zonder hardware
-- Log van de laatste 25 events
 
-## Installatie
+- Status bovenaan: verbonden, wacht op je ekey-systeem, of draait niet
+- *Instellen*: de vier stappen in de ekey-app, met kopieerknoppen
+- *Gebruikers*: gebruikers-ID's verschijnen na de eerste scan en jij geeft ze een naam (of importeert ze uit de ekey-systeemexport)
+- *Activiteit*: testknoppen en de laatste 25 events
+- *Beveiliging*: toegestane bedieningseenheden, de verificatieschakelaar, het token en geweigerde verzoeken
 
-```bash
-npm install -g homey
-homey login
-homey select          # kies de Homey (SHS of Pro)
-homey app run         # ontwikkelmodus, of:
-homey app install
-```
+## Instellen
 
-## ekey instellen
-
-1. Zet het ekey-systeem in **plus-modus** op je netwerk (LAN/WLAN).
+1. Installeer **ekey bionyx** uit de [Homey App Store](https://homey.app/a/nl.xenon62.ekey) en zet het ekey-systeem in **plus-modus** op je netwerk (LAN/WLAN).
 2. Open de **ekey bionyx-app** → Instellingen (gebruikersicoon) → **Smart Home-verbindingen** → **Notification API** → **Configuratie**.
 3. Vul de velden in zoals de Homey-app ze toont bij het toevoegen van de scanner (*Apparaat toevoegen → ekey bionyx*), of op de instellingenpagina. Beide hebben kopieerknoppen:
 
@@ -58,9 +83,9 @@ homey app install
 4. Scan een vinger. De gebruiker verschijnt op de instellingenpagina; geef hem een naam.
 5. Voeg via *Apparaat toevoegen → ekey bionyx* je ekey-systeem toe (verschijnt na het eerste event). Je voegt de bedieningseenheid toe; die ontvangt de scans van al zijn scanners.
 
-> ⚠️ **Kies niet TlsWithCACheck** (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-controller stuurt dan niets door.
+> ⚠️ **Kies niet TlsWithCACheck** (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-bedieningseenheid stuurt dan niets door.
 
-De ekey-controller post naar `/api/notification/finger` en `/api/notification/input` onder de URL die je invult.
+De ekey-bedieningseenheid post naar `/api/notification/finger` en `/api/notification/input` onder de URL die je invult.
 
 ### Certificaat
 De app maakt bij de eerste start zelf een certificaat aan (RSA 2048, 20 jaar geldig) en bewaart het. Een vastgepind certificaat in de ekey-app blijft dus geldig na updates en herstarts. Verandert het IP-adres van je Homey, gebruik dan *Geavanceerd → Nieuw certificaat maken* en plak het nieuwe certificaat opnieuw in de ekey-app.
@@ -78,46 +103,53 @@ Een scan kan Flows starten die een deur openen of een alarm uitschakelen. De ont
 
 ## Let op
 
-- **Homey SHS in Docker:** de app luistert op poort 8765 (HTTP) en 8766 (HTTPS). Draai de container met `--network host` of publiceer de poorten (`-p 8765:8765 -p 8766:8766`), anders kan de ekey-controller Homey niet bereiken.
+- **Homey SHS in Docker:** de app luistert op poort 8765 (HTTP) en 8766 (HTTPS). Draai de container met `--network host` of publiceer de poorten (`-p 8765:8765 -p 8766:8766`), anders kan de ekey-bedieningseenheid Homey niet bereiken.
 - De ekey Notification API is **alleen-lezen**: Homey kan de deur niet openen of het ekey-apparaat besturen (beperking van ekey).
 - Gebruikers-ID's en apparaat-ID's komen van ekey; namen koppel je zelf (of importeer je uit de systeemexport).
 - Komt er niets binnen? Kijk in de eventlog op de instellingenpagina en in de app-log (`homey app run`). Een mislukte TLS-handshake wordt daar gelogd; meestal past het beveiligingsniveau in de ekey-app dan niet.
 
 ## Testen zonder hardware
 
-Op de instellingenpagina staan knoppen *Vinger herkend*, *Herkend, geweigerd*, *Onbekende vinger* en *Digitale ingang*. Ze gebruiken de voorbeeld-ID's uit de ekey-documentatie, zodat je ook het apparaat kunt toevoegen en je Flows kunt proberen.
+Op de tab *Activiteit* van de instellingenpagina staan vier testknoppen: *Vinger herkend*, *Herkend, geweigerd*, *Onbekende vinger* en *Digitale ingang*. Ze gebruiken de gebruiker "Testgebruiker" en een testapparaat, zodat je het apparaat kunt toevoegen en je Flows kunt bouwen voordat de scanner hangt. Je echte Flows gaan ook af.
 
-Of met curl vanaf je netwerk:
+Of stuur een bericht met curl vanaf het adres van je ekey-bedieningseenheid:
 
 ```bash
 curl -X POST http://<homey-ip>:8765/api/notification/finger \
-  -H "Authorization: Bearer <token-van-instellingenpagina>" \
   -H 'Content-Type: application/json' \
   -d '{"type":10,"result":10,"detail":null,"time":"2026-12-07T10:22:58Z","ctlDevId":"4500080101000035","acqDevId":"4500070101000025","params":{"userId":"tKlLpvUa","fingerIndex":2}}'
 ```
 
-Unit-tests (zonder Homey): `npm test`.
+## Ontwikkelen
 
-De manifest wordt opgebouwd uit `.homeycompose/` en `drivers/reader/driver*.compose.json` (de Flow-kaarten van de scanner staan in `driver.flow.compose.json`). `homey app build` maakt `app.json` opnieuw aan; zonder de CLI kan het met `node test/compose.js`. Verhoog het versienummer in `.homeycompose/app.json`, `package.json` en `package-lock.json`.
+```bash
+npm install -g homey
+homey login
+homey select          # kies je Homey (SHS of Pro)
+homey app run         # ontwikkelmodus
+npm test              # unittests, geen Homey nodig
+```
 
-**Publiceren zonder de CLI** (bijvoorbeeld vanaf een iPad): zet je Personal Access Token uit de Homey Developer Tools als repository-geheim `HOMEY_PAT`, en kies daarna *Actions → Publish to Homey → Run workflow* op `main`. Vraag de versie daarna ter goedkeuring aan in de Developer Tools.
+Het manifest wordt opgebouwd uit `.homeycompose/` en `drivers/reader/driver*.compose.json`. `homey app build` maakt `app.json` opnieuw; zonder de CLI kan het met `node test/compose.js`. Verhoog de versie in `.homeycompose/app.json`, `package.json` en `package-lock.json`, en zet de changelog in `.homeychangelog.json`.
+
+**Releases en publiceren.** Elke merge naar `main` met een nieuwe versie maakt een GitHub-release (`vX.Y.Z`) met een zip van de broncode. Publiceren naar Homey gaat via *Actions → Publish to Homey → Run workflow* op `main` (repository-secret `HOMEY_PAT`), dus ook vanaf een iPad. Dien de versie daarna in voor certificering in de Homey Developer Tools.
 
 ## Bronnen
 
-- ekey developer-forum: Notification API-documentatie (developer.ekey.net)
-- Payloadvelden: `type` (10 vinger / 20 ingang), `result` (10 match, 20 gefilterd, 30 geen match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
+- ekey-ontwikkelaarsforum: [documentatie Notification API](https://developer.ekey.net/t/documentation-notification-api/66)
+- Velden in het bericht: `type` (10 vinger, 20 ingang), `result` (10 herkend, 20 gefilterd, 30 niet herkend), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`
+
+## Hulp en feedback
+
+Vragen, foutmeldingen en testresultaten zijn welkom in het [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191) of als [GitHub-issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
 
 ## Credits
 
 - **Paul Persoon-van Klooster**: auteur
-- **Stefan Schouten**: mede-ontwikkelaar en tester
+- **Stefan Schouten**: mede-ontwikkelaar en tester met echte ekey-hardware
 
-Deze app is een onafhankelijk project en niet verbonden aan ekey biometric systems GmbH.
+*ekey en bionyx zijn merken van ekey biometric systems GmbH. Deze app is een onafhankelijk project en is niet verbonden aan of goedgekeurd door ekey biometric systems GmbH.*
 
-## Hulp & feedback
+## Licentie
 
-Vragen, foutmeldingen en testresultaten zijn welkom in het [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191) of als [GitHub-issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
-
-## Releases
-
-Elke merge naar `main` met een nieuw versienummer in `app.json` maakt automatisch een GitHub-release (`vX.Y.Z`) aan, met de changelogtekst en een zip van de broncode (zie `.github/workflows/release.yml`).
+[MIT](LICENSE) © Paul Persoon-van Klooster

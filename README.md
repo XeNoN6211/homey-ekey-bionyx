@@ -1,50 +1,75 @@
+<p align="center">
+  <img src="docs/forum-banner.png" alt="ekey bionyx for Homey" width="760">
+</p>
+
+<p align="center">
+  <a href="https://homey.app/a/nl.xenon62.ekey"><img alt="Homey App Store" src="https://img.shields.io/badge/Homey-App%20Store-1F3B57"></a>
+  <a href="https://github.com/XeNoN6211/homey-ekey-bionyx/releases"><img alt="Release" src="https://img.shields.io/github/v/release/XeNoN6211/homey-ekey-bionyx?color=1673ff"></a>
+  <img alt="Languages" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20NL%20%C2%B7%20DE-00a5c8">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1f9d55"></a>
+</p>
+
+<p align="center">
+  🇳🇱 <a href="README.nl.md">Nederlands</a> · 🇩🇪 <a href="README.de.md">Deutsch</a> · 💬 <a href="https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191">Homey Community</a>
+</p>
+
 # ekey bionyx for Homey
 
-🇳🇱 [Nederlandse versie](README.nl.md) · 💬 [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191)
+Use your **ekey bionyx fingerprint scanner** in Homey Flows. On every scan the ekey control unit sends a message straight to Homey through ekey's official **Notification API**, over your own network. Homey knows **who** scanned and **which finger** they used, so every person in the house can have their own welcome: lights on, alarm off, their favourite music.
 
-A Homey app (SDK 3) that brings your **ekey bionyx fingerprint scanner** into Homey Flows through ekey's **local Notification API**. On every scan, the ekey control unit sends an HTTP message straight to Homey: no cloud and no OAuth, and each event includes the user and the finger that was scanned.
+- 🏠 **Local**: no cloud service and no account needed, fast and private
+- 👆 **Per person and per finger**: different Flows for every user, or even every finger
+- 🔒 **Secure**: only your own ekey control unit is accepted, encrypted with HTTPS
+- 🧪 **Test buttons**: build your Flows before the hardware is installed
+- 🌍 English, Dutch and German
 
-App ID: `nl.xenon62.ekey` · Runs on Homey Pro and Homey Self-Hosted Server (platform `local`) · Languages: English, Dutch, German.
+## How it works
+
+```mermaid
+flowchart LR
+  A["👆 ekey fingerprint scanner"] --> B["ekey control unit"]
+  B -- "Notification API<br/>HTTPS, local network" --> C["Homey<br/>ekey bionyx app"]
+  C --> D["⚡ Your Flows<br/>lights · alarm · music · notifications"]
+```
+
+The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It needs an ekey bionyx system in plus mode with firmware that supports the Notification API.
+
+<p align="center">
+  <img src="docs/screenshots.png" alt="Pairing screen and settings page" width="900">
+</p>
 
 ## Features
 
-**Flow triggers (app-wide)**
-- A finger was recognised (tokens: user, user ID, finger, scanner ID, …)
+**Flow triggers**
+
+- A finger was recognised (tokens: user, user ID, finger, result, scanner ID, control unit ID, time)
 - A finger of *[user]* was recognised
 - A finger was recognised but blocked (time schedule or deactivated user, with the reason)
 - An unknown finger was scanned
 - Digital input *[n]* was triggered (0 = any input)
 
 **Flow conditions**
+
 - *[user]* was (not) recognised in the last *[x]* minutes
 - Someone was (not) recognised in the last *[x]* minutes
 
-**Device "ekey bionyx"** (one per ekey system: the control unit)
-- Last user, last finger, last result, last event
-- "Unknown finger" alarm (active for 30 seconds after an unknown scan)
-- The same triggers as above, for this ekey system (all its scanners)
+**Device "ekey bionyx"**, one per ekey system (the control unit, which receives the scans of all its scanners)
+
+- Last user, last finger, last result and time of the last event
+- *Unknown finger* alarm, active for 30 seconds after an unknown scan
+- The same triggers as above, for this ekey system
 
 **Settings page**
-- Shows the URL to enter in the ekey app, and whether the receiver is running
-- Security: secret token, allowed ekey control units and a log of rejected requests
-- User list: IDs appear automatically, you give them a name
-- Import names from the ekey app's JSON system export (best effort)
-- **Test buttons** that simulate an ekey event, so you can build Flows without hardware
-- Log of the last 25 events
 
-## Installation
+- Status at the top: connected, waiting for your ekey system, or not running
+- *Setup*: the four steps in the ekey app, with copy buttons
+- *Users*: user IDs appear after the first scan and you give them a name (or import them from the ekey system export)
+- *Activity*: test buttons and the last 25 events
+- *Security*: allowed control units, the verification switch, the token and rejected requests
 
-```bash
-npm install -g homey
-homey login
-homey select          # choose your Homey (SHS or Pro)
-homey app run         # development mode, or:
-homey app install
-```
+## Setup
 
-## Setting up ekey
-
-1. Put the ekey system in **plus mode** on your network (LAN/WLAN).
+1. Install **ekey bionyx** from the [Homey App Store](https://homey.app/a/nl.xenon62.ekey) and put the ekey system in **plus mode** on your network (LAN/WLAN).
 2. Open the **ekey bionyx app** → Settings (user icon) → **Smart home connections** → **Notification API** → **Configuration**.
 3. Fill in the fields as the Homey app shows them when you add the scanner (*Add device → ekey bionyx*), or on the settings page. Both have copy buttons:
 
@@ -85,43 +110,46 @@ The scans can start Flows that open a door or disarm an alarm, so the receiver i
 
 ## Testing without hardware
 
-The settings page has the buttons *Finger recognised*, *Recognised, blocked*, *Unknown finger* and *Digital input*. They use the example IDs from the ekey documentation, so you can also add the device and try out your Flows.
+The *Activity* tab on the settings page has four test buttons: *Finger recognised*, *Recognised, blocked*, *Unknown finger* and *Digital input*. They use the user "Test user" and a test device, so you can add the device and build your Flows before the scanner is installed. Your real Flows run too.
 
-Or with curl from your network:
+Or send a message with curl from the address of your ekey control unit:
 
 ```bash
 curl -X POST http://<homey-ip>:8765/api/notification/finger \
-  -H "Authorization: Bearer <token-from-settings-page>" \
   -H 'Content-Type: application/json' \
   -d '{"type":10,"result":10,"detail":null,"time":"2026-12-07T10:22:58Z","ctlDevId":"4500080101000035","acqDevId":"4500070101000025","params":{"userId":"tKlLpvUa","fingerIndex":2}}'
 ```
 
-Unit tests (no Homey needed): `npm test`.
+## Development
 
-The manifest is built from `.homeycompose/` and `drivers/reader/driver*.compose.json` (the scanner's own Flow cards live in `driver.flow.compose.json`). `homey app build` regenerates `app.json`; without the CLI you can run `node test/compose.js`. Bump the version in `.homeycompose/app.json`, `package.json` and `package-lock.json`.
+```bash
+npm install -g homey
+homey login
+homey select          # choose your Homey (SHS or Pro)
+homey app run         # development mode
+npm test              # unit tests, no Homey needed
+```
 
-**Publishing without the CLI** (e.g. from an iPad): add your Personal Access Token from the Homey Developer Tools as the repository secret `HOMEY_PAT`, then run *Actions → Publish to Homey → Run workflow* on `main`. Afterwards, submit the version for certification in the Developer Tools.
+The manifest is built from `.homeycompose/` and `drivers/reader/driver*.compose.json`. `homey app build` regenerates `app.json`; without the CLI you can run `node test/compose.js`. Bump the version in `.homeycompose/app.json`, `package.json` and `package-lock.json`, and add the changelog to `.homeychangelog.json`.
+
+**Releases and publishing.** Every merge to `main` with a new version creates a GitHub release (`vX.Y.Z`) with a source zip. Publishing to Homey runs from *Actions → Publish to Homey → Run workflow* on `main` (repository secret `HOMEY_PAT`), so it also works from an iPad. Afterwards, submit the version for certification in the Homey Developer Tools.
 
 ## References
 
-- ekey developer forum: Notification API documentation (developer.ekey.net)
-- Payload fields: `type` (10 finger / 20 input), `result` (10 match, 20 filtered, 30 no match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`.
+- ekey developer forum: [Notification API documentation](https://developer.ekey.net/t/documentation-notification-api/66)
+- Payload fields: `type` (10 finger, 20 input), `result` (10 match, 20 filtered, 30 no match), `detail`, `ctlDevId`, `acqDevId`, `params.userId`, `params.fingerIndex` (-5…5), `params.inputNumber`, `params.trigger`
 
-## Support & feedback
+## Support and feedback
 
 Questions, bug reports and test results are welcome in the [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191) or as a [GitHub issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
-
-## License
-
-MIT © Paul Persoon-van Klooster
 
 ## Credits
 
 - **Paul Persoon-van Klooster**: author
-- **Stefan Schouten**: co-developer and tester
+- **Stefan Schouten**: co-developer and tester with real ekey hardware
 
-This app is an independent project and is not affiliated with ekey biometric systems GmbH.
+*ekey and bionyx are brands of ekey biometric systems GmbH. This app is an independent project and is not affiliated with or endorsed by ekey biometric systems GmbH.*
 
-## Releases
+## License
 
-Every merge to `main` with a new version in `app.json` automatically creates a GitHub release (`vX.Y.Z`) with the changelog text and a source zip (see `.github/workflows/release.yml`).
+[MIT](LICENSE) © Paul Persoon-van Klooster
