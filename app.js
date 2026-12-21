@@ -103,6 +103,11 @@ class EkeyBionyxApp extends Homey.App {
     return this.homey.settings.get('allowNoToken') !== false;
   }
 
+  /** Pick the text for Homey's language: { en, nl, de }. English is the fallback. */
+  _t(texts) {
+    return texts[this.homey.i18n.getLanguage()] || texts.en;
+  }
+
   getToken() {
     const token = this.homey.settings.get('token');
     return typeof token === 'string' ? token.trim() : '';
@@ -191,18 +196,34 @@ class EkeyBionyxApp extends Homey.App {
     const checkPort = value => {
       const p = Number(value);
       if (!Number.isInteger(p) || p < 1024 || p > 65535) {
-        throw new Error('Port must be a number between 1024 and 65535');
+        throw new Error(this._t({
+          en: 'Port must be a number between 1024 and 65535',
+          nl: 'De poort moet een getal tussen 1024 en 65535 zijn',
+          de: 'Der Port muss eine Zahl zwischen 1024 und 65535 sein',
+        }));
       }
       return p;
     };
     // Validate everything first, so an invalid value never leaves a half-saved config.
     const newPort = port !== undefined ? checkPort(port) : this.getPort();
     const newHttpsPort = httpsPort !== undefined ? checkPort(httpsPort) : this.getHttpsPort();
-    if (newPort === newHttpsPort) throw new Error('HTTP and HTTPS port must be different');
+    if (newPort === newHttpsPort) {
+      throw new Error(this._t({
+        en: 'HTTP and HTTPS port must be different',
+        nl: 'De HTTP- en HTTPS-poort moeten verschillend zijn',
+        de: 'HTTP- und HTTPS-Port müssen unterschiedlich sein',
+      }));
+    }
     let newToken = null;
     if (token !== undefined) {
       newToken = String(token || '').trim();
-      if (newToken.length < 16) throw new Error('The token must be at least 16 characters');
+      if (newToken.length < 16) {
+        throw new Error(this._t({
+          en: 'The token must be at least 16 characters',
+          nl: 'Het token moet minstens 16 tekens lang zijn',
+          de: 'Der Token muss mindestens 16 Zeichen lang sein',
+        }));
+      }
     }
 
     const portsChanged = newPort !== this.getPort() || newHttpsPort !== this.getHttpsPort();
@@ -373,12 +394,12 @@ class EkeyBionyxApp extends Homey.App {
 
   _userAutocomplete(query) {
     const q = (query || '').toLowerCase();
-    const lang = this.homey.i18n.getLanguage();
     const users = this.getUsers();
+    const noName = this._t({ en: 'No name set yet', nl: 'Nog geen naam ingesteld', de: 'Noch kein Name festgelegt' });
     const list = Object.keys(users).map(id => ({
       id,
       name: users[id].name || id,
-      description: users[id].name ? `ID ${id}` : (({ nl: 'Nog geen naam ingesteld', de: 'Noch kein Name festgelegt' })[lang] || 'No name set yet'),
+      description: users[id].name ? `ID ${id}` : noName,
     }));
     return list
       .filter(u => !q || u.name.toLowerCase().includes(q) || u.id.toLowerCase().includes(q))
@@ -407,6 +428,8 @@ class EkeyBionyxApp extends Homey.App {
         this._pruneRecent();
         const minutes = Math.max(1, Number(args.minutes) || 1);
         const cutoff = Date.now() - minutes * 60 * 1000;
+        // The chosen user may have been deleted since the Flow was made.
+        if (!args.user || !args.user.id) return false;
         return this.recentMatches.some(m => m.userId === args.user.id && m.at >= cutoff);
       })
       .registerArgumentAutocompleteListener('user', autocomplete);
@@ -483,11 +506,11 @@ class EkeyBionyxApp extends Homey.App {
     try {
       found = extractUsersFromExport(json);
     } catch (err) {
-      throw new Error(({
+      throw new Error(this._t({
+        en: 'This is not a valid ekey system export (JSON). Paste the complete export from the ekey bionyx app.',
         nl: 'Dit is geen geldige ekey-systeemexport (JSON). Plak de volledige export uit de ekey bionyx-app.',
         de: 'Das ist kein gültiger ekey-Systemexport (JSON). Füge den vollständigen Export aus der ekey bionyx App ein.',
-      })[this.homey.i18n.getLanguage()]
-        || 'This is not a valid ekey system export (JSON). Paste the complete export from the ekey bionyx app.');
+      }));
     }
     const users = this.getUsers();
     let count = 0;

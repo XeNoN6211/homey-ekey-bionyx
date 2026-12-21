@@ -326,7 +326,7 @@ const I18N = {
     timeout: 'Standaardwaarde laten staan',
     authType: 'Access token', authNone: 'Geen verificatie',
     caWarn: ['Kies <b>niet TlsWithCACheck</b> (de standaard in de ekey-app). Dan komt er niets aan.'],
-    caWarnNone: 'Kies bij Verificatie <b>Geen verificatie</b>. De ekey-app keurt een token van Homey af ("Ongeldig access token"). Homey accepteert alleen berichten van jouw regeleenheid.',
+    caWarnNone: 'Kies bij Verificatie <b>Geen verificatie</b>. De ekey-app keurt een token van Homey af ("Ongeldig access token"). Homey accepteert alleen berichten van jouw bedieningseenheid.',
     caWarnToken: 'Kies bij Verificatie <b>niet OAuth-verificatie</b>. Dat vraagt om een Client-ID en is niet voor Homey.',
     s4: 'Opslaan en een vinger scannen', s4Wait: 'Sla op in de ekey-app en scan een vinger. Hierboven zie je meteen of het gelukt is.',
     s4Ok: '🎉 Gelukt! Homey ontvangt meldingen. Geef je gebruikers nu een naam bij Gebruikers.',
@@ -351,14 +351,15 @@ const I18N = {
     result: { match: 'Herkend', filtered: 'Geweigerd', nomatch: 'Onbekend', unknown: '?' }, input: 'Ingang', testBadge: 'test',
     sec: 'Zo is je app beveiligd',
     secHelp: 'Homey accepteert alleen meldingen van het adres van je ekey-bedieningseenheid. Het eerste adres dat een geldige melding stuurt, wordt onthouden. Stuurt een melding een token mee, dan moet dat het juiste token zijn. Na 10 mislukte pogingen wordt een adres 10 minuten geblokkeerd.',
-    verif: 'Verificatie', noToken: 'Berichten zonder token toestaan', noTokenHelp: 'Alleen van je eigen regeleenheid. Nodig als je in de ekey-app "Geen verificatie" kiest; de ekey-app keurt een token van Homey af. Zet je dit uit, dan moet elke melding het token meesturen.',
-    noTokenOn: 'Berichten zonder token worden geaccepteerd (alleen van je regeleenheid)', noTokenOff: 'Elke melding moet nu het token meesturen',
+    verif: 'Verificatie', noToken: 'Berichten zonder token toestaan', noTokenHelp: 'Alleen van je eigen bedieningseenheid. Nodig als je in de ekey-app "Geen verificatie" kiest; de ekey-app keurt een token van Homey af. Zet je dit uit, dan moet elke melding het token meesturen.',
+    noTokenOn: 'Berichten zonder token worden geaccepteerd (alleen van je bedieningseenheid)', noTokenOff: 'Elke melding moet nu het token meesturen',
     ips: 'Toegestane bedieningseenheden', noIps: 'Nog geen. Het eerste geldige bericht wordt automatisch toegestaan.',
     remove: 'Verwijder', removeAsk: 'Bedieningseenheid {ip} verwijderen? Meldingen van dit adres worden dan geweigerd.',
     learn: 'Nieuwe bedieningseenheid toestaan', learning: 'Er mag nu een nieuwe bedieningseenheid verbinden, nog {min} min.',
     tokenCard: 'Geheim token', tokenCardHelp: 'Alleen nodig als "Berichten zonder token toestaan" uit staat. Denk je dat iemand anders je token kent? Maak een nieuw token en plak het daarna in de ekey-app.',
     newToken: 'Nieuw token maken', newTokenAsk: 'Nieuw token maken? Tot je het in de ekey-app hebt geplakt, komen er geen meldingen meer binnen.',
     newTokenConfirm: 'Nieuw token gemaakt. Plak het in de ekey-app.',
+    rejReason: { 'temporarily blocked after repeated failed attempts': 'tijdelijk geblokkeerd na herhaalde foute pogingen', 'too many requests': 'te veel verzoeken', 'wrong token': 'verkeerd token', 'no token': 'geen token', 'address is not an allowed ekey control unit': 'adres is geen toegestane ekey-bedieningseenheid' },
     rej: 'Geweigerde verzoeken', noRej: 'Geen. Mooi zo!',
     cloud: 'Verbinding via de ekey-cloud',
     cloudText: 'Hier kun je straks inloggen met je ekey-account, zodat Homey ook zonder lokale netwerkinstellingen meldingen ontvangt. Dit komt beschikbaar zodra ekey de koppeling heeft goedgekeurd.',
@@ -413,6 +414,7 @@ const I18N = {
     tokenCard: 'Secret token', tokenCardHelp: 'Only needed when "Allow messages without a token" is off. Think someone else knows your token? Create a new one and paste it into the ekey app.',
     newToken: 'Create new token', newTokenAsk: 'Create a new token? No messages will arrive until you paste it into the ekey app.',
     newTokenConfirm: 'New token created. Paste it into the ekey app.',
+    rejReason: {},
     rej: 'Rejected requests', noRej: 'None. All good!',
     cloud: 'Connection through the ekey cloud',
     cloudText: 'Here you will be able to sign in with your ekey account, so Homey receives messages without any local network settings. This becomes available once ekey has approved the connection.',
@@ -467,6 +469,7 @@ const I18N = {
     tokenCard: 'Geheimer Token', tokenCardHelp: 'Nur nötig, wenn „Nachrichten ohne Token zulassen“ ausgeschaltet ist. Glaubst du, jemand anderes kennt deinen Token? Erstelle einen neuen und füge ihn in der ekey-App ein.',
     newToken: 'Neuen Token erstellen', newTokenAsk: 'Neuen Token erstellen? Bis du ihn in der ekey-App einfügst, kommen keine Nachrichten an.',
     newTokenConfirm: 'Neuer Token erstellt. Füge ihn in der ekey-App ein.',
+    rejReason: { 'temporarily blocked after repeated failed attempts': 'nach wiederholten Fehlversuchen vorübergehend gesperrt', 'too many requests': 'zu viele Anfragen', 'wrong token': 'falscher Token', 'no token': 'kein Token', 'address is not an allowed ekey control unit': 'Adresse ist keine erlaubte ekey-Steuereinheit' },
     rej: 'Abgewiesene Anfragen', noRej: 'Keine. Alles in Ordnung!',
     cloud: 'Verbindung über die ekey-Cloud',
     cloudText: 'Hier kannst du dich künftig mit deinem ekey-Konto anmelden, sodass Homey Nachrichten ohne lokale Netzwerkeinstellungen empfängt. Das ist verfügbar, sobald ekey die Verbindung freigegeben hat.',
@@ -581,7 +584,7 @@ function render(s) {
   $('learn').disabled = !!s.learning;
   const rej = (s.security && s.security.rejected) || [];
   $('rej').innerHTML = rej.length ? rej.map(r => `<div class="item"><div class="avatar" style="background:var(--ek-bad)">✕</div>
-      <div><div class="mono"><b>${esc(r.ip)}</b></div><div class="muted">${esc(r.reason)} · ${esc(fmt(r.at))}</div></div></div>`).join('')
+      <div><div class="mono"><b>${esc(r.ip)}</b></div><div class="muted">${esc((L.rejReason && L.rejReason[r.reason]) || r.reason)} · ${esc(fmt(r.at))}</div></div></div>`).join('')
     : `<div class="empty"><span class="i">🛡️</span>${esc(L.noRej)}</div>`;
 
   if (document.activeElement !== $('port')) $('port').value = s.port;

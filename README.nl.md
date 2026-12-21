@@ -1,10 +1,10 @@
 # ekey bionyx voor Homey
 
-🇬🇧 [English version](README.md) · 💬 [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191)
+🇬🇧 [English version](README.md) · 💬 [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191)
 
 Homey-app (SDK 3) die je **ekey bionyx vingerscanner** in Homey Flows brengt via de **lokale Notification API** van ekey. De ekey-bedieningseenheid stuurt bij elke scan een HTTP-bericht rechtstreeks naar Homey: geen cloud, geen OAuth, met gebruiker en vinger erbij.
 
-App-ID: `nl.xenon62.ekey` · Werkt op Homey Pro en Homey Self-Hosted Server (platform `local`).
+App-ID: `nl.xenon62.ekey` · Werkt op Homey Pro en Homey Self-Hosted Server (platform `local`) · Talen: Engels, Nederlands, Duits.
 
 ## Wat kan de app?
 
@@ -69,7 +69,7 @@ De app maakt bij de eerste start zelf een certificaat aan (RSA 2048, 20 jaar gel
 
 Een scan kan Flows starten die een deur openen of een alarm uitschakelen. De ontvanger is daarom op meerdere manieren beveiligd:
 
-- **Alleen jouw regeleenheid, met of zonder token.** De optie *Access token* in de ekey-app accepteert geen token van Homey, dus kies je in de ekey-app *Geen verificatie*. Homey accepteert dan berichten zonder token, maar alleen van het adres van je ekey-bedieningseenheid (zie hieronder). Stuurt een bericht wél een token mee, dan moet het het juiste token zijn (vergeleken in constante tijd). Kan jouw opstelling het token meesturen, dan kun je op de instellingenpagina *Berichten zonder token toestaan* uitzetten; dan moet elk bericht het token meesturen.
+- **Alleen jouw bedieningseenheid, met of zonder token.** De optie *Access token* in de ekey-app accepteert geen token van Homey, dus kies je in de ekey-app *Geen verificatie*. Homey accepteert dan berichten zonder token, maar alleen van het adres van je ekey-bedieningseenheid (zie hieronder). Stuurt een bericht wél een token mee, dan moet het het juiste token zijn (vergeleken in constante tijd). Kan jouw opstelling het token meesturen, dan kun je op de instellingenpagina *Berichten zonder token toestaan* uitzetten; dan moet elk bericht het token meesturen.
 - **Alleen jouw ekey-bedieningseenheid.** Het eerste adres dat een geldig bericht stuurt, wordt onthouden; berichten van andere adressen worden geweigerd. Een nieuwe bedieningseenheid kun je 10 minuten toestaan via de instellingenpagina.
 - **Bescherming tegen raden.** Maximaal 20 verzoeken per 10 seconden per adres, en na 10 foute pogingen wordt een adres 10 minuten geblokkeerd.
 - **Versleuteling.** Met de aanbevolen HTTPS-instelling (*TlsAllowSelfSigned*) zijn de berichten versleuteld. Biedt je ekey-app bij *TlsPinnedCertificate* een certificaatveld, dan kun je het certificaat uit *Geavanceerd* op de instellingenpagina vastpinnen, zodat de bedieningseenheid alleen met jouw Homey praat. Bij gewoon HTTP (*AllowHttp*) gaan de berichten onversleuteld over je lokale netwerk; gebruik dat alleen op een vertrouwd netwerk.
@@ -116,7 +116,7 @@ Deze app is een onafhankelijk project en niet verbonden aan ekey biometric syste
 
 ## Hulp & feedback
 
-Vragen, foutmeldingen en testresultaten zijn welkom in het [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191) of als [GitHub-issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
+Vragen, foutmeldingen en testresultaten zijn welkom in het [Homey Community-topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191) of als [GitHub-issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
 
 ## Releases
 

@@ -1,10 +1,10 @@
 # ekey bionyx for Homey
 
-🇳🇱 [Nederlandse versie](README.nl.md) · 💬 [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191)
+🇳🇱 [Nederlandse versie](README.nl.md) · 💬 [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191)
 
 A Homey app (SDK 3) that brings your **ekey bionyx fingerprint scanner** into Homey Flows through ekey's **local Notification API**. On every scan, the ekey control unit sends an HTTP message straight to Homey: no cloud and no OAuth, and each event includes the user and the finger that was scanned.
 
-App ID: `nl.xenon62.ekey` · Runs on Homey Pro and Homey Self-Hosted Server (platform `local`).
+App ID: `nl.xenon62.ekey` · Runs on Homey Pro and Homey Self-Hosted Server (platform `local`) · Languages: English, Dutch, German.
 
 ## Features
 
@@ -109,7 +109,7 @@ The manifest is built from `.homeycompose/` and `drivers/reader/driver*.compose.
 
 ## Support & feedback
 
-Questions, bug reports and test results are welcome in the [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey-testers-needed/163191) or as a [GitHub issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
+Questions, bug reports and test results are welcome in the [Homey Community topic](https://community.homey.app/t/app-pro-ekey-bionyx-for-homey/163191) or as a [GitHub issue](https://github.com/XeNoN6211/homey-ekey-bionyx/issues).
 
 ## License
 
