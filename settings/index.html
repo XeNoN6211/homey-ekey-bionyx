@@ -121,6 +121,7 @@
     .tile { appearance: none; border: 0; cursor: pointer; font: inherit; color: #fff; border-radius: 14px; padding: 14px 8px; font-weight: 700; font-size: 13px;
       display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .08s ease, filter .15s ease, box-shadow .15s ease; }
     .tile .i { font-size: 24px; }
+    .tile .q { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; background: #ffd23f; color: #7a1d1d; font-size: 21px; font-weight: 900; text-shadow: none; }
     .tile:hover { filter: brightness(1.08); }
     .tile:active { transform: scale(.94); }
     .t-match { background: linear-gradient(135deg, #22b264, #168a4b); box-shadow: 0 3px 10px rgba(31,157,85,.3); }
@@ -255,7 +256,7 @@
       <div class="tiles">
         <button class="tile t-match" data-sim="match"><span class="i">✅</span><span></span></button>
         <button class="tile t-filtered" data-sim="filtered"><span class="i">⛔</span><span></span></button>
-        <button class="tile t-nomatch" data-sim="nomatch"><span class="i">❓</span><span></span></button>
+        <button class="tile t-nomatch" data-sim="nomatch"><span class="i q">?</span><span></span></button>
         <button class="tile t-input" data-sim="input"><span class="i">🔌</span><span></span></button>
       </div>
     </div>
