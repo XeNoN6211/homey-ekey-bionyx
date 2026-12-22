@@ -50,6 +50,7 @@ class EkeyBionyxApp extends Homey.App {
 
     const serverOpts = {
       onNotification: (kind, body) => this.handleNotification(kind, body),
+      validate: (kind, body) => { parseNotification(body, kind); },
       isAuthorized: req => this.guard.check(req),
       log: (...args) => this.log(...args),
       error: (...args) => this.error(...args),

@@ -332,9 +332,23 @@ async function test(name, fn) {
     const g = new Guard({
       getToken: () => 'correct-token-123456', getAllowedIps: () => ips, setAllowedIps: v => { ips = v; }, isLearning: () => false, allowNoToken: () => true, log: () => {},
     });
-    assert(g.check({ ip: '10.0.0.5', headers: {} }).ok);
+    const v = g.check({ ip: '10.0.0.5', headers: {} });
+    assert(v.ok);
+    assert.deepStrictEqual(ips, [], 'not learned before the message is known to be valid');
+    assert(v.learn());
     assert.deepStrictEqual(ips, ['10.0.0.5']);
     assert.strictEqual(g.check({ ip: '10.0.0.6', headers: {} }).status, 403);
+  });
+
+  await test('security: an invalid message does not get its address learned', async () => {
+    const saved = store.allowedIps;
+    store.allowedIps = [];
+    const bad = await post('/api/notification/finger', 'hello', {});
+    assert.strictEqual(bad.status, 400);
+    assert.deepStrictEqual(store.allowedIps, [], 'junk must not be trusted');
+    assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 200);
+    assert.deepStrictEqual(store.allowedIps, ['127.0.0.1'], 'a valid ekey message is learned');
+    store.allowedIps = saved;
   });
 
   await test('pairing: setup view gets URLs, token and certificate', async () => {
@@ -368,7 +382,11 @@ async function test(name, fn) {
       setAllowedIps: v => { ips = v; learning = false; }, isLearning: () => learning, log: () => {},
     });
     const h = { authorization: 'Bearer correct-token-123456' };
-    assert(g.check({ ip: '10.0.0.2', headers: h }).ok);
+    const first = g.check({ ip: '10.0.0.2', headers: h });
+    const second = g.check({ ip: '10.0.0.3', headers: h });
+    assert(first.ok && second.ok, 'both may try while learning');
+    assert(first.learn());
+    assert.strictEqual(second.learn(), false, 'only one new address per allow click');
     assert.strictEqual(g.check({ ip: '10.0.0.3', headers: h }).status, 403);
     assert.deepStrictEqual(ips, ['10.0.0.1', '10.0.0.2']);
   });
