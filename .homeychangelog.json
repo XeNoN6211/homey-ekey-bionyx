@@ -1,4 +1,9 @@
 {
+  "1.2.10": {
+    "en": "New product photo of the ekey xLine, kindly provided by ekey. Safer setup: Homey now only remembers your ekey control unit after it sent a valid ekey message. Link to the Homey Community topic for help.",
+    "nl": "Nieuwe productfoto van de ekey xLine, met dank aan ekey. Veiliger instellen: Homey onthoudt je ekey-bedieningseenheid pas nadat die een geldig ekey-bericht heeft gestuurd. Link naar het Homey Community-topic voor hulp.",
+    "de": "Neues Produktfoto des ekey xLine, freundlicherweise von ekey zur Verfügung gestellt. Sichereres Einrichten: Homey merkt sich deine ekey-Steuereinheit erst, nachdem sie eine gültige ekey-Nachricht gesendet hat. Link zum Homey-Community-Thema für Hilfe."
+  },
   "1.2.9": {
     "en": "The app is now also available in German. Clearer reasons for rejected requests on the settings page, a yellow question mark on the \"Unknown finger\" test button, and small fixes.",
     "nl": "De app is nu ook in het Duits beschikbaar. Duidelijkere redenen bij geweigerde verzoeken op de instellingenpagina, een geel vraagteken op de testknop \"Onbekende vinger\", en kleine verbeteringen.",

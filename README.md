@@ -144,6 +144,7 @@ Questions, bug reports and test results are welcome in the [Homey Community topi
 
 - **Paul Persoon-van Klooster**: author
 - **Stefan Schouten**: co-developer and tester with real ekey hardware
+- Product photos of the ekey xLine: ekey biometric systems GmbH, used with permission
 
 *ekey and bionyx are brands of ekey biometric systems GmbH. This app is an independent project and is not affiliated with or endorsed by ekey biometric systems GmbH.*
 
