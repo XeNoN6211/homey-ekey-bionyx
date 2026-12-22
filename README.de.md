@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/forum-banner.png" alt="ekey bionyx for Homey" width="760">
+  <img src="docs/banner-xline.png" alt="ekey bionyx for Homey" width="760">
 </p>
 
 <p align="center">
