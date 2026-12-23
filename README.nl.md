@@ -60,7 +60,7 @@ De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt
 
 - Status bovenaan: verbonden, wacht op je ekey-systeem, of draait niet
 - *Instellen*: de vier stappen in de ekey-app, met kopieerknoppen
-- *Gebruikers*: gebruikers-ID's verschijnen na de eerste scan en jij geeft ze een naam (of plak de ekey-systeemexport: namen van gebruikers en scanners worden geïmporteerd)
+- *Gebruikers*: gebruikers-ID's verschijnen na de eerste scan en jij geeft ze een naam (of plak de ekey-systeemexport: namen van gebruikers, scanners en het systeem worden geïmporteerd)
 - *Activiteit*: testknoppen en de laatste 25 events
 - *Beveiliging*: toegestane bedieningseenheden, de verificatieschakelaar, het token en geweigerde verzoeken
 

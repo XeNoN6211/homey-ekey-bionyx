@@ -60,7 +60,7 @@ The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It need
 
 - Status at the top: connected, waiting for your ekey system, or not running
 - *Setup*: the four steps in the ekey app, with copy buttons
-- *Users*: user IDs appear after the first scan and you give them a name (or paste the ekey system export: user and scanner names are imported)
+- *Users*: user IDs appear after the first scan and you give them a name (or paste the ekey system export: user, scanner and system names are imported)
 - *Activity*: test buttons and the last 25 events
 - *Security*: allowed control units, the verification switch, the token and rejected requests
 

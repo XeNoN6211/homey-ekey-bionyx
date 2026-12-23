@@ -264,6 +264,7 @@ async function test(name, fn) {
     const preview = await api.importExport({ homey, body: { json: exportJson, dryRun: true } });
     assert.deepStrictEqual(preview.users.map(u => u.name), ['Alex Example', 'Sam'], 'names are trimmed');
     assert.strictEqual(preview.devices.length, 2);
+    assert.strictEqual(preview.system, 'Demo system', 'system name is read and trimmed');
     assert(!app.getUsers().Ab12Cd34, 'a preview saves nothing');
     const res = await api.importExport({ homey, body: { json: exportJson } });
     assert.strictEqual(res.imported, 2);
@@ -276,16 +277,19 @@ async function test(name, fn) {
     const t = fired.find(f => f.id === 'finger_recognized');
     assert.strictEqual(t.tokens.reader_name, 'Front door scanner');
     // and the control unit gets its own name when it is added
+    const savedDevices = devices.splice(0); // nothing paired yet
     const list = await app.homey.drivers.getDriver('reader').onPairListDevices();
+    devices.push(...savedDevices);
     assert(list.every(d => !d.name.startsWith('ekey bionyx') || !/^4500080101000035$/.test(d.data.id)));
     const ctl = list.find(d => d.data.id === '4500080101000035');
-    if (ctl) assert.strictEqual(ctl.name, 'Control unit hall (test)');
+    assert(ctl, `the control unit is offered: ${JSON.stringify(list)}`); assert.strictEqual(ctl.name.replace(' (test)', ''), 'Demo system', 'the control unit is named after the system');
     assert((await api.importExport({ homey, body: { json: '{"users":[]}', dryRun: true } })).users.length === 0);
     // delete all users and names
     assert((await app.getStatus()).deviceNameCount > 0, 'status reports the imported scanner names');
     await api.clearUsers({ homey });
     assert.deepStrictEqual(app.getUsers(), {});
     assert.deepStrictEqual(app.getDeviceNames(), {});
+    assert.deepStrictEqual(app.getSystemNames(), {});
   });
 
   await test('port change restarts server', async () => {

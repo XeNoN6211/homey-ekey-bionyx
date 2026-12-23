@@ -56,12 +56,15 @@ class ReaderDriver extends Homey.Driver {
 
     const several = offer.length > 1;
     const names = this.homey.app.getDeviceNames();
+    const systems = this.homey.app.getSystemNames();
     return offer.map(([id, info]) => {
       const test = info.simulated ? ' (test)' : '';
       const suffix = several ? ` ${id.slice(-4)}` : '';
-      // Use the name from the ekey system export when the user imported it.
+      // Use the names from the ekey system export when the user imported it:
+      // the system name ("Home") first, then the device name, else a default.
+      const imported = systems[id] || names[id];
       return {
-        name: names[id] ? `${names[id]}${test}` : `ekey bionyx${suffix}${test}`,
+        name: imported ? `${imported}${test}` : `ekey bionyx${suffix}${test}`,
         data: { id },
         store: { roles: info.roles || [] },
       };

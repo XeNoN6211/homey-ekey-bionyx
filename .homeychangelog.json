@@ -1,4 +1,9 @@
 {
+  "1.2.12": {
+    "en": "The field for pasting the ekey system export now has a clear frame. The system name from the export is used as the name of your ekey device when you add it.",
+    "nl": "Het veld voor het plakken van de ekey-systeemexport heeft nu een duidelijk kader. De systeemnaam uit de export wordt de naam van je ekey-apparaat als je het toevoegt.",
+    "de": "Das Feld zum Einfügen des ekey-Systemexports hat jetzt einen deutlichen Rahmen. Der Systemname aus dem Export wird beim Hinzufügen zum Namen deines ekey-Geräts."
+  },
   "1.2.11": {
     "en": "Importing names from the ekey system export now works with the export of the ekey bionyx app, with a Paste button and a preview. Scanner names are imported too: new Flow token \"Scanner\", and an ekey system gets its own name when you add it. New button to delete all users and names.",
     "nl": "Namen importeren uit de ekey-systeemexport werkt nu met de export van de ekey bionyx-app, met een knop Plakken en een voorbeeld. Ook de namen van scanners worden geïmporteerd: nieuwe Flow-token \"Scanner\", en een ekey-systeem krijgt zijn eigen naam bij het toevoegen. Nieuwe knop om alle gebruikers en namen te wissen.",
