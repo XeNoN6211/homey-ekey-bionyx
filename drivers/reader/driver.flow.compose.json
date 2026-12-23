@@ -99,6 +99,20 @@
           }
         },
         {
+          "name": "system_name",
+          "type": "string",
+          "title": {
+            "en": "System",
+            "nl": "Systeem",
+            "de": "System"
+          },
+          "example": {
+            "en": "Home",
+            "nl": "Thuis",
+            "de": "Zuhause"
+          }
+        },
+        {
           "name": "reader_id",
           "type": "string",
           "title": {
@@ -250,6 +264,20 @@
           }
         },
         {
+          "name": "system_name",
+          "type": "string",
+          "title": {
+            "en": "System",
+            "nl": "Systeem",
+            "de": "System"
+          },
+          "example": {
+            "en": "Home",
+            "nl": "Thuis",
+            "de": "Zuhause"
+          }
+        },
+        {
           "name": "reader_id",
           "type": "string",
           "title": {
@@ -380,6 +408,20 @@
           }
         },
         {
+          "name": "system_name",
+          "type": "string",
+          "title": {
+            "en": "System",
+            "nl": "Systeem",
+            "de": "System"
+          },
+          "example": {
+            "en": "Home",
+            "nl": "Thuis",
+            "de": "Zuhause"
+          }
+        },
+        {
           "name": "reader_id",
           "type": "string",
           "title": {
@@ -483,6 +525,20 @@
             "en": "Front door",
             "nl": "Voordeur",
             "de": "Haustür"
+          }
+        },
+        {
+          "name": "system_name",
+          "type": "string",
+          "title": {
+            "en": "System",
+            "nl": "Systeem",
+            "de": "System"
+          },
+          "example": {
+            "en": "Home",
+            "nl": "Thuis",
+            "de": "Zuhause"
           }
         },
         {

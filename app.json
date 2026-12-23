@@ -1,6 +1,6 @@
 {
   "id": "nl.xenon62.ekey",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "compatibility": ">=10.0.0",
   "sdk": 3,
   "platforms": [
@@ -374,6 +374,20 @@
             }
           },
           {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -506,6 +520,20 @@
               "en": "Front door",
               "nl": "Voordeur",
               "de": "Haustür"
+            }
+          },
+          {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
             }
           },
           {
@@ -660,6 +688,20 @@
             }
           },
           {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -763,6 +805,20 @@
               "en": "Front door",
               "nl": "Voordeur",
               "de": "Haustür"
+            }
+          },
+          {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
             }
           },
           {
@@ -893,6 +949,20 @@
               "en": "Front door",
               "nl": "Voordeur",
               "de": "Haustür"
+            }
+          },
+          {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
             }
           },
           {
@@ -1059,6 +1129,20 @@
             }
           },
           {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -1189,6 +1273,20 @@
             }
           },
           {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -1299,6 +1397,20 @@
               "en": "Front door",
               "nl": "Voordeur",
               "de": "Haustür"
+            }
+          },
+          {
+            "name": "system_name",
+            "type": "string",
+            "title": {
+              "en": "System",
+              "nl": "Systeem",
+              "de": "System"
+            },
+            "example": {
+              "en": "Home",
+              "nl": "Thuis",
+              "de": "Zuhause"
             }
           },
           {
@@ -1566,6 +1678,43 @@
         {
           "id": "add_devices",
           "template": "add_devices"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "ekey system",
+            "nl": "ekey-systeem",
+            "de": "ekey-System"
+          },
+          "children": [
+            {
+              "id": "systemName",
+              "type": "text",
+              "value": "",
+              "label": {
+                "en": "System name",
+                "nl": "Systeemnaam",
+                "de": "Systemname"
+              },
+              "hint": {
+                "en": "The name of your ekey system, for example \"Home\" or \"Office\". Filled in from the system export; available in Flows as the \"System\" token.",
+                "nl": "De naam van je ekey-systeem, bijvoorbeeld \"Thuis\" of \"Kantoor\". Wordt ingevuld vanuit de systeemexport en is in Flows beschikbaar als token \"Systeem\".",
+                "de": "Der Name deines ekey-Systems, zum Beispiel \"Zuhause\" oder \"Büro\". Wird aus dem Systemexport übernommen und ist in Flows als Tag \"System\" verfügbar."
+              }
+            },
+            {
+              "id": "controllerId",
+              "type": "label",
+              "value": "",
+              "label": {
+                "en": "Control unit ID",
+                "nl": "Bedieningseenheid-ID",
+                "de": "Steuereinheit-ID"
+              }
+            }
+          ]
         }
       ]
     }

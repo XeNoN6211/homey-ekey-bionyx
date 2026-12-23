@@ -39,7 +39,7 @@ The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It need
 
 **Flow triggers**
 
-- A finger was recognised (tokens: user, user ID, finger, result, scanner, scanner ID, control unit ID, time)
+- A finger was recognised (tokens: user, user ID, finger, result, scanner, system, scanner ID, control unit ID, time)
 - A finger of *[user]* was recognised
 - A finger was recognised but blocked (time schedule or deactivated user, with the reason)
 - An unknown finger was scanned
@@ -60,7 +60,7 @@ The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It need
 
 - Status at the top: connected, waiting for your ekey system, or not running
 - *Setup*: the four steps in the ekey app, with copy buttons
-- *Users*: user IDs appear after the first scan and you give them a name (or paste the ekey system export: user and scanner names are imported)
+- *Users*: user IDs appear after the first scan and you give them a name (or paste the ekey system export: user, scanner and system names are imported)
 - *Activity*: test buttons and the last 25 events
 - *Security*: allowed control units, the verification switch, the token and rejected requests
 

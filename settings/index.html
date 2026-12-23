@@ -109,6 +109,10 @@
     input.in:focus, textarea.in:focus { outline: none; border-color: var(--ek-accent); box-shadow: 0 0 0 3px var(--ek-soft); }
     textarea.in { min-height: 90px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
     textarea.pem { min-height: 140px; }
+    /* Import field: a clear drop zone so you see where the export goes. */
+    textarea.drop { min-height: 130px; border: 2px dashed var(--ek-accent); background: var(--ek-soft); border-radius: 14px; padding: 12px; }
+    textarea.drop::placeholder { color: var(--ek-accent); opacity: .85; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 600; }
+    textarea.drop.filled { border-style: solid; background: transparent; }
 
     /* ---------- Lists ---------- */
     .list { display: flex; flex-direction: column; gap: 8px; }
@@ -248,7 +252,7 @@
       <details>
         <summary id="l-import"></summary>
         <p class="muted" id="importHelp"></p>
-        <textarea class="in" id="importJson" spellcheck="false"></textarea>
+        <textarea class="in drop" id="importJson" spellcheck="false"></textarea>
         <div class="btn-row">
           <button class="btn btn-soft" id="pasteBtn"><span class="i">📋</span><span id="pasteLbl"></span></button>
           <button class="btn btn-primary" id="importBtn" disabled></button>
@@ -355,8 +359,9 @@ const I18N = {
     import: 'Namen importeren uit een ekey-systeemexport', importBtn: 'Importeren',
     importHelp: 'Kopieer de JSON-systeemexport in de ekey bionyx-app en tik op Plakken. Gebruikers en apparaten worden op hun ID gekoppeld.',
     imported: 'Geïmporteerd:',
+    importPh: 'Plak hier de JSON-export uit de ekey bionyx-app, of tik op 📋 Plakken',
     paste: 'Plakken', pasteFail: 'Plakken lukte niet. Houd het veld ingedrukt en kies Plakken.', pasteEmpty: 'Het klembord is leeg.',
-    previewUsers: 'Gebruikers ({n})', previewDevices: 'Apparaten ({n})', previewNone: 'Geen gebruikers gevonden in deze tekst.',
+    previewSystem: 'Systeem', previewUsers: 'Gebruikers ({n})', previewDevices: 'Apparaten ({n})', previewNone: 'Geen gebruikers gevonden in deze tekst.',
     importDone: '{u} gebruikers en {d} apparaten geïmporteerd',
     test: 'Testknoppen', testHelp: 'Doe alsof er gescand wordt, zodat je Flows kunt testen zonder hardware. Let op: je echte Flows gaan hierdoor ook af, dus ook een Flow die een deur opent of het alarm uitschakelt. De test gebruikt de gebruiker "Testgebruiker".',
     sim: { match: 'Vinger herkend', filtered: 'Herkend, geweigerd', nomatch: 'Onbekende vinger', input: 'Digitale ingang' },
@@ -414,8 +419,9 @@ const I18N = {
     import: 'Import names from an ekey system export', importBtn: 'Import',
     importHelp: 'Copy the JSON system export in the ekey bionyx app and tap Paste. Users and devices are matched by their ID.',
     imported: 'Imported:',
+    importPh: 'Paste the JSON export from the ekey bionyx app here, or tap 📋 Paste',
     paste: 'Paste', pasteFail: 'Pasting did not work. Press and hold the field and choose Paste.', pasteEmpty: 'The clipboard is empty.',
-    previewUsers: 'Users ({n})', previewDevices: 'Devices ({n})', previewNone: 'No users found in this text.',
+    previewSystem: 'System', previewUsers: 'Users ({n})', previewDevices: 'Devices ({n})', previewNone: 'No users found in this text.',
     importDone: '{u} users and {d} devices imported',
     test: 'Test buttons', testHelp: 'Pretend a finger was scanned, so you can test your Flows without hardware. Note: your real Flows run too, including a Flow that opens a door or disarms the alarm. The test uses the user "Test user".',
     sim: { match: 'Finger recognised', filtered: 'Recognised, blocked', nomatch: 'Unknown finger', input: 'Digital input' },
@@ -473,8 +479,9 @@ const I18N = {
     import: 'Namen aus einem ekey-Systemexport importieren', importBtn: 'Importieren',
     importHelp: 'Kopiere den JSON-Systemexport in der ekey bionyx App und tippe auf Einfügen. Benutzer und Geräte werden anhand ihrer ID zugeordnet.',
     imported: 'Importiert:',
+    importPh: 'Füge hier den JSON-Export aus der ekey bionyx App ein, oder tippe auf 📋 Einfügen',
     paste: 'Einfügen', pasteFail: 'Einfügen hat nicht geklappt. Halte das Feld gedrückt und wähle Einfügen.', pasteEmpty: 'Die Zwischenablage ist leer.',
-    previewUsers: 'Benutzer ({n})', previewDevices: 'Geräte ({n})', previewNone: 'In diesem Text wurden keine Benutzer gefunden.',
+    previewSystem: 'System', previewUsers: 'Benutzer ({n})', previewDevices: 'Geräte ({n})', previewNone: 'In diesem Text wurden keine Benutzer gefunden.',
     importDone: '{u} Benutzer und {d} Geräte importiert',
     test: 'Testknöpfe', testHelp: 'Simuliere einen Fingerscan, damit du deine Flows ohne Hardware testen kannst. Achtung: Deine echten Flows laufen auch, auch ein Flow, der eine Tür öffnet oder die Alarmanlage ausschaltet. Der Test verwendet den Benutzer „Testbenutzer“.',
     sim: { match: 'Finger erkannt', filtered: 'Erkannt, abgewiesen', nomatch: 'Unbekannter Finger', input: 'Digitaler Eingang' },
@@ -558,7 +565,7 @@ function applyLabels() {
   set('g-cert', L.gCert); set('certHelp', L.certHelp); set('regen', L.regen); set('regenHelp', L.regenHelp);
   document.querySelectorAll('[data-copy]').forEach(b => { b.textContent = L.copy; });
   set('l-users', L.users); set('usersHelp', L.usersHelp);
-  set('l-import', L.import); set('importHelp', L.importHelp); set('importBtn', L.importBtn); set('pasteLbl', L.paste); set('clearUsersLbl', L.clearUsers);
+  set('l-import', L.import); set('importHelp', L.importHelp); set('importBtn', L.importBtn); set('pasteLbl', L.paste); $('importJson').placeholder = L.importPh; set('clearUsersLbl', L.clearUsers);
   set('l-test', L.test); set('testHelp', L.testHelp);
   document.querySelectorAll('[data-sim]').forEach(b => { b.lastElementChild.textContent = L.sim[b.dataset.sim]; });
   set('l-log', L.log); set('clearLog', L.clear);
@@ -769,6 +776,7 @@ function onHomeyReady(homey) {
   const showPreview = async () => {
     const box = $('impPreview');
     const text = $('importJson').value.trim();
+    $('importJson').classList.toggle('filled', !!text);
     $('importBtn').disabled = true;
     if (!text) { box.hidden = true; return; }
     try {
@@ -776,7 +784,8 @@ function onHomeyReady(homey) {
       const tags = list => `<div class="tags">${list.map(x => `<span>${esc(x.name)}</span>`).join('')}</div>`;
       box.className = p.users.length ? 'imp-preview' : 'imp-preview bad';
       box.innerHTML = p.users.length
-        ? `<b>${esc(L.previewUsers.replace('{n}', p.users.length))}</b>${tags(p.users)}`
+        ? (p.system ? `<b>${esc(L.previewSystem)}</b>${tags([{ name: p.system }])}` : '')
+          + `<b>${esc(L.previewUsers.replace('{n}', p.users.length))}</b>${tags(p.users)}`
           + (p.devices.length ? `<b>${esc(L.previewDevices.replace('{n}', p.devices.length))}</b>${tags(p.devices)}` : '')
         : esc(L.previewNone);
       $('importBtn').disabled = !p.users.length;
@@ -805,7 +814,8 @@ function onHomeyReady(homey) {
     try {
       const res = await api('POST', '/import', { json: $('importJson').value });
       toast(L.importDone.replace('{u}', res.imported).replace('{d}', res.devicesImported || 0), true);
-      $('importJson').value = ''; $('impPreview').hidden = true; $('importBtn').disabled = true;
+      $('importJson').value = ''; $('importJson').classList.remove('filled');
+      $('impPreview').hidden = true; $('importBtn').disabled = true;
       refresh();
     } catch (e) { fail(e); }
   });

@@ -72,6 +72,20 @@
       }
     },
     {
+      "name": "system_name",
+      "type": "string",
+      "title": {
+        "en": "System",
+        "nl": "Systeem",
+        "de": "System"
+      },
+      "example": {
+        "en": "Home",
+        "nl": "Thuis",
+        "de": "Zuhause"
+      }
+    },
+    {
       "name": "reader_id",
       "type": "string",
       "title": {

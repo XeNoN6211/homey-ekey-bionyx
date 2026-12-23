@@ -5,7 +5,7 @@ const NotificationServer = require('./lib/NotificationServer');
 const { generateSelfSignedCert } = require('./lib/selfSignedCert');
 const { Guard, generateToken, normaliseIp } = require('./lib/Guard');
 const {
-  parseNotification, fingerName, resultText, detailText, extractUsersFromExport, extractDevicesFromExport,
+  parseNotification, fingerName, resultText, detailText, extractUsersFromExport, extractDevicesFromExport, extractSystemName,
 } = require('./lib/ekey');
 
 const DEFAULT_PORT = 8765;
@@ -335,6 +335,7 @@ class EkeyBionyxApp extends Homey.App {
       result: resultText(evt.result, lang),
       reason: detailText(evt.detailCode, lang),
       reader_name: (evt.acqDevId && this.getDeviceNames()[evt.acqDevId]) || '',
+      system_name: this.systemNameFor(evt),
       reader_id: evt.acqDevId || '',
       controller_id: evt.ctlDevId || '',
       time,
@@ -482,7 +483,7 @@ class EkeyBionyxApp extends Homey.App {
       lastError: this.lastError,
       devices: this.getSeenDevices(),
       users: this.getUsers(),
-      deviceNameCount: Object.keys(this.getDeviceNames()).length,
+      deviceNameCount: Object.keys(this.getDeviceNames()).length + Object.keys(this.getSystemNames()).length,
       eventLog: this.getEventLog(),
     };
   }
@@ -504,10 +505,11 @@ class EkeyBionyxApp extends Homey.App {
     return users;
   }
 
-  /** Forget all users and the device names from the system export. */
+  /** Forget all users and the device and system names from the system export. */
   async clearUsers() {
     this.homey.settings.set('users', {});
     this.homey.settings.set('deviceNames', {});
+    this.homey.settings.set('systemNames', {});
     return {};
   }
 
@@ -518,9 +520,11 @@ class EkeyBionyxApp extends Homey.App {
   async importExport(json, { dryRun = false } = {}) {
     let found;
     let devices;
+    let system;
     try {
       found = extractUsersFromExport(json);
       devices = extractDevicesFromExport(json);
+      system = extractSystemName(json);
     } catch (err) {
       throw new Error(this._t({
         en: 'This is not a valid ekey system export (JSON). Paste the complete export from the ekey bionyx app.',
@@ -531,6 +535,9 @@ class EkeyBionyxApp extends Homey.App {
     const preview = {
       users: Object.entries(found).map(([id, name]) => ({ id, name })),
       devices: Object.entries(devices).map(([id, name]) => ({ id, name })),
+      // The system name is linked to the devices in the export; without
+      // devices there is nothing to name, so it is not shown either.
+      system: Object.keys(devices).length ? system : '',
     };
     if (dryRun) return preview;
 
@@ -539,6 +546,17 @@ class EkeyBionyxApp extends Homey.App {
     this.homey.settings.set('users', users);
     if (preview.devices.length) {
       this.homey.settings.set('deviceNames', { ...this.getDeviceNames(), ...devices });
+      // The system name belongs to every device of this export; the ekey
+      // device in Homey (the control unit) is named after it when paired.
+      if (system) {
+        const systems = { ...this.getSystemNames() };
+        for (const id of Object.keys(devices)) {
+          systems[id] = system;
+          const device = this._pairedDevice(id);
+          if (device && device.setSettings) await device.setSettings({ systemName: system }).catch(err => this.error(err));
+        }
+        this.homey.settings.set('systemNames', systems);
+      }
     }
     return {
       imported: preview.users.length, devicesImported: preview.devices.length, users,
@@ -548,6 +566,35 @@ class EkeyBionyxApp extends Homey.App {
   /** Names of ekey scanners and control units, from the system export. */
   getDeviceNames() {
     return this.homey.settings.get('deviceNames') || {};
+  }
+
+  /** deviceId -> name of the ekey system it belongs to, from the system export. */
+  getSystemNames() {
+    return this.homey.settings.get('systemNames') || {};
+  }
+
+  /** The paired ekey device in Homey for an id (control unit or scanner), if any. */
+  _pairedDevice(id) {
+    if (!id) return null;
+    try {
+      return this.homey.drivers.getDriver('reader').getDevices().find(d => d.getData().id === id) || null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /**
+   * Name of the ekey system an event came from: the name set in the device's
+   * settings wins, then the name from the system export.
+   */
+  systemNameFor(evt) {
+    for (const id of [evt.ctlDevId, evt.acqDevId]) {
+      const device = this._pairedDevice(id);
+      const own = device && device.getSetting && device.getSetting('systemName');
+      if (typeof own === 'string' && own.trim()) return own.trim();
+    }
+    const systems = this.getSystemNames();
+    return systems[evt.ctlDevId] || systems[evt.acqDevId] || '';
   }
 
   async clearLog() {
