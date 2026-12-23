@@ -11,7 +11,25 @@ class ReaderDevice extends Homey.Device {
     if (this.hasCapability('alarm_generic') && this.getCapabilityValue('alarm_generic')) {
       await this.setCapabilityValue('alarm_generic', false).catch(this.error);
     }
+    await this._fillSettings().catch(this.error);
     this.log(`ekey device ${this.getData().id} initialised`);
+  }
+
+  /** Devices added before 1.2.12 have no system settings yet: fill them in. */
+  async _fillSettings() {
+    const { id } = this.getData();
+    const current = this.getSettings() || {};
+    const update = {};
+    if (current.controllerId !== id) update.controllerId = id;
+    const fromExport = this.homey.app.getSystemNames()[id];
+    if (!current.systemName && fromExport) update.systemName = fromExport;
+    if (Object.keys(update).length) await this.setSettings(update);
+  }
+
+  async onSettings({ newSettings, changedKeys }) {
+    if (changedKeys.includes('systemName')) {
+      this.log(`System name set to "${String(newSettings.systemName || '').trim()}"`);
+    }
   }
 
   async onDeleted() {

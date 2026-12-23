@@ -335,6 +335,7 @@ class EkeyBionyxApp extends Homey.App {
       result: resultText(evt.result, lang),
       reason: detailText(evt.detailCode, lang),
       reader_name: (evt.acqDevId && this.getDeviceNames()[evt.acqDevId]) || '',
+      system_name: this.systemNameFor(evt),
       reader_id: evt.acqDevId || '',
       controller_id: evt.ctlDevId || '',
       time,
@@ -549,7 +550,11 @@ class EkeyBionyxApp extends Homey.App {
       // device in Homey (the control unit) is named after it when paired.
       if (system) {
         const systems = { ...this.getSystemNames() };
-        for (const id of Object.keys(devices)) systems[id] = system;
+        for (const id of Object.keys(devices)) {
+          systems[id] = system;
+          const device = this._pairedDevice(id);
+          if (device && device.setSettings) await device.setSettings({ systemName: system }).catch(err => this.error(err));
+        }
         this.homey.settings.set('systemNames', systems);
       }
     }
@@ -566,6 +571,30 @@ class EkeyBionyxApp extends Homey.App {
   /** deviceId -> name of the ekey system it belongs to, from the system export. */
   getSystemNames() {
     return this.homey.settings.get('systemNames') || {};
+  }
+
+  /** The paired ekey device in Homey for an id (control unit or scanner), if any. */
+  _pairedDevice(id) {
+    if (!id) return null;
+    try {
+      return this.homey.drivers.getDriver('reader').getDevices().find(d => d.getData().id === id) || null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /**
+   * Name of the ekey system an event came from: the name set in the device's
+   * settings wins, then the name from the system export.
+   */
+  systemNameFor(evt) {
+    for (const id of [evt.ctlDevId, evt.acqDevId]) {
+      const device = this._pairedDevice(id);
+      const own = device && device.getSetting && device.getSetting('systemName');
+      if (typeof own === 'string' && own.trim()) return own.trim();
+    }
+    const systems = this.getSystemNames();
+    return systems[evt.ctlDevId] || systems[evt.acqDevId] || '';
   }
 
   async clearLog() {

@@ -37,6 +37,9 @@ class Device extends Base {
   hasCapability() { return true; }
   getCapabilityValue(c) { return this.caps[c]; }
   async setCapabilityValue(c, v) { this.caps[c] = v; }
+  getSettings() { return { ...(this.settings || {}) }; }
+  getSetting(k) { return (this.settings || {})[k]; }
+  async setSettings(v) { this.settings = { ...(this.settings || {}), ...v }; }
 }
 const HomeyMock = { App: Base, Driver: Base, Device };
 
@@ -280,9 +283,26 @@ async function test(name, fn) {
     const savedDevices = devices.splice(0); // nothing paired yet
     const list = await app.homey.drivers.getDriver('reader').onPairListDevices();
     devices.push(...savedDevices);
-    assert(list.every(d => !d.name.startsWith('ekey bionyx') || !/^4500080101000035$/.test(d.data.id)));
     const ctl = list.find(d => d.data.id === '4500080101000035');
-    assert(ctl, `the control unit is offered: ${JSON.stringify(list)}`); assert.strictEqual(ctl.name.replace(' (test)', ''), 'Demo system', 'the control unit is named after the system');
+    assert(ctl, `the control unit is offered: ${JSON.stringify(list)}`);
+    assert.strictEqual(ctl.name.replace(' (test)', ''), 'ekey bionyx - Demo system', 'the control unit is named after the system');
+    assert.deepStrictEqual(ctl.settings, { systemName: 'Demo system', controllerId: '4500080101000035' });
+    // the system name is a Flow token; the device setting wins over the export
+    assert.strictEqual(t.tokens.system_name, 'Demo system');
+    let paired = devices.find(d => d.getData().id === '4500080101000035');
+    const added = !paired;
+    if (added) { paired = new DeviceClass(app.homey, '4500080101000035'); devices.push(paired); }
+    const before = paired.getSettings();
+    await paired.setSettings({ systemName: 'Thuis ' });
+    fired.length = 0;
+    await api.simulate({ homey, body: { kind: 'match' } });
+    assert.strictEqual(fired.find(f => f.id === 'finger_recognized').tokens.system_name, 'Thuis');
+    paired.settings = before;
+    if (added) devices.splice(devices.indexOf(paired), 1);
+    // a device added before 1.2.12 gets its settings filled in on start
+    const older = new DeviceClass(app.homey, '4500080101000035');
+    await older.onInit();
+    assert.deepStrictEqual(older.getSettings(), { controllerId: '4500080101000035', systemName: 'Demo system' });
     assert((await api.importExport({ homey, body: { json: '{"users":[]}', dryRun: true } })).users.length === 0);
     assert.strictEqual((await api.importExport({ homey, body: { json: '{"system":"X","users":[]}', dryRun: true } })).system, '', 'no system name without devices');
     // delete all users and names

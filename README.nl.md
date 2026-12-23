@@ -39,7 +39,7 @@ De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt
 
 **Flow-triggers**
 
-- Een vinger is herkend (tokens: gebruiker, gebruikers-ID, vinger, resultaat, scanner, scanner-ID, bedieningseenheid-ID, tijd)
+- Een vinger is herkend (tokens: gebruiker, gebruikers-ID, vinger, resultaat, scanner, systeem, scanner-ID, bedieningseenheid-ID, tijd)
 - Een vinger van *[gebruiker]* is herkend
 - Een vinger is herkend maar geweigerd (tijdschema of uitgeschakelde gebruiker, met de reden)
 - Een onbekende vinger is gescand

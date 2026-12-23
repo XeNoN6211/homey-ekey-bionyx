@@ -39,7 +39,7 @@ The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It need
 
 **Flow triggers**
 
-- A finger was recognised (tokens: user, user ID, finger, result, scanner, scanner ID, control unit ID, time)
+- A finger was recognised (tokens: user, user ID, finger, result, scanner, system, scanner ID, control unit ID, time)
 - A finger of *[user]* was recognised
 - A finger was recognised but blocked (time schedule or deactivated user, with the reason)
 - An unknown finger was scanned

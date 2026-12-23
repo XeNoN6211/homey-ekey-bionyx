@@ -39,7 +39,7 @@ Die App läuft auf Homey Pro (2023 und neuer) und Homey Self-Hosted Server. Du b
 
 **Flow-Auslöser**
 
-- Ein Finger wurde erkannt (Tags: Benutzer, Benutzer-ID, Finger, Ergebnis, Scanner, Scanner-ID, Steuereinheit-ID, Zeit)
+- Ein Finger wurde erkannt (Tags: Benutzer, Benutzer-ID, Finger, Ergebnis, Scanner, System, Scanner-ID, Steuereinheit-ID, Zeit)
 - Ein Finger von *[Benutzer]* wurde erkannt
 - Ein Finger wurde erkannt, aber abgewiesen (Zeitplan oder deaktivierter Benutzer, mit Grund)
 - Ein unbekannter Finger wurde gescannt
