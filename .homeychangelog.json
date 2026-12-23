@@ -1,4 +1,9 @@
 {
+  "1.2.13": {
+    "en": "When you add your ekey system after importing the system export, it is named after the system (\"ekey bionyx - Home\") without \"(test)\", also if so far only the test buttons were used.",
+    "nl": "Voeg je je ekey-systeem toe na het importeren van de systeemexport, dan krijgt het de systeemnaam (\"ekey bionyx - Thuis\") zonder \"(test)\", ook als tot nu toe alleen de testknoppen zijn gebruikt.",
+    "de": "Fügst du dein ekey-System nach dem Import des Systemexports hinzu, erhält es den Systemnamen (\"ekey bionyx - Zuhause\") ohne \"(test)\", auch wenn bisher nur die Testknöpfe verwendet wurden."
+  },
   "1.2.12": {
     "en": "The field for pasting the ekey system export now has a clear frame. The system name from the export names your ekey device (\"ekey bionyx - Home\"), can be changed in the device settings and is available as the new Flow token \"System\".",
     "nl": "Het veld voor het plakken van de ekey-systeemexport heeft nu een duidelijk kader. De systeemnaam uit de export komt in de naam van je ekey-apparaat (\"ekey bionyx - Thuis\"), is aan te passen in de apparaatinstellingen en is beschikbaar als nieuwe Flow-token \"Systeem\".",
