@@ -55,12 +55,14 @@ De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt
 - Laatste gebruiker, laatste vinger, laatste resultaat en tijd van het laatste event
 - Alarm *Onbekende vinger*, 30 seconden actief na een onbekende scan
 - Dezelfde triggers als hierboven, voor dit ekey-systeem
+- Apparaatinstellingen: *Systeemnaam* (aan te passen) en het *Bedieningseenheid-ID*
+- Krijgt de systeemnaam als je eerst de export importeert: "ekey bionyx - Thuis". Een systeem dat alleen via de testknoppen bekend is, heet "ekey bionyx (test)".
 
 **Instellingenpagina**
 
 - Status bovenaan: verbonden, wacht op je ekey-systeem, of draait niet
 - *Instellen*: de vier stappen in de ekey-app, met kopieerknoppen
-- *Gebruikers*: gebruikers-ID's verschijnen na de eerste scan en jij geeft ze een naam (of plak de ekey-systeemexport: namen van gebruikers, scanners en het systeem worden geïmporteerd)
+- *Gebruikers*: gebruikers-ID's verschijnen na de eerste scan en jij geeft ze een naam. Of kopieer de systeemexport in de ekey bionyx-app en druk op **📋 Plakken**: je ziet eerst een voorbeeld (systeem, gebruikers, apparaten) en importeert dan de namen van gebruikers, scanners en het systeem.
 - *Activiteit*: testknoppen en de laatste 25 events
 - *Beveiliging*: toegestane bedieningseenheden, de verificatieschakelaar, het token en geweigerde verzoeken
 
@@ -77,7 +79,7 @@ De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt
 | **Beveiligingsniveau** | **TlsAllowSelfSigned** | **AllowHttp** |
 | **Verificatie** | **Geen verificatie**. De ekey-app keurt een token van Homey af ("Ongeldig access token"). Niet *OAuth-verificatie*. | hetzelfde |
 
-4. Scan een vinger. De gebruiker verschijnt op de instellingenpagina; geef hem een naam.
+4. Scan een vinger. De gebruiker verschijnt op de instellingenpagina; geef hem een naam, of importeer de systeemexport met **📋 Plakken**.
 5. Voeg via *Apparaat toevoegen → ekey bionyx* je ekey-systeem toe (verschijnt na het eerste event). Je voegt de bedieningseenheid toe; die ontvangt de scans van al zijn scanners.
 
 > ⚠️ **Kies niet TlsWithCACheck** (de standaard in de ekey-app). Dat vraagt een certificaat van een officiële certificaatautoriteit, en dat kan een Homey op je lokale netwerk niet hebben. De ekey-bedieningseenheid stuurt dan niets door.
