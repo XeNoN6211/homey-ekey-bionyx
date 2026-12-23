@@ -85,6 +85,20 @@
           }
         },
         {
+          "name": "reader_name",
+          "type": "string",
+          "title": {
+            "en": "Scanner",
+            "nl": "Scanner",
+            "de": "Scanner"
+          },
+          "example": {
+            "en": "Front door",
+            "nl": "Voordeur",
+            "de": "Haustür"
+          }
+        },
+        {
           "name": "reader_id",
           "type": "string",
           "title": {
@@ -222,6 +236,20 @@
           }
         },
         {
+          "name": "reader_name",
+          "type": "string",
+          "title": {
+            "en": "Scanner",
+            "nl": "Scanner",
+            "de": "Scanner"
+          },
+          "example": {
+            "en": "Front door",
+            "nl": "Voordeur",
+            "de": "Haustür"
+          }
+        },
+        {
           "name": "reader_id",
           "type": "string",
           "title": {
@@ -338,6 +366,20 @@
           }
         },
         {
+          "name": "reader_name",
+          "type": "string",
+          "title": {
+            "en": "Scanner",
+            "nl": "Scanner",
+            "de": "Scanner"
+          },
+          "example": {
+            "en": "Front door",
+            "nl": "Voordeur",
+            "de": "Haustür"
+          }
+        },
+        {
           "name": "reader_id",
           "type": "string",
           "title": {
@@ -427,6 +469,20 @@
             "en": "Time schedule",
             "nl": "Tijdschema",
             "de": "Zeitplan"
+          }
+        },
+        {
+          "name": "reader_name",
+          "type": "string",
+          "title": {
+            "en": "Scanner",
+            "nl": "Scanner",
+            "de": "Scanner"
+          },
+          "example": {
+            "en": "Front door",
+            "nl": "Voordeur",
+            "de": "Haustür"
           }
         },
         {

@@ -5,7 +5,7 @@ const NotificationServer = require('./lib/NotificationServer');
 const { generateSelfSignedCert } = require('./lib/selfSignedCert');
 const { Guard, generateToken, normaliseIp } = require('./lib/Guard');
 const {
-  parseNotification, fingerName, resultText, detailText, extractUsersFromExport,
+  parseNotification, fingerName, resultText, detailText, extractUsersFromExport, extractDevicesFromExport,
 } = require('./lib/ekey');
 
 const DEFAULT_PORT = 8765;
@@ -334,6 +334,7 @@ class EkeyBionyxApp extends Homey.App {
       finger_index: evt.fingerIndex !== null ? evt.fingerIndex : 0,
       result: resultText(evt.result, lang),
       reason: detailText(evt.detailCode, lang),
+      reader_name: (evt.acqDevId && this.getDeviceNames()[evt.acqDevId]) || '',
       reader_id: evt.acqDevId || '',
       controller_id: evt.ctlDevId || '',
       time,
@@ -481,6 +482,7 @@ class EkeyBionyxApp extends Homey.App {
       lastError: this.lastError,
       devices: this.getSeenDevices(),
       users: this.getUsers(),
+      deviceNameCount: Object.keys(this.getDeviceNames()).length,
       eventLog: this.getEventLog(),
     };
   }
@@ -502,10 +504,23 @@ class EkeyBionyxApp extends Homey.App {
     return users;
   }
 
-  async importExport(json) {
+  /** Forget all users and the device names from the system export. */
+  async clearUsers() {
+    this.homey.settings.set('users', {});
+    this.homey.settings.set('deviceNames', {});
+    return {};
+  }
+
+  /**
+   * Import names from an ekey bionyx system export. With dryRun nothing is
+   * saved; the settings page uses that to show what would be imported.
+   */
+  async importExport(json, { dryRun = false } = {}) {
     let found;
+    let devices;
     try {
       found = extractUsersFromExport(json);
+      devices = extractDevicesFromExport(json);
     } catch (err) {
       throw new Error(this._t({
         en: 'This is not a valid ekey system export (JSON). Paste the complete export from the ekey bionyx app.',
@@ -513,14 +528,26 @@ class EkeyBionyxApp extends Homey.App {
         de: 'Das ist kein gültiger ekey-Systemexport (JSON). Füge den vollständigen Export aus der ekey bionyx App ein.',
       }));
     }
+    const preview = {
+      users: Object.entries(found).map(([id, name]) => ({ id, name })),
+      devices: Object.entries(devices).map(([id, name]) => ({ id, name })),
+    };
+    if (dryRun) return preview;
+
     const users = this.getUsers();
-    let count = 0;
-    for (const [id, name] of Object.entries(found)) {
-      users[id] = { ...(users[id] || {}), name };
-      count++;
-    }
+    for (const [id, name] of Object.entries(found)) users[id] = { ...(users[id] || {}), name };
     this.homey.settings.set('users', users);
-    return { imported: count, users };
+    if (preview.devices.length) {
+      this.homey.settings.set('deviceNames', { ...this.getDeviceNames(), ...devices });
+    }
+    return {
+      imported: preview.users.length, devicesImported: preview.devices.length, users,
+    };
+  }
+
+  /** Names of ekey scanners and control units, from the system export. */
+  getDeviceNames() {
+    return this.homey.settings.get('deviceNames') || {};
   }
 
   async clearLog() {

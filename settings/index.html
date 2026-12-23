@@ -43,6 +43,11 @@
     .btn.done { color: #fff; background: var(--ek-ok); box-shadow: 0 3px 10px rgba(31,157,85,.35); animation: pop .3s ease; }
     @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .imp-preview { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--ek-soft); font-size: 14px; }
+    .imp-preview b { display: block; margin: 4px 0 2px; }
+    .imp-preview .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .imp-preview .tags span { background: var(--ek-card); border-radius: 8px; padding: 3px 8px; }
+    .imp-preview.bad { background: rgba(217,58,58,.10); color: var(--ek-bad); }
 
     /* ---------- Status hero ---------- */
     .hero { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; margin: 4px 0 12px;
@@ -237,13 +242,18 @@
       <h3 id="l-users"></h3>
       <p class="muted" id="usersHelp"></p>
       <div class="list" id="users"></div>
+      <div class="btn-row"><button class="btn btn-danger btn-small" id="clearUsers"><span class="i">🗑</span><span id="clearUsersLbl"></span></button></div>
     </div>
     <div class="card">
       <details>
         <summary id="l-import"></summary>
         <p class="muted" id="importHelp"></p>
-        <textarea class="in" id="importJson"></textarea>
-        <div class="btn-row"><button class="btn btn-primary" id="importBtn"></button></div>
+        <textarea class="in" id="importJson" spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-soft" id="pasteBtn"><span class="i">📋</span><span id="pasteLbl"></span></button>
+          <button class="btn btn-primary" id="importBtn" disabled></button>
+        </div>
+        <div class="imp-preview" id="impPreview" hidden></div>
       </details>
     </div>
   </div>
@@ -341,9 +351,13 @@ const I18N = {
     users: 'Gebruikers', usersHelp: 'Gebruikers verschijnen hier vanzelf na de eerste scan. Geef ze een naam; die zie je in je Flows terug.',
     noUsers: 'Nog geen gebruikers. Scan een vinger of gebruik de testknoppen bij Activiteit.',
     name: 'Naam', seen: 'Laatst gezien', del: 'Verwijder', delAsk: 'Gebruiker {id} uit de lijst verwijderen?', fingers: 'vingers',
+    clearUsers: 'Alle gebruikers en namen wissen', clearUsersAsk: 'Alle gebruikers en geïmporteerde namen van scanners wissen? Je Flows blijven bestaan, maar tonen geen namen meer tot je opnieuw importeert of namen invult.', clearUsersDone: 'Alle gebruikers en namen gewist',
     import: 'Namen importeren uit een ekey-systeemexport', importBtn: 'Importeren',
-    importHelp: 'Plak de JSON-systeemexport uit de ekey bionyx-app. Namen worden op gebruikers-ID gekoppeld.',
+    importHelp: 'Kopieer de JSON-systeemexport in de ekey bionyx-app en tik op Plakken. Gebruikers en apparaten worden op hun ID gekoppeld.',
     imported: 'Geïmporteerd:',
+    paste: 'Plakken', pasteFail: 'Plakken lukte niet. Houd het veld ingedrukt en kies Plakken.', pasteEmpty: 'Het klembord is leeg.',
+    previewUsers: 'Gebruikers ({n})', previewDevices: 'Apparaten ({n})', previewNone: 'Geen gebruikers gevonden in deze tekst.',
+    importDone: '{u} gebruikers en {d} apparaten geïmporteerd',
     test: 'Testknoppen', testHelp: 'Doe alsof er gescand wordt, zodat je Flows kunt testen zonder hardware. Let op: je echte Flows gaan hierdoor ook af, dus ook een Flow die een deur opent of het alarm uitschakelt. De test gebruikt de gebruiker "Testgebruiker".',
     sim: { match: 'Vinger herkend', filtered: 'Herkend, geweigerd', nomatch: 'Onbekende vinger', input: 'Digitale ingang' },
     simDone: 'Testmelding verstuurd',
@@ -396,9 +410,13 @@ const I18N = {
     users: 'Users', usersHelp: 'Users appear here automatically after their first scan. Give them a name; you will see it in your Flows.',
     noUsers: 'No users yet. Scan a finger or use the test buttons under Activity.',
     name: 'Name', seen: 'Last seen', del: 'Delete', delAsk: 'Remove user {id} from the list?', fingers: 'fingers',
+    clearUsers: 'Delete all users and names', clearUsersAsk: 'Delete all users and the imported scanner names? Your Flows stay, but show no names until you import again or fill in names.', clearUsersDone: 'All users and names deleted',
     import: 'Import names from an ekey system export', importBtn: 'Import',
-    importHelp: 'Paste the JSON system export from the ekey bionyx app. Names are matched by user ID.',
+    importHelp: 'Copy the JSON system export in the ekey bionyx app and tap Paste. Users and devices are matched by their ID.',
     imported: 'Imported:',
+    paste: 'Paste', pasteFail: 'Pasting did not work. Press and hold the field and choose Paste.', pasteEmpty: 'The clipboard is empty.',
+    previewUsers: 'Users ({n})', previewDevices: 'Devices ({n})', previewNone: 'No users found in this text.',
+    importDone: '{u} users and {d} devices imported',
     test: 'Test buttons', testHelp: 'Pretend a finger was scanned, so you can test your Flows without hardware. Note: your real Flows run too, including a Flow that opens a door or disarms the alarm. The test uses the user "Test user".',
     sim: { match: 'Finger recognised', filtered: 'Recognised, blocked', nomatch: 'Unknown finger', input: 'Digital input' },
     simDone: 'Test message sent',
@@ -451,9 +469,13 @@ const I18N = {
     users: 'Benutzer', usersHelp: 'Benutzer erscheinen hier automatisch nach ihrem ersten Scan. Gib ihnen einen Namen; diesen siehst du in deinen Flows.',
     noUsers: 'Noch keine Benutzer. Scanne einen Finger oder nutze die Testknöpfe unter Aktivität.',
     name: 'Name', seen: 'Zuletzt gesehen', del: 'Löschen', delAsk: 'Benutzer {id} aus der Liste entfernen?', fingers: 'Finger',
+    clearUsers: 'Alle Benutzer und Namen löschen', clearUsersAsk: 'Alle Benutzer und importierten Scannernamen löschen? Deine Flows bleiben bestehen, zeigen aber keine Namen mehr, bis du erneut importierst oder Namen einträgst.', clearUsersDone: 'Alle Benutzer und Namen gelöscht',
     import: 'Namen aus einem ekey-Systemexport importieren', importBtn: 'Importieren',
-    importHelp: 'Füge den JSON-Systemexport aus der ekey bionyx App ein. Die Namen werden anhand der Benutzer-ID zugeordnet.',
+    importHelp: 'Kopiere den JSON-Systemexport in der ekey bionyx App und tippe auf Einfügen. Benutzer und Geräte werden anhand ihrer ID zugeordnet.',
     imported: 'Importiert:',
+    paste: 'Einfügen', pasteFail: 'Einfügen hat nicht geklappt. Halte das Feld gedrückt und wähle Einfügen.', pasteEmpty: 'Die Zwischenablage ist leer.',
+    previewUsers: 'Benutzer ({n})', previewDevices: 'Geräte ({n})', previewNone: 'In diesem Text wurden keine Benutzer gefunden.',
+    importDone: '{u} Benutzer und {d} Geräte importiert',
     test: 'Testknöpfe', testHelp: 'Simuliere einen Fingerscan, damit du deine Flows ohne Hardware testen kannst. Achtung: Deine echten Flows laufen auch, auch ein Flow, der eine Tür öffnet oder die Alarmanlage ausschaltet. Der Test verwendet den Benutzer „Testbenutzer“.',
     sim: { match: 'Finger erkannt', filtered: 'Erkannt, abgewiesen', nomatch: 'Unbekannter Finger', input: 'Digitaler Eingang' },
     simDone: 'Testnachricht gesendet',
@@ -536,7 +558,7 @@ function applyLabels() {
   set('g-cert', L.gCert); set('certHelp', L.certHelp); set('regen', L.regen); set('regenHelp', L.regenHelp);
   document.querySelectorAll('[data-copy]').forEach(b => { b.textContent = L.copy; });
   set('l-users', L.users); set('usersHelp', L.usersHelp);
-  set('l-import', L.import); set('importHelp', L.importHelp); set('importBtn', L.importBtn);
+  set('l-import', L.import); set('importHelp', L.importHelp); set('importBtn', L.importBtn); set('pasteLbl', L.paste); set('clearUsersLbl', L.clearUsers);
   set('l-test', L.test); set('testHelp', L.testHelp);
   document.querySelectorAll('[data-sim]').forEach(b => { b.lastElementChild.textContent = L.sim[b.dataset.sim]; });
   set('l-log', L.log); set('clearLog', L.clear);
@@ -593,6 +615,8 @@ function render(s) {
 
   // Users
   const ids = Object.keys(s.users || {});
+  // Also offer the button when only imported scanner names are left.
+  $('clearUsers').hidden = !ids.length && !s.deviceNameCount;
   if (!$('users').contains(document.activeElement)) $('users').innerHTML = ids.length ? ids.map(id => {
     const u = s.users[id];
     const initial = (u.name || '').trim().charAt(0).toUpperCase() || '#';
@@ -735,10 +759,54 @@ function onHomeyReady(homey) {
     try { await api('DELETE', `/users/${encodeURIComponent(b.dataset.del)}`); refresh(); } catch (e) { fail(e); }
   });
 
+  $('clearUsers').addEventListener('click', async () => {
+    if (!await confirmBox(L.clearUsersAsk)) return;
+    try { await api('DELETE', '/users'); toast(L.clearUsersDone, true); refresh(); } catch (e) { fail(e); }
+  });
+
+  // Import: show what the pasted export contains before importing it.
+  let previewTimer = null;
+  const showPreview = async () => {
+    const box = $('impPreview');
+    const text = $('importJson').value.trim();
+    $('importBtn').disabled = true;
+    if (!text) { box.hidden = true; return; }
+    try {
+      const p = await api('POST', '/import', { json: text, dryRun: true });
+      const tags = list => `<div class="tags">${list.map(x => `<span>${esc(x.name)}</span>`).join('')}</div>`;
+      box.className = p.users.length ? 'imp-preview' : 'imp-preview bad';
+      box.innerHTML = p.users.length
+        ? `<b>${esc(L.previewUsers.replace('{n}', p.users.length))}</b>${tags(p.users)}`
+          + (p.devices.length ? `<b>${esc(L.previewDevices.replace('{n}', p.devices.length))}</b>${tags(p.devices)}` : '')
+        : esc(L.previewNone);
+      $('importBtn').disabled = !p.users.length;
+    } catch (e) {
+      box.className = 'imp-preview bad';
+      box.textContent = e.message || String(e);
+    }
+    box.hidden = false;
+  };
+  $('importJson').addEventListener('input', () => { clearTimeout(previewTimer); previewTimer = setTimeout(showPreview, 300); });
+
+  $('pasteBtn').addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no clipboard');
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) { toast(L.pasteEmpty, false); return; }
+      $('importJson').value = text;
+      await showPreview();
+    } catch (e) {
+      toast(L.pasteFail, false);
+      $('importJson').focus();
+    }
+  });
+
   $('importBtn').addEventListener('click', async () => {
     try {
       const res = await api('POST', '/import', { json: $('importJson').value });
-      toast(`${L.imported} ${res.imported}`, true); refresh();
+      toast(L.importDone.replace('{u}', res.imported).replace('{d}', res.devicesImported || 0), true);
+      $('importJson').value = ''; $('impPreview').hidden = true; $('importBtn').disabled = true;
+      refresh();
     } catch (e) { fail(e); }
   });
 

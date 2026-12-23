@@ -55,11 +55,13 @@ class ReaderDriver extends Homey.Driver {
     const offer = [...controllers, ...loneReaders].filter(([id]) => !paired.has(id));
 
     const several = offer.length > 1;
+    const names = this.homey.app.getDeviceNames();
     return offer.map(([id, info]) => {
       const test = info.simulated ? ' (test)' : '';
       const suffix = several ? ` ${id.slice(-4)}` : '';
+      // Use the name from the ekey system export when the user imported it.
       return {
-        name: `ekey bionyx${suffix}${test}`,
+        name: names[id] ? `${names[id]}${test}` : `ekey bionyx${suffix}${test}`,
         data: { id },
         store: { roles: info.roles || [] },
       };

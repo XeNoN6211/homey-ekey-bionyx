@@ -1,6 +1,6 @@
 {
   "id": "nl.xenon62.ekey",
-  "version": "1.2.10",
+  "version": "1.2.11",
   "compatibility": ">=10.0.0",
   "sdk": 3,
   "platforms": [
@@ -82,6 +82,10 @@
     "deleteUser": {
       "method": "DELETE",
       "path": "/users/:id"
+    },
+    "clearUsers": {
+      "method": "DELETE",
+      "path": "/users"
     },
     "importExport": {
       "method": "POST",
@@ -356,6 +360,20 @@
             }
           },
           {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -474,6 +492,20 @@
               "en": "Time schedule",
               "nl": "Tijdschema",
               "de": "Zeitplan"
+            }
+          },
+          {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
             }
           },
           {
@@ -614,6 +646,20 @@
             }
           },
           {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -703,6 +749,20 @@
               "en": "Time schedule",
               "nl": "Tijdschema",
               "de": "Zeitplan"
+            }
+          },
+          {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
             }
           },
           {
@@ -819,6 +879,20 @@
               "en": "Time schedule",
               "nl": "Tijdschema",
               "de": "Zeitplan"
+            }
+          },
+          {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
             }
           },
           {
@@ -971,6 +1045,20 @@
             }
           },
           {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -1087,6 +1175,20 @@
             }
           },
           {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
+            }
+          },
+          {
             "name": "reader_id",
             "type": "string",
             "title": {
@@ -1183,6 +1285,20 @@
               "en": "Time schedule",
               "nl": "Tijdschema",
               "de": "Zeitplan"
+            }
+          },
+          {
+            "name": "reader_name",
+            "type": "string",
+            "title": {
+              "en": "Scanner",
+              "nl": "Scanner",
+              "de": "Scanner"
+            },
+            "example": {
+              "en": "Front door",
+              "nl": "Voordeur",
+              "de": "Haustür"
             }
           },
           {
