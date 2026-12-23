@@ -482,6 +482,7 @@ class EkeyBionyxApp extends Homey.App {
       lastError: this.lastError,
       devices: this.getSeenDevices(),
       users: this.getUsers(),
+      deviceNameCount: Object.keys(this.getDeviceNames()).length,
       eventLog: this.getEventLog(),
     };
   }

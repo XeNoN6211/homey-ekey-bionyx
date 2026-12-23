@@ -615,7 +615,8 @@ function render(s) {
 
   // Users
   const ids = Object.keys(s.users || {});
-  $('clearUsers').hidden = !ids.length;
+  // Also offer the button when only imported scanner names are left.
+  $('clearUsers').hidden = !ids.length && !s.deviceNameCount;
   if (!$('users').contains(document.activeElement)) $('users').innerHTML = ids.length ? ids.map(id => {
     const u = s.users[id];
     const initial = (u.name || '').trim().charAt(0).toUpperCase() || '#';

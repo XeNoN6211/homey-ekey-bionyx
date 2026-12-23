@@ -282,6 +282,7 @@ async function test(name, fn) {
     if (ctl) assert.strictEqual(ctl.name, 'Control unit hall (test)');
     assert((await api.importExport({ homey, body: { json: '{"users":[]}', dryRun: true } })).users.length === 0);
     // delete all users and names
+    assert((await app.getStatus()).deviceNameCount > 0, 'status reports the imported scanner names');
     await api.clearUsers({ homey });
     assert.deepStrictEqual(app.getUsers(), {});
     assert.deepStrictEqual(app.getDeviceNames(), {});
