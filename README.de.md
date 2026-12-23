@@ -39,7 +39,7 @@ Die App läuft auf Homey Pro (2023 und neuer) und Homey Self-Hosted Server. Du b
 
 **Flow-Auslöser**
 
-- Ein Finger wurde erkannt (Tags: Benutzer, Benutzer-ID, Finger, Ergebnis, Scanner-ID, Steuereinheit-ID, Zeit)
+- Ein Finger wurde erkannt (Tags: Benutzer, Benutzer-ID, Finger, Ergebnis, Scanner, Scanner-ID, Steuereinheit-ID, Zeit)
 - Ein Finger von *[Benutzer]* wurde erkannt
 - Ein Finger wurde erkannt, aber abgewiesen (Zeitplan oder deaktivierter Benutzer, mit Grund)
 - Ein unbekannter Finger wurde gescannt
@@ -60,7 +60,7 @@ Die App läuft auf Homey Pro (2023 und neuer) und Homey Self-Hosted Server. Du b
 
 - Status oben: verbunden, wartet auf dein ekey-System oder läuft nicht
 - *Einrichten*: die vier Schritte in der ekey-App, mit Kopierknöpfen
-- *Benutzer*: Benutzer-IDs erscheinen nach dem ersten Scan und du gibst ihnen einen Namen (oder importierst sie aus dem ekey-Systemexport)
+- *Benutzer*: Benutzer-IDs erscheinen nach dem ersten Scan und du gibst ihnen einen Namen (oder fügst den ekey-Systemexport ein: Benutzer- und Scannernamen werden importiert)
 - *Aktivität*: Testknöpfe und die letzten 25 Ereignisse
 - *Sicherheit*: erlaubte Steuereinheiten, der Verifizierungsschalter, der Token und abgewiesene Anfragen
 

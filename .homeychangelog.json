@@ -1,4 +1,9 @@
 {
+  "1.2.11": {
+    "en": "Importing names from the ekey system export now works with the export of the ekey bionyx app, with a Paste button and a preview. Scanner names are imported too: new Flow token \"Scanner\", and an ekey system gets its own name when you add it. New button to delete all users and names.",
+    "nl": "Namen importeren uit de ekey-systeemexport werkt nu met de export van de ekey bionyx-app, met een knop Plakken en een voorbeeld. Ook de namen van scanners worden geïmporteerd: nieuwe Flow-token \"Scanner\", en een ekey-systeem krijgt zijn eigen naam bij het toevoegen. Nieuwe knop om alle gebruikers en namen te wissen.",
+    "de": "Das Importieren von Namen aus dem ekey-Systemexport funktioniert jetzt mit dem Export der ekey bionyx App, mit einem Einfügen-Knopf und einer Vorschau. Auch Scannernamen werden importiert: neuer Flow-Tag \"Scanner\", und ein ekey-System erhält beim Hinzufügen seinen eigenen Namen. Neuer Knopf zum Löschen aller Benutzer und Namen."
+  },
   "1.2.10": {
     "en": "New product photo of the ekey xLine, kindly provided by ekey. Safer setup: Homey now only remembers your ekey control unit after it sent a valid ekey message. Link to the Homey Community topic for help.",
     "nl": "Nieuwe productfoto van de ekey xLine, met dank aan ekey. Veiliger instellen: Homey onthoudt je ekey-bedieningseenheid pas nadat die een geldig ekey-bericht heeft gestuurd. Link naar het Homey Community-topic voor hulp.",

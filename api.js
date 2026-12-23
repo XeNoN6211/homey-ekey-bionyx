@@ -23,8 +23,12 @@ module.exports = {
     return homey.app.deleteUser(params.id);
   },
 
+  async clearUsers({ homey }) {
+    return homey.app.clearUsers();
+  },
+
   async importExport({ homey, body }) {
-    return homey.app.importExport(body && body.json);
+    return homey.app.importExport(body && body.json, { dryRun: Boolean(body && body.dryRun) });
   },
 
   async simulate({ homey, body }) {

@@ -252,6 +252,41 @@ async function test(name, fn) {
     assert((await api.getStatus({ homey })).eventLog.length <= 25);
   });
 
+  await test('import: the ekey bionyx app export (userName, deviceName)', async () => {
+    const exportJson = JSON.stringify({
+      system: 'Demo system ',
+      users: [{ userId: 'Ab12Cd34', userName: 'Alex Example ' }, { userId: 'Ef56Gh78', userName: 'Sam' }],
+      devices: [
+        { deviceId: '4500070101000025', deviceName: 'Front door scanner' },
+        { deviceId: '4500080101000035', deviceName: 'Control unit hall' },
+      ],
+    });
+    const preview = await api.importExport({ homey, body: { json: exportJson, dryRun: true } });
+    assert.deepStrictEqual(preview.users.map(u => u.name), ['Alex Example', 'Sam'], 'names are trimmed');
+    assert.strictEqual(preview.devices.length, 2);
+    assert(!app.getUsers().Ab12Cd34, 'a preview saves nothing');
+    const res = await api.importExport({ homey, body: { json: exportJson } });
+    assert.strictEqual(res.imported, 2);
+    assert.strictEqual(res.devicesImported, 2);
+    assert.strictEqual(app.getUsers().Ab12Cd34.name, 'Alex Example');
+    assert.strictEqual(app.getDeviceNames()['4500070101000025'], 'Front door scanner');
+    // the scanner name becomes a Flow token
+    fired.length = 0;
+    await api.simulate({ homey, body: { kind: 'match' } });
+    const t = fired.find(f => f.id === 'finger_recognized');
+    assert.strictEqual(t.tokens.reader_name, 'Front door scanner');
+    // and the control unit gets its own name when it is added
+    const list = await app.homey.drivers.getDriver('reader').onPairListDevices();
+    assert(list.every(d => !d.name.startsWith('ekey bionyx') || !/^4500080101000035$/.test(d.data.id)));
+    const ctl = list.find(d => d.data.id === '4500080101000035');
+    if (ctl) assert.strictEqual(ctl.name, 'Control unit hall (test)');
+    assert((await api.importExport({ homey, body: { json: '{"users":[]}', dryRun: true } })).users.length === 0);
+    // delete all users and names
+    await api.clearUsers({ homey });
+    assert.deepStrictEqual(app.getUsers(), {});
+    assert.deepStrictEqual(app.getDeviceNames(), {});
+  });
+
   await test('port change restarts server', async () => {
     await app.setConfig({ port: PORT + 2 });
     assert(app.server.listening);

@@ -58,6 +58,20 @@
       }
     },
     {
+      "name": "reader_name",
+      "type": "string",
+      "title": {
+        "en": "Scanner",
+        "nl": "Scanner",
+        "de": "Scanner"
+      },
+      "example": {
+        "en": "Front door",
+        "nl": "Voordeur",
+        "de": "Haustür"
+      }
+    },
+    {
       "name": "reader_id",
       "type": "string",
       "title": {

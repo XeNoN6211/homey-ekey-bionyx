@@ -39,7 +39,7 @@ De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt
 
 **Flow-triggers**
 
-- Een vinger is herkend (tokens: gebruiker, gebruikers-ID, vinger, resultaat, scanner-ID, bedieningseenheid-ID, tijd)
+- Een vinger is herkend (tokens: gebruiker, gebruikers-ID, vinger, resultaat, scanner, scanner-ID, bedieningseenheid-ID, tijd)
 - Een vinger van *[gebruiker]* is herkend
 - Een vinger is herkend maar geweigerd (tijdschema of uitgeschakelde gebruiker, met de reden)
 - Een onbekende vinger is gescand
@@ -60,7 +60,7 @@ De app werkt op Homey Pro (2023 en nieuwer) en Homey Self-Hosted Server. Je hebt
 
 - Status bovenaan: verbonden, wacht op je ekey-systeem, of draait niet
 - *Instellen*: de vier stappen in de ekey-app, met kopieerknoppen
-- *Gebruikers*: gebruikers-ID's verschijnen na de eerste scan en jij geeft ze een naam (of importeert ze uit de ekey-systeemexport)
+- *Gebruikers*: gebruikers-ID's verschijnen na de eerste scan en jij geeft ze een naam (of plak de ekey-systeemexport: namen van gebruikers en scanners worden geïmporteerd)
 - *Activiteit*: testknoppen en de laatste 25 events
 - *Beveiliging*: toegestane bedieningseenheden, de verificatieschakelaar, het token en geweigerde verzoeken
 
