@@ -534,7 +534,9 @@ class EkeyBionyxApp extends Homey.App {
     const preview = {
       users: Object.entries(found).map(([id, name]) => ({ id, name })),
       devices: Object.entries(devices).map(([id, name]) => ({ id, name })),
-      system,
+      // The system name is linked to the devices in the export; without
+      // devices there is nothing to name, so it is not shown either.
+      system: Object.keys(devices).length ? system : '',
     };
     if (dryRun) return preview;
 

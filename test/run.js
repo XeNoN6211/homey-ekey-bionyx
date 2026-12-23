@@ -284,6 +284,7 @@ async function test(name, fn) {
     const ctl = list.find(d => d.data.id === '4500080101000035');
     assert(ctl, `the control unit is offered: ${JSON.stringify(list)}`); assert.strictEqual(ctl.name.replace(' (test)', ''), 'Demo system', 'the control unit is named after the system');
     assert((await api.importExport({ homey, body: { json: '{"users":[]}', dryRun: true } })).users.length === 0);
+    assert.strictEqual((await api.importExport({ homey, body: { json: '{"system":"X","users":[]}', dryRun: true } })).system, '', 'no system name without devices');
     // delete all users and names
     assert((await app.getStatus()).deviceNameCount > 0, 'status reports the imported scanner names');
     await api.clearUsers({ homey });
