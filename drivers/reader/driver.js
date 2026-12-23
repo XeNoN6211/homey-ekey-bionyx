@@ -63,8 +63,10 @@ class ReaderDriver extends Homey.Driver {
       // Use the names from the ekey system export when the user imported it:
       // "ekey bionyx - Home" (system name first, then the device name).
       const imported = systems[id] || names[id];
+      // With an imported name the user has said which system this is, so the
+      // "(test)" marker (seen only through the test buttons) is left out.
       return {
-        name: imported ? `ekey bionyx - ${imported}${test}` : `ekey bionyx${suffix}${test}`,
+        name: imported ? `ekey bionyx - ${imported}` : `ekey bionyx${suffix}${test}`,
         data: { id },
         settings: { systemName: systems[id] || '', controllerId: id },
         store: { roles: info.roles || [] },

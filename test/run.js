@@ -285,7 +285,7 @@ async function test(name, fn) {
     devices.push(...savedDevices);
     const ctl = list.find(d => d.data.id === '4500080101000035');
     assert(ctl, `the control unit is offered: ${JSON.stringify(list)}`);
-    assert.strictEqual(ctl.name.replace(' (test)', ''), 'ekey bionyx - Demo system', 'the control unit is named after the system');
+    assert.strictEqual(ctl.name, 'ekey bionyx - Demo system', 'the control unit is named after the system');
     assert.deepStrictEqual(ctl.settings, { systemName: 'Demo system', controllerId: '4500080101000035' });
     // the system name is a Flow token; the device setting wins over the export
     assert.strictEqual(t.tokens.system_name, 'Demo system');
@@ -470,6 +470,11 @@ async function test(name, fn) {
     await api.simulate({ homey, body: { kind: 'match' } });
     const list = await driver.onPairListDevices();
     assert(list.length && list.every(d => d.name.endsWith('(test)')), JSON.stringify(list));
+    // once the user imported a system name for it, it is not called "(test)"
+    store.systemNames = { 4500080101000035: 'Thuis' };
+    const named = await driver.onPairListDevices();
+    assert(named.some(d => d.name === 'ekey bionyx - Thuis'), JSON.stringify(named));
+    store.systemNames = {};
     await post('/api/notification/finger', MATCH);
     const real = await driver.onPairListDevices();
     assert(real.some(d => !d.name.endsWith('(test)')), 'a real message makes it a real device');
