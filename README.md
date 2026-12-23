@@ -55,12 +55,14 @@ The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It need
 - Last user, last finger, last result and time of the last event
 - *Unknown finger* alarm, active for 30 seconds after an unknown scan
 - The same triggers as above, for this ekey system
+- Device settings: *System name* (editable) and the *Control unit ID*
+- Named after the system when you imported the export first: "ekey bionyx - Home". A system seen only through the test buttons is called "ekey bionyx (test)".
 
 **Settings page**
 
 - Status at the top: connected, waiting for your ekey system, or not running
 - *Setup*: the four steps in the ekey app, with copy buttons
-- *Users*: user IDs appear after the first scan and you give them a name (or paste the ekey system export: user, scanner and system names are imported)
+- *Users*: user IDs appear after the first scan and you give them a name. Or copy the system export in the ekey bionyx app and press **📋 Paste**: you see a preview (system, users, devices) before importing user, scanner and system names.
 - *Activity*: test buttons and the last 25 events
 - *Security*: allowed control units, the verification switch, the token and rejected requests
 
@@ -77,7 +79,7 @@ The app runs on Homey Pro (2023 and later) and Homey Self-Hosted Server. It need
 | **Security level** | **TlsAllowSelfSigned** | **AllowHttp** |
 | **Verification** | **No verification**. The ekey app rejects a token made by Homey ("Invalid access token"). Not *OAuth verification*. | same |
 
-4. Scan a finger. The user appears on the settings page; give them a name.
+4. Scan a finger. The user appears on the settings page; give them a name, or import the system export with **📋 Paste**.
 5. Add your ekey system via *Add device → ekey bionyx* (it appears after the first event). You add the control unit; it receives the scans of all its scanners.
 
 > ⚠️ **Do not use TlsWithCACheck** (the default in the ekey app). It requires a certificate signed by an official certificate authority, which a Homey on your local network cannot have, so the ekey control unit will not send anything.

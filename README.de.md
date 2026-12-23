@@ -55,12 +55,14 @@ Die App läuft auf Homey Pro (2023 und neuer) und Homey Self-Hosted Server. Du b
 - Letzter Benutzer, letzter Finger, letztes Ergebnis und Zeit des letzten Ereignisses
 - Alarm *Unbekannter Finger*, 30 Sekunden aktiv nach einem unbekannten Scan
 - Dieselben Auslöser wie oben, für dieses ekey-System
+- Geräteeinstellungen: *Systemname* (änderbar) und die *Steuereinheit-ID*
+- Erhält den Systemnamen, wenn du vorher den Export importierst: „ekey bionyx - Zuhause“. Ein System, das nur über die Testknöpfe bekannt ist, heißt „ekey bionyx (test)“.
 
 **Einstellungsseite**
 
 - Status oben: verbunden, wartet auf dein ekey-System oder läuft nicht
 - *Einrichten*: die vier Schritte in der ekey-App, mit Kopierknöpfen
-- *Benutzer*: Benutzer-IDs erscheinen nach dem ersten Scan und du gibst ihnen einen Namen (oder fügst den ekey-Systemexport ein: Benutzer-, Scanner- und Systemnamen werden importiert)
+- *Benutzer*: Benutzer-IDs erscheinen nach dem ersten Scan und du gibst ihnen einen Namen. Oder kopiere den Systemexport in der ekey bionyx App und drücke **📋 Einfügen**: Du siehst zuerst eine Vorschau (System, Benutzer, Geräte) und importierst dann Benutzer-, Scanner- und Systemnamen.
 - *Aktivität*: Testknöpfe und die letzten 25 Ereignisse
 - *Sicherheit*: erlaubte Steuereinheiten, der Verifizierungsschalter, der Token und abgewiesene Anfragen
 
@@ -77,7 +79,7 @@ Die App läuft auf Homey Pro (2023 und neuer) und Homey Self-Hosted Server. Du b
 | **Sicherheitsstufe** | **TlsAllowSelfSigned** | **AllowHttp** |
 | **Verifizierung** | **Keine Verifizierung**. Die ekey-App lehnt einen von Homey erstellten Token ab. Nicht *OAuth-Verifizierung*. | gleich |
 
-4. Scanne einen Finger. Der Benutzer erscheint auf der Einstellungsseite; gib ihm einen Namen.
+4. Scanne einen Finger. Der Benutzer erscheint auf der Einstellungsseite; gib ihm einen Namen oder importiere den Systemexport mit **📋 Einfügen**.
 5. Füge dein ekey-System über *Gerät hinzufügen → ekey bionyx* hinzu (es erscheint nach dem ersten Ereignis). Du fügst die Steuereinheit hinzu; sie empfängt die Scans aller ihrer Scanner.
 
 > ⚠️ **Wähle nicht TlsWithCACheck** (Standard in der ekey-App). Dafür wäre ein Zertifikat einer offiziellen Zertifizierungsstelle nötig, das ein Homey im lokalen Netzwerk nicht haben kann. Die ekey-Steuereinheit sendet dann nichts.
