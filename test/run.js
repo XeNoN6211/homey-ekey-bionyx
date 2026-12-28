@@ -125,6 +125,10 @@ async function test(name, fn) {
     assert.strictEqual(ekey.fingerName(2, 'nl'), 'Rechter wijsvinger');
     assert.strictEqual(ekey.fingerName(-5, 'en'), 'Left little finger');
     assert.throws(() => ekey.parseNotification('nope'));
+    assert.doesNotThrow(() => ekey.validateNotification(JSON.stringify(MATCH), 'finger'));
+    assert.doesNotThrow(() => ekey.validateNotification({ ...MATCH, ctlDevId: 4500080101000035 }, 'finger'), 'numeric ID');
+    assert.throws(() => ekey.validateNotification({}, 'finger'), /type/);
+    assert.throws(() => ekey.validateNotification(MATCH, 'input'), /type/);
   });
 
   await test('HTTP: finger match fires general + user trigger with tokens', async () => {
@@ -165,7 +169,7 @@ async function test(name, fn) {
     assert.deepStrictEqual(fired.map(f => f.id), ['finger_unknown']);
     fired.length = 0;
     await post('/api/notification/input', {
-      type: 20, result: 20, detail: 10, time: 'x', ctlDevId: '4500080101000035', acqDevId: '4500080101000035', params: { inputNumber: 1, trigger: 'posedge' },
+      type: 20, result: 20, detail: 10, time: '2024-05-29T15:47:42Z', ctlDevId: '4500080101000035', acqDevId: '4500080101000035', params: { inputNumber: 1, trigger: 'posedge' },
     });
     assert.deepStrictEqual(fired.map(f => f.id), ['digital_input']);
     assert.strictEqual(await cards.digital_input.run({ input: 1 }, fired[0].state), true);
@@ -407,6 +411,28 @@ async function test(name, fn) {
     const bad = await post('/api/notification/finger', 'hello', {});
     assert.strictEqual(bad.status, 400);
     assert.deepStrictEqual(store.allowedIps, [], 'junk must not be trusted');
+    // JSON that is not a complete ekey notification is not trusted either
+    const fakes = [
+      {},
+      { ...MATCH, ctlDevId: undefined },
+      { ...MATCH, ctlDevId: '' },
+      { ...MATCH, type: 20 },
+      { ...MATCH, type: undefined },
+      { ...MATCH, result: undefined },
+      { ...MATCH, result: 99 },
+      { ...MATCH, time: 'yesterday' },
+      { ...MATCH, acqDevId: '<script>' },
+    ];
+    for (const fake of fakes) {
+      assert.strictEqual((await post('/api/notification/finger', fake, {})).status, 400, JSON.stringify(fake));
+    }
+    assert.deepStrictEqual(store.allowedIps, [], 'incomplete messages must not be trusted');
+    // those failed attempts blocked the address (brute-force protection); reset for the next checks
+    assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 429, 'blocked after repeated junk');
+    app.guard.fails.clear(); app.guard.hits.clear(); app.guard.blockedUntil.clear();
+    assert.strictEqual((await post('/api/notification/input', { ...MATCH, type: 20 }, {})).status, 400, 'input without inputNumber');
+    assert.deepStrictEqual(store.allowedIps, []);
+    app.guard.fails.clear(); app.guard.hits.clear(); app.guard.blockedUntil.clear();
     assert.strictEqual((await post('/api/notification/finger', MATCH, {})).status, 200);
     assert.deepStrictEqual(store.allowedIps, ['127.0.0.1'], 'a valid ekey message is learned');
     store.allowedIps = saved;

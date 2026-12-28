@@ -5,7 +5,7 @@ const NotificationServer = require('./lib/NotificationServer');
 const { generateSelfSignedCert } = require('./lib/selfSignedCert');
 const { Guard, generateToken, normaliseIp } = require('./lib/Guard');
 const {
-  parseNotification, fingerName, resultText, detailText, extractUsersFromExport, extractDevicesFromExport, extractSystemName,
+  parseNotification, validateNotification, fingerName, resultText, detailText, extractUsersFromExport, extractDevicesFromExport, extractSystemName,
 } = require('./lib/ekey');
 
 const DEFAULT_PORT = 8765;
@@ -50,7 +50,9 @@ class EkeyBionyxApp extends Homey.App {
 
     const serverOpts = {
       onNotification: (kind, body) => this.handleNotification(kind, body),
-      validate: (kind, body) => { parseNotification(body, kind); },
+      // Strict: only real ekey notifications are handled, and only they can
+      // get their sender address learned as the ekey control unit.
+      validate: (kind, body) => { validateNotification(body, kind); },
       isAuthorized: req => this.guard.check(req),
       log: (...args) => this.log(...args),
       error: (...args) => this.error(...args),
