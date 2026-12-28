@@ -1,4 +1,9 @@
 {
+  "1.2.14": {
+    "en": "Safer: only complete ekey messages (type, control unit ID, time and result or input number) are accepted, and only such a message can make Homey trust a new ekey control unit.",
+    "nl": "Veiliger: alleen volledige ekey-berichten (type, bedieningseenheid-ID, tijd en resultaat of ingangsnummer) worden geaccepteerd, en alleen zo'n bericht kan ervoor zorgen dat Homey een nieuwe ekey-bedieningseenheid vertrouwt.",
+    "de": "Sicherer: Nur vollständige ekey-Nachrichten (Typ, Steuereinheit-ID, Zeit und Ergebnis oder Eingangsnummer) werden angenommen, und nur eine solche Nachricht kann bewirken, dass Homey einer neuen ekey-Steuereinheit vertraut."
+  },
   "1.2.13": {
     "en": "When you add your ekey system after importing the system export, it is named after the system (\"ekey bionyx - Home\") without \"(test)\", also if so far only the test buttons were used.",
     "nl": "Voeg je je ekey-systeem toe na het importeren van de systeemexport, dan krijgt het de systeemnaam (\"ekey bionyx - Thuis\") zonder \"(test)\", ook als tot nu toe alleen de testknoppen zijn gebruikt.",
